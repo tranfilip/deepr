@@ -4,9 +4,9 @@
 
 - **Vyšší, nebo nižší?** – dvě věci a otázka („Co má víc obyvatel – Brno, nebo Ostrava?“, „Co váží víc – plejtvák, nebo 10 slonů?“). Ťukneš na jednu z karet. Správně = hlouběji, chyba = −1 bublina kyslíku (máš 3). Hra je nekonečná a postupně přitvrzuje – od lehkých (velký rozdíl, známé věci) přes střední a těžké po expertní; za těžší otázku je víc metrů (×1 / ×1,5 / ×2 / ×3). Každých 6 správných v řadě dá bonusový ponor (série 6, 12, 18…). Občas padne překvapivé srovnání se zajímavostí. Po odpovědi uvidíš obě skutečné hodnoty i zdroj.
 - **Odhad** – 10 otázek s číselnou odpovědí („Kolik kostí má dospělý člověk?“). Čím přesnější odhad, tím víc metrů: do ±5 % maximum (1 000 m), 2× vedle asi polovina, 10× vedle kolem 50 m, 100× kolem 20 m, 1 000× pár metrů, dál nic. Číslo můžeš psát i jako „1,5 mil“, „2 tis.“ nebo „3k“.
-- **Krillion** – na každé zadání napiš jednu odpověď. Čím vzácnější (a správná), tím hlouběji se potápěč dostane. Chyba stojí bublinu kyslíku, odpověď „Jeden z krilionu“ ji vrací.
+- **Sonar** – hra si „myslí“ věc (zvíře, jídlo, dopravní prostředek…) a ty hádáš, co to je. Ptáš se ťukáním na otázky ano/ne z nabídky ve skupinách („Je to zvíře?“, „Je to větší než auto?“, „Má to kola?“…) a hned dostaneš odpověď Ano, Ne nebo Částečně. Kdykoli napiš tip – máš tři na každou věc, překlepy a chybějící háčky nevadí. Jednou za věc můžeš použít ping sonaru (první písmeno a počet písmen). Ponor má 10 věcí; každá věc má maximum podle obtížnosti (500 / 750 / 1 000 m) a každá otázka (−5 %), špatný tip (−10 %) i ping (−15 %) ho snižují, neuhodnutá věc dá 0 m. Před ponorem si vybereš sekci (Zvířata, Jídlo a pití, Věci v domácnosti, Doprava, Příroda a místa, Sport, Povolání nebo Mix) a obtížnost (Lehká, Střední, Těžká, Mix).
 
-Každý režim má vlastní rekord a otázky se neopakují ani mezi hrami.
+Každý režim má vlastní rekord a otázky ani věci se neopakují ani mezi hrami (dokud se nevystřídají všechny).
 
 Při prvním spuštění každého režimu se ukáže krátký návod. Na konci hry uvidíš přehled (úspěšnost, série, průměrná odchylka…), jestli padl rekord a výsledek můžeš poslat kamarádům jako text s emoji. V nastavení (ikona na úvodní kartě) jde vypnout animace a vibrace.
 
@@ -15,35 +15,18 @@ Při prvním spuštění každého režimu se ukáže krátký návod. Na konci 
 ```
 index.html          stránka hry
 styles.css          vzhled (tekuté sklo, HUD, karty)
-src/rozpoznavani.js rozpoznávání odpovědí (překlepy, tvary slov, neúplné odpovědi)
-src/data.js         paměť a výběr otázek všech režimů, hodnocení odhadu, ukládání
-src/claude.js       napojení na Clauda (vymýšlení zadání a hodnocení odpovědí)
+src/rozpoznavani.js společné konstanty a rozpoznávání tipů (překlepy, diakritika, tvary slov)
+src/data.js         paměť a výběr otázek a věcí všech režimů, hodnocení odhadu a bodů Sonaru, ukládání
 src/vykreslovani.js oceán na canvasu, živočichové, potápěč, loď a seskok
-src/ui.js           karta, HUD, úvodní obrazovka, režim Krillion, časový pruh
-src/rezimy.js       režimy Vyšší, nebo nižší? a Odhad
+src/ui.js           karta, HUD, úvodní obrazovka, nastavení, koncová karta, časový pruh
+src/sonar.js        režim Sonar
+src/rezimy.js       režimy Vyšší, nebo nižší? a Odhad, zvuky a přístupnost
 src/audio.js        zvuky generované v prohlížeči (Web Audio), ve výchozím stavu vypnuté
-src/shim.js         napojení na Clauda přes /api/ai (mimo claude.ai)
-data/questions.js   témata a odpovědi režimu Krillion (264 témat s úplným výčtem odpovědí)
-data/higher-lower.js položky režimu Vyšší, nebo nižší? (1 044 položek, 28 veličin, 223 překvapivých srovnání)
+data/higher-lower.js položky režimu Vyšší, nebo nižší? (1 073 položek, 224 překvapivých srovnání)
 data/estimates.js   otázky režimu Odhad (841 otázek)
-api/ai.js           serverová funkce pro Vercel – volá Anthropic API s tvým klíčem
-tests/              testy rozpoznávání, výběru témat, režimů a kontrola dat (npm test)
+data/sonar.js       věci a otázky režimu Sonar (322 věcí v 7 sekcích, 51 otázek v 9 skupinách)
+tests/              kontrola dat, testy režimů, rozpoznávání tipů a výběru věcí (npm test)
 ```
-
-### Formát otázek (`data/questions.js`)
-
-```js
-[2, "Jmenuj psí plemeno", "Labrador|Labradorský retrívr,Německý ovčák,Jezevčík,..."]
-```
-
-- první číslo je obtížnost 1–4 (1 = lehká, 4 = expert),
-- odpovědi jsou oddělené čárkou a **seřazené od nejčastější po nejvzácnější** – podle pořadí se počítá vzácnost 1–5,
-- `|` odděluje různé názvy jedné odpovědi (první se zobrazuje).
-
-Hra sama snese překlepy, chybějící diakritiku i jiné tvary slova. Uzná i jiné tvary slova („šmoulová“ = Šmoulí, „čokoláda“ = Čokoládová) a u víceslovných odpovědí stačí napsat odlišující část („arabská“ → Arabská káva, „lední“ → Lední medvěd), pokud je jednoznačná.
-
-- v odpovědi nesmí být čárka (odděluje odpovědi) – „Marečku, podejte mi pero“ zapiš bez čárky,
-- nová témata: jen ta, u nichž existuje oficiální nebo všeobecně uznávaný úplný výčet (státy, kraje, týmy ligy, vítězové soutěže…), aspoň 8 odpovědí, jasný rozsah zadání („v Česku“, „i bývalého“, „od roku 1993“).
 
 ### Formát dat „Vyšší, nebo nižší?“ (`data/higher-lower.js`)
 
@@ -68,12 +51,25 @@ G: [ { v: "obyv", c: "Česko", s: "ČSÚ, 2024", a: 1, min: 1.1,   // skupina po
 
 kategorie, otázka, skutečná hodnota (kladné číslo), jednotka ve správném tvaru pro tu hodnotu a nepovinná poznámka nebo zdroj, kterou hra ukáže po odpovědi. U odhadovaných čísel zdroj vždy uveď; když si hodnotou nejsi jistý, otázku nepřidávej.
 
+### Formát dat „Sonar“ (`data/sonar.js`)
+
+```js
+S: { zv: "Zvířata", jp: "Jídlo a pití", ... },                  // sekce
+Q: [ ["Co to je", [["zvire", "Je to zvíře?"], ...]], ... ],      // otázky ve skupinách (záložky v nabídce)
+I: [ ["Pes|Pejsek|Psík|Čokl", "zv", 1, "annnn ncnnn cncnn …"], … ] // věc: názvy, sekce, obtížnost 1–3, odpovědi
+```
+
+- odpovědi: jeden znak na **každou** otázku v pořadí `Q`, skupiny oddělené mezerou – `a` = ano, `n` = ne, `c` = částečně (sporné, „někdy“, „většinou“); pořadí otázek je v komentáři na začátku souboru,
+- žádné dvě věci nesmí mít úplně stejné odpovědi, jinak by je otázkami nešlo rozlišit (hlídá `npm test`, stejně jako to, že odpovědi si neodporují – třeba „vejde se do kapsy“ a zároveň „větší než auto“),
+- `|` odděluje různé názvy jedné věci (první se zobrazuje); hra snese překlepy, chybějící diakritiku i jiné tvary slova, ale přesný název jiné věci nikdy neuzná („kočka“ ≠ kočár),
+- lehké = běžné věci (pes, jablko, auto), těžké = méně obvyklé, ale pořád známé (pásovec, karambola, vznášedlo); v každé sekci je zhruba stejně lehkých, středních a těžkých věcí,
+- v konkrétní sekci hra nabízí jen otázky, které v ní něco rozlišují (zvířatům se neukáže „Má to kola?“), v Mixu všechny.
+
 ## Spuštění na počítači
 
 ```bash
-npm run dev          # jen hra, bez Clauda (vestavěné seznamy)
-npm test             # syntaxe skriptů, testy rozpoznávání, výběru témat, režimů a kontrola dat
-npm run dev:ai       # hra i s Claudem (potřebuje Vercel CLI a .env.local s klíčem)
+npm run dev          # spustí hru na lokálním serveru
+npm test             # syntaxe skriptů, kontrola dat, testy režimů, rozpoznávání tipů a výběru věcí
 ```
 
 Pak otevři adresu, kterou příkaz vypíše (obvykle http://localhost:3000).
@@ -84,17 +80,6 @@ Pak otevři adresu, kterou příkaz vypíše (obvykle http://localhost:3000).
 2. Na [vercel.com](https://vercel.com) se přihlas přes GitHub → **Add New → Project** → vyber repozitář → **Deploy**. Nic dalšího nastavovat nemusíš.
 3. Hra běží na adrese typu `krillion.vercel.app` – tu pošli kamarádům.
 
-### Zapnutí hodnocení Claudem (volitelné)
+## Ukládání
 
-1. Vytvoř si API klíč na [console.anthropic.com](https://console.anthropic.com) a nabij kredit.
-2. Ve Vercelu: projekt → **Settings → Environment Variables** → přidej `ANTHROPIC_API_KEY`.
-3. **Redeploy**. Hra pak sama pozná, že Claude je k dispozici.
-
-⚠️ Každé hodnocení a vymýšlení otázek se platí z tvého API kreditu. Server přijímá jen prompty hry a má limit 60 požadavků na IP za 10 minut, ale u veřejné hry si v konzoli Anthropic nastav i měsíční limit útraty.
-
-Bez klíče hra normálně funguje, jen nerozpozná odpovědi, které nejsou v seznamech, a nevymýšlí nové otázky.
-
-## Rozdíly oproti verzi na claude.ai
-
-- Rekordy (zvlášť pro každý režim) a paměť odehraných otázek se ukládají v prohlížeči každého hráče (localStorage), ne k účtu. Témata se neopakují, dokud se nevystřídají všechna. Safari maže data webů, které týden neotevřeš – hra proto žádá o trvalé úložiště, ale zaručené to není.
-- Claude běží přes tvůj vlastní API klíč, ne přes účet hráče.
+Rekordy (zvlášť pro každý režim), paměť odehraných otázek a věcí a nastavení se ukládají v prohlížeči každého hráče (localStorage), ne k účtu. Safari maže data webů, které týden neotevřeš – hra proto žádá o trvalé úložiště, ale zaručené to není. Hra je čistě statická: nepotřebuje server ani API klíč.

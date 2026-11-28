@@ -3,10 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Krillion – nekonečný ponor. Česká trivia hra o co nejvzácnější odpovědi.",
+  "description": "Krillion – nekonečný ponor. Česká trivia hra: Vyšší, nebo nižší?, Odhad a Sonar.",
   "scripts": {
     "dev": "npx --yes serve .",
-    "dev:ai": "npx --yes vercel dev",
-    "test": "node tests/syntax.test.js && node tests/judge.test.js && node tests/select.test.js && node tests/data.test.js && node tests/modes.test.js"
+    "test": "node tests/syntax.test.js && node tests/data.test.js && node tests/modes.test.js && node tests/sonar.test.js"
   }
 }

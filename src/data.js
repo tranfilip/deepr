@@ -1,5 +1,6 @@
-// Krillion – Nastavení hry (SET, localStorage „krillion-nastaveni“), paměť a výběr otázek: témata Krillionu (loadState, pickTopic, tooSimilar), režimy vyšší/nižší a odhad (čísla, hodnocení, výběr párů a otázek, loadModes),
-// ukládání do localStorage. Bloky mezi značkami testují tests/select.test.js a tests/modes.test.js – značky nepřejmenovávej.
+// Krillion – Nastavení hry (SET, localStorage „krillion-nastaveni“), čísla, hodnocení a výběr otázek režimů vyšší/nižší a odhad,
+// data, body a výběr věcí režimu Sonar, paměť režimů (loadModes, localStorage „krillion-rezimy1“) a odložené ukládání later.
+// Bloky mezi značkami testují tests/modes.test.js a tests/sonar.test.js – značky nepřejmenovávej.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- nastavení: animace, vibrace, zvuk (localStorage „krillion-nastaveni“, odděleně od rekordů) ---------- */
 const SKEY="krillion-nastaveni";
@@ -7,34 +8,6 @@ const SET=(()=>{const s={anim:true,vib:true,snd:false,seen:{}};try{const r=JSON.
 // zvuk jde přepnout i reproduktorem z src/audio.js – stav „snd“ se bere odtud, ať ho uložení nastavení nepřepíše starou hodnotou
 const syncSnd=()=>{const x=window.KRILLION_SFX;if(x&&typeof x.on==="boolean")SET.snd=x.on};
 const saveSet=()=>{syncSnd();try{localStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){}};
-/* ---------- paměť a výběr témat (testuje tests/select.test.js) ---------- */
-const KEY="krillion5";
-function loadState(ls){const s={best:0,runs:0,used:[],fam:{},cnt:{},seq:0,aiQ:{1:[],2:[],3:[],4:[]},dom:[],scores:[]};
- try{const r=JSON.parse(ls.getItem(KEY)||"{}");if(r&&typeof r==="object")Object.assign(s,r)}catch(e){}
- const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);if(!obj(s.fam))s.fam={};if(!obj(s.cnt))s.cnt={};if(!Array.isArray(s.used))s.used=[];if(!Array.isArray(s.dom))s.dom=[];
- if(!obj(s.aiQ))s.aiQ={};for(const k of[1,2,3,4])if(!Array.isArray(s.aiQ[k]))s.aiQ[k]=[];s.seq=+s.seq||0;
- s.scores=Array.isArray(s.scores)?s.scores.filter(x=>Number.isFinite(x)).slice(-20):[]; // výsledky posledních her (průměr na konci hry)
- for(const f in s.fam)if(!(s.cnt[f]>0)&&s.fam[f]>0)s.cnt[f]=1; // starší uložení bez počítadla: co už padlo, padlo jednou
- return s}
-function saveState(ls,s){try{ls.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}}
-/* Téma se smí zopakovat až po vystřídání všech ostatních: bere se jen z témat, která padla nejméněkrát,
-   z nich co nejblíž požadované obtížnosti, a mezi nimi to nejdéle nepoužité. */
-function pickTopic(st,run,l,rnd=Math.random){const fams=new Map();for(const x of DB){if(x.kind==="base"&&!fams.has(x.fam))fams.set(x.fam,x)}
- let all=[...fams.values()].filter(x=>!run.fams.has(x.fam));if(!all.length)all=[...fams.values()];
- const cnt=x=>st.cnt[x.fam]||0,seq=x=>st.fam[x.fam]||0,dist=x=>Math.abs(x.lvl-l);
- const c0=Math.min(...all.map(cnt));let pool=all.filter(x=>cnt(x)===c0);
- const d0=Math.min(...pool.map(dist));pool=pool.filter(x=>dist(x)===d0);
- const s0=Math.min(...pool.map(seq));pool=pool.filter(x=>seq(x)===s0);
- const pick=pool[Math.floor(rnd()*pool.length)];
- run.asked.add(pick.q);run.fams.add(pick.fam);run.lastKind=pick.kind;
- st.seq=(st.seq||0)+1;st.fam[pick.fam]=st.seq;st.cnt[pick.fam]=cnt(pick)+1;st.used.push(pick.q);if(st.used.length>2500)st.used=st.used.slice(-2500);return pick}
-/* zadání od Clauda nesmí být obměnou vestavěného tématu ani nedávno použitého zadání */
-const QSTOP=new Set("jmenuj jakekoli jakykoli jakoukoli jakehokoli nejakou nejaky nebo ktery ktera ktere kterou ktereho kterehokoli kterykoli kdekoli svete celem sveta cesku cesky ceske ceskou ceskeho bylo byvaly byvaleho byvalou byvale treba napriklad".split(" "));
-const qWords=q=>norm(q).split(" ").filter(w=>w.length>=3&&!QSTOP.has(w)).map(w=>w.slice(0,5));
-function tooSimilar(q,list){const a=new Set(qWords(q));if(!a.size)return true;
- for(const o of list){const b=new Set(qWords(o));if(!b.size)continue;let k=0;for(const w of a)if(b.has(w))k++;if(k/Math.min(a.size,b.size)>=.6)return true}return false}
-/* ---------- konec výběru ---------- */
-
 /* ---------- režimy: čísla, hodnocení a výběr (testuje tests/modes.test.js) ---------- */
 const HLD=window.KRILLION_HL||{V:{},G:[]},ESTD=window.KRILLION_EST||[],MKEY="krillion-rezimy1",YNOW=new Date().getFullYear();
 // položky „Vyšší, nebo nižší?“: veličina (otázka + jednotka) a kategorie se dědí ze skupiny; u y:1 je hodnota rok vzniku → stáří
@@ -83,13 +56,14 @@ function fmtU(v,u){if(u==="kg"&&v<1)return v<.001?fmtNum(v*1e6)+" mg":fmtNum(v*1
  if(u==="let")u=plLet(v);return fmtNum(v)+(u?" "+u:"")}
 const yrTxt=y=>y<0?`${-y} př. n. l.`:String(y);
 function fmtHL(x,val=x.val){const u=x.u!==undefined?x.u:(HLD.V[x.v]||[])[1]||"";return(x.a?"~":"")+fmtU(val,u)+(x.yr!==null?` (${yrTxt(x.yr)})`:"")}
-/* paměť režimů (rekordy, použité páry a otázky) – zvlášť od Krillion režimu, přežije reload */
-function loadModes(ls){const s={hl:{best:0,runs:0,pairs:[],it:{}},est:{best:0,runs:0,cnt:{},last:{},seq:0}},obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+/* paměť režimů (rekordy, použité páry, otázky a věci Sonaru) – přežije reload */
+function loadModes(ls){const s={hl:{best:0,runs:0,pairs:[],it:{}},est:{best:0,runs:0,cnt:{},last:{},seq:0},sn:{best:0,runs:0,cnt:{},last:{},seq:0,sec:"mix",lvl:0}},obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
  let r=null;try{r=JSON.parse(ls.getItem(MKEY)||"null")}catch(e){}
- if(obj(r))for(const k of["hl","est"])if(obj(r[k]))Object.assign(s[k],r[k]);
+ if(obj(r))for(const k of["hl","est","sn"])if(obj(r[k]))Object.assign(s[k],r[k]);
  const h=s.hl,e=s.est;h.best=+h.best||0;h.runs=+h.runs||0;h.pairs=Array.isArray(h.pairs)?h.pairs.filter(x=>typeof x==="string"):[];if(!obj(h.it))h.it={};if(!obj(h.sx))h.sx={};
  e.best=+e.best||0;e.runs=+e.runs||0;e.seq=+e.seq||0;if(!obj(e.cnt))e.cnt={};if(!obj(e.last))e.last={};
- for(const o of[h,e])o.scores=Array.isArray(o.scores)?o.scores.filter(x=>Number.isFinite(x)).slice(-20):[]; // výsledky posledních her
+ const n=s.sn;n.best=+n.best||0;n.runs=+n.runs||0;n.seq=+n.seq||0;if(!obj(n.cnt))n.cnt={};if(!obj(n.last))n.last={};if(typeof n.sec!=="string")n.sec="mix";n.lvl=[1,2,3].includes(n.lvl)?n.lvl:0; // sonar: naposledy zvolená sekce a obtížnost (0 = Mix)
+ for(const o of[h,e,n])o.scores=Array.isArray(o.scores)?o.scores.filter(x=>Number.isFinite(x)).slice(-20):[]; // výsledky posledních her
  return s}
 function saveModes(ls,s){try{ls.setItem(MKEY,JSON.stringify(s));return true}catch(e){return false}}
 /* „Vyšší, nebo nižší?“: cílová obtížnost roste s počtem otázek (1–4 Lehká, 5–9 Střední, 10–15 Těžká, pak Expert).
@@ -127,23 +101,39 @@ function pickEst(ms,run,rnd=Math.random){const e=ms.est,cnt=x=>e.cnt[x.q]||0,las
  const l0=Math.min(...pool.map(last));pool=pool.filter(x=>last(x)===l0);
  const p=pool[Math.floor(rnd()*pool.length)];e.seq++;e.cnt[p.q]=c0+1;e.last[p.q]=e.seq;run.qs.add(p.q);run.cats.push(p.c);return p}
 /* ---------- konec režimů ---------- */
-let st=loadState(localStorage);
-/* trvalá paměť: úložiště artefaktu (přežije zavření aplikace), záloha v prohlížeči */
-let dbRef=null,remoteBusy=false,remoteDirty=false,remoteT=null;
-function mergeState(r){if(!r||typeof r!=="object")return;st.best=Math.max(st.best||0,+r.best||0);st.runs=Math.max(st.runs||0,+r.runs||0);st.seq=Math.max(st.seq||0,+r.seq||0);
- const f=r.fam&&typeof r.fam==="object"?r.fam:{};for(const k in f)st.fam[k]=Math.max(st.fam[k]||0,+f[k]||0);
- if(r.aiQ&&typeof r.aiQ==="object")for(const k of[1,2,3,4]){const arr=Array.isArray(r.aiQ[k])?r.aiQ[k]:[];for(const p of arr)if(p&&typeof p.q==="string"&&!st.aiQ[k].some(x=>x.q===p.q))st.aiQ[k].push({q:String(p.q).slice(0,100),d:String(p.d||"").slice(0,60)})}
- if(Array.isArray(r.dom))st.dom=[...new Set([...st.dom,...r.dom.filter(x=>typeof x==="string")])].slice(-60);
- const u=Array.isArray(r.used)?r.used.filter(x=>typeof x==="string"):[];const set=new Set(st.used);for(const q of u)if(!set.has(q)){st.used.unshift(q);set.add(q)}if(st.used.length>2500)st.used=st.used.slice(-2500)}
-async function pushRemote(){if(!dbRef||remoteBusy)return;remoteBusy=true;remoteDirty=false;
- try{await dbRef.set({best:st.best,runs:st.runs,seq:st.seq,fam:st.fam,used:st.used.slice(-2500),aiQ:st.aiQ,dom:st.dom.slice(-60)})}catch(e){}
- remoteBusy=false;if(remoteDirty)pushRemote()}
-/* zápis do localStorage (stovky kB JSONu) neběží uprostřed animace nové otázky, ale chvíli po ní;
-   při odchodu ze stránky nebo přepnutí aplikace se uloží hned */
+
+/* ---------- sonar: data, body a výběr věcí (testuje tests/sonar.test.js) ---------- */
+const SND=window.KRILLION_SONAR||{S:{},Q:[],I:[]},SNS=SND.S;
+// otázky ve skupinách (záložky nabídky); q.i = pozice znaku v odpovědích věci
+const SNG=SND.Q.map(([g,qs])=>({g,qs:qs.map(([id,t])=>({id,t}))})),SNQ=[];SNG.forEach((G,gi)=>{for(const q of G.qs){q.i=SNQ.length;q.gi=gi;SNQ.push(q)}});
+const SNI=SND.I.map(([n,s,l,a])=>{const v=n.split("|");return{id:s+":"+norm(v[0]),n:v[0],vars:v,keys:v.map(norm),s,l,a:a.replace(/ /g,"")}});
+/* body: maximum podle obtížnosti, každá otázka −5 %, špatný tip −10 %, ping sonaru −15 % (aspoň 10 % maxima); neuhodnuto = 0 */
+const SN_N=10,SN_TIPS=3,SN_MAX={1:500,2:750,3:1000},SN_COST={q:.05,w:.1,p:.15},SN_FLOOR=.1;
+const snPot=(l,q,w,p)=>Math.round(SN_MAX[l]*Math.max(SN_FLOOR,1-SN_COST.q*q-SN_COST.w*w-SN_COST.p*p)/10)*10;
+const snLvlAt=n=>n<=3?1:n<=7?2:3; // Mix obtížnosti: věci 1–3 lehké, 4–7 střední, 8–10 těžké
+const snPool=(sec,lvl)=>SNI.filter(x=>(sec==="mix"||x.s===sec)&&(!lvl||x.l===lvl));
+// v nabídce jen otázky, které ve zvolené sekci a obtížnosti něco rozlišují (všude stejná odpověď = zbytečná otázka)
+const snVisible=pool=>SNQ.filter(q=>pool.some(x=>x.a[q.i]!==pool[0].a[q.i])).map(q=>q.i);
+// přesné názvy věcí (norm → věc): tip, který je přesným názvem jiné věci, je vždy špatně – i mimo zvolenou sekci („kočka“ ≠ Kočár)
+function snExact(list){const m=new Map();for(const x of list)for(const k of x.keys)if(!m.has(k))m.set(k,x);return m}
+const SNX=snExact(SNI);
+// nápověda „ping sonaru“: první písmeno a počet písmen (u víceslovných názvů po slovech)
+function snHint(name){const w=name.split(/\s+/).map(x=>x.replace(/[^\p{L}\d]/gu,"")).filter(Boolean),L=w.map(x=>x.length),tot=L.reduce((a,b)=>a+b,0);
+ const pat=w.map((x,i)=>Array.from(x,(c,j)=>!i&&!j?c.toUpperCase():"_").join(" ")).join("   ");
+ return{pat,txt:w.length>1?`${w.length} slova · ${L.join(" + ")} písmen`:`${tot} ${tot===1?"písmeno":tot<=4?"písmena":"písmen"}`}}
+/* věc se zopakuje až po vystřídání všech ostatních v nabídce (i mezi hrami), v ponoru nikdy dvakrát;
+   v Mixu obtížnosti co nejblíž cíli snLvlAt, v Mixu sekcí se sekce střídají; mezi stejně použitými ta nejdéle nepoužitá */
+function pickSonar(ms,run,rnd=Math.random){const s=ms.sn,cnt=x=>s.cnt[x.id]||0,last=x=>s.last[x.id]||0;
+ let pool=run.pool.filter(x=>!run.used.has(x.id));if(!pool.length)pool=run.pool.slice();
+ const c0=Math.min(...pool.map(cnt));pool=pool.filter(x=>cnt(x)===c0);
+ if(!run.lvl){const L=snLvlAt(run.n),d=x=>Math.abs(x.l-L),d0=Math.min(...pool.map(d));pool=pool.filter(x=>d(x)===d0)}
+ if(run.sec==="mix"){const rec=run.secs.slice(-2),f=pool.filter(x=>!rec.includes(x.s));if(f.length)pool=f}
+ const l0=Math.min(...pool.map(last));pool=pool.filter(x=>last(x)===l0);
+ const p=pool[Math.floor(rnd()*pool.length)];s.seq++;s.cnt[p.id]=c0+1;s.last[p.id]=s.seq;run.used.add(p.id);run.secs.push(p.s);return p}
+/* ---------- konec sonaru ---------- */
+/* zápis do localStorage neběží uprostřed animace nové otázky, ale chvíli po ní; při odchodu ze stránky nebo přepnutí aplikace se uloží hned */
 const later=(fn,ms)=>{let t=0;const run=()=>{if(t){clearTimeout(t);t=0;fn()}},f=()=>{if(!t)t=setTimeout(run,ms)};f.flush=run;return f};
-const saveLS=later(()=>saveState(localStorage,st),700);
-const save=()=>{saveLS();remoteDirty=true;clearTimeout(remoteT);remoteT=setTimeout(pushRemote,1500)};
-(async()=>{try{if(!window.claude||!window.claude.use)return;const[db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;
- const ref=db.doc("data/users/"+id+"/krillion");const snap=await ref.get();dbRef=ref;if(snap.exists){mergeState(snap.data());saveState(localStorage,st)}}catch(e){}})();
+// paměť zrušeného režimu Krillion (stovky kB v localStorage) už hra nepotřebuje
+try{localStorage.removeItem("krillion5")}catch(e){}
 // Safari po 7 dnech bez návštěvy maže localStorage; požádej o trvalé úložiště, kde to jde
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
