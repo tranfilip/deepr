@@ -1,5 +1,5 @@
 /* VOICE: tichý, prémiový, napínavý
-   IDEA: nekonečný ponor s omezeným kyslíkem – vzácná odpověď = hloubka, chyba = bublina
+   IDEA: ponor do hlubin – dobrá odpověď = hloubka, chyba = bublina kyslíku
    PICTURE: celoobrazovková hlubina s potápěčem, jehož čelovka svítí do tmy
    COLOUR and TYPE: barvy oceánu podle hloubky, tekuté sklo; SF / Inter
    LAYOUT: skleněná karta dole nad klávesnicí, hloubka a kyslík nahoře */
@@ -45,7 +45,6 @@ body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"
 .stage{position:fixed;left:0;right:0;top:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:76px 16px max(20px,env(safe-area-inset-bottom));z-index:2}
 .kb .stage{padding:64px 12px 10px}
 .stage.play{align-items:flex-start;padding-top:calc(max(12px,env(safe-area-inset-top)) + 72px)}
-.tag{display:inline-block;margin-top:9px;padding:5px 14px;border-radius:99px;font-weight:700;font-size:15px;color:#1b0f08;background:linear-gradient(180deg,#ffd9a8,#ffb37a);box-shadow:0 0 18px -4px #ffb37a}
 .play .card{padding:22px 20px 14px;--tint:rgba(0,30,62,.38);text-shadow:0 1px 8px rgba(0,25,50,.35)}.play .panel{min-height:78px;margin:6px 0 14px}.play .q{font-size:clamp(21px,5.4vw,28px)}
 .play~.rail,.play .rail{opacity:0}
 body:has(.stage.play) .rail{opacity:0}
@@ -65,13 +64,11 @@ body:has(.stage.play) .rail{opacity:0}
 .prog.pause i{opacity:.4}
 h1{font-size:clamp(46px,11vw,68px);letter-spacing:-.045em;margin:0;font-weight:800;line-height:.95;background:linear-gradient(180deg,#fff,#c9f4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lede{color:var(--mut);margin:14px 0 26px;font-size:17px;text-wrap:balance}
-.rules{display:flex;justify-content:center;gap:18px;margin:-6px 0 26px;color:var(--mut);font-size:14px;flex-wrap:wrap}
-.rules span{display:flex;align-items:center;gap:7px}
-.rules i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 14%,rgba(200,250,255,.5) 35%,rgba(255,255,255,.45));box-shadow:0 0 8px rgba(170,245,255,.5)}
 /* čitelnost: jemný tmavý stín pod textem karet (nad světlou mělkou vodou i v tmavé hlubině), zřetelný fokus pro klávesnici */
 .card{text-shadow:0 1px 3px rgba(0,22,45,.45)}
-.card .btn,.card .go,.card .mults button.on,.card .tag,.card .rec,.card h1,.card .big{text-shadow:none}
+.card .btn,.card .go,.card .mults button.on,.card .rec,.card h1,.card .big{text-shadow:none}
 .card :is(button,input,a):focus-visible{outline:2.5px solid #fff;outline-offset:3px}
+.card .field input:focus-visible{outline:none} /* fokus pole ukazuje rámeček .field:focus-within */
 .opt:focus-visible{outline:2.5px solid #fff;outline-offset:2px}
 .stage:not(.play) .card{--tint:rgba(0,38,78,.34)}
 @media(pointer:coarse){.stage:not(.play) .card{background:linear-gradient(180deg,rgba(14,70,115,.55),rgba(10,55,100,.6) 45%,rgba(6,30,62,.7))}}
@@ -88,7 +85,6 @@ h1{font-size:clamp(46px,11vw,68px);letter-spacing:-.045em;margin:0;font-weight:8
 .field:focus-within{box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 0 0 1.5px rgba(200,250,255,.7),0 0 30px -6px rgba(170,245,255,.6),0 30px 60px -24px rgba(0,8,26,.6)}
 .go{width:48px;height:48px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#05304a;background:radial-gradient(120% 120% at 30% 20%,#fff,#dff8ff 55%,#b4ecfa);box-shadow:inset 0 -2px 4px rgba(0,60,90,.18),0 6px 16px -4px rgba(0,20,40,.5);transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
 .go:active{transform:scale(.88)}.go svg{width:20px;height:20px}
-.spin{width:20px;height:20px;border-radius:50%;background:conic-gradient(#05304a,transparent);-webkit-mask:radial-gradient(circle,transparent 6px,#000 7px);mask:radial-gradient(circle,transparent 6px,#000 7px);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
 .btn{position:relative;font:inherit;font-weight:650;font-size:17px;min-height:54px;padding:0 34px;border:0;border-radius:99px;cursor:pointer;color:#05304a;background:radial-gradient(140% 120% at 30% 0%,#fff,#e6faff 60%,#c4f0fb);box-shadow:inset 0 1px 1px #fff,inset 0 -3px 6px rgba(0,70,100,.15),0 10px 26px -8px rgba(0,20,40,.55);transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
 .btn:active{transform:scale(.94)}
 .btn.g{color:var(--ink);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.18)}
@@ -103,22 +99,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sub{font-size:15px;color:var(--mut);margin-top:9px;animation:fade .5s .15s both;text-wrap:balance}
 .sub b{color:var(--ink);font-weight:650}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
-.ladder{display:flex;justify-content:center;gap:5px;margin-top:12px}
-.ladder i{height:6px;width:clamp(22px,7vw,34px);border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}
-.ladder i.on::after{content:"";position:absolute;inset:0;background:currentColor;box-shadow:0 0 12px currentColor;transform-origin:left;animation:fill .3s both;animation-delay:calc(.25s + var(--i)*.08s)}
-@keyframes fill{from{transform:scaleX(0)}}
 .big{font-size:clamp(58px,15vw,88px);font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,#bfefff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .zone{color:var(--mut);margin-top:10px;font-size:16px}
 .tcap{margin-top:22px;font-size:13px;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .chips span{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:750;font-size:15px;background:rgba(255,255,255,.07);font-variant-numeric:tabular-nums;animation:pop .45s both;animation-delay:calc(var(--i)*.04s)}
-.avg{margin-top:12px;font-size:15px;color:var(--mut)}.avg b{color:var(--ink)}
-.tally{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
-.tally div{border-radius:14px;padding:9px 2px 7px;background:rgba(255,255,255,.07);animation:pop .5s both;animation-delay:calc(var(--i)*.07s)}
-.tally b{display:block;font-size:20px;font-weight:750;font-variant-numeric:tabular-nums}
-.tally small{display:block;font-size:10.5px;color:var(--mut);line-height:1.15;margin-top:2px}
-.meta{display:flex;justify-content:center;gap:22px;margin-top:18px;color:var(--mut);font-size:14px;flex-wrap:wrap}
-.meta b{color:var(--ink);font-weight:650}
 .toast{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 74px);transform:translate(-50%,-12px) scale(.96);opacity:0;transition:all .55s cubic-bezier(.2,1.4,.3,1);z-index:4;--r:99px;padding:9px 18px;font-size:14px;font-weight:600;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* přepínač zvuku (src/audio.js): vlevo nahoře, mimo kartu; během seskoku schovaný */
@@ -132,8 +117,8 @@ body:has(.stage.intro) .sndb{opacity:0;pointer-events:none}
 .stage.intro .card{opacity:0;transform:translateY(14px);pointer-events:none;transition:none}
 body:has(.stage.intro) .hud{opacity:0}
 /* koncová karta na telefonu: kompaktnější, aby nad ní byla vidět loď s potápěčem */
-@media(max-width:560px){.end .big{font-size:clamp(44px,12.5vw,60px)}.end .zone{margin-top:6px;font-size:15px}.end .tcap{margin-top:12px}.end .chips{gap:5px;margin-top:8px}.end .chips span{width:31px;height:31px;border-radius:10px;font-size:14px}.end .avg{margin-top:8px}.end .meta{margin-top:10px;gap:6px 16px}.end .row{margin-top:14px;flex-wrap:nowrap}.end .btn{padding:0 22px;min-height:48px;font-size:16px}}
-@media(max-width:560px) and (max-height:740px){.end .tcap{display:none}.end .avg{display:none}}
+@media(max-width:560px){.end .big{font-size:clamp(44px,12.5vw,60px)}.end .zone{margin-top:6px;font-size:15px}.end .tcap{margin-top:12px}.end .chips{gap:5px;margin-top:8px}.end .chips span{width:31px;height:31px;border-radius:10px;font-size:14px}.end .row{margin-top:14px;flex-wrap:nowrap}.end .btn{padding:0 22px;min-height:48px;font-size:16px}}
+@media(max-width:560px) and (max-height:740px){.end .tcap{display:none}}
 @media(max-width:360px){.end .btn{white-space:nowrap;padding:0 16px;font-size:15px}.end .chips span{width:28px;height:28px}}
 /* ---------- výběr režimu: tři skleněné karty (bez vlastního backdrop-filter – rozmazání už dělá karta pod nimi) ---------- */
 .modes{display:grid;gap:10px;margin:22px 0 2px;text-align:left}
@@ -200,7 +185,7 @@ body:has(.stage.intro) .hud{opacity:0}
 .no-anim *,.no-anim *::before,.no-anim *::after{animation:none!important;transition:none!important}
 .gear{position:absolute;top:12px;right:12px;width:42px;height:42px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .2s cubic-bezier(.2,1.6,.4,1),background .2s;z-index:1}
 .gear svg{width:20px;height:20px}.gear:hover{background:rgba(255,255,255,.2)}.gear:active{transform:scale(.9)}
-.help h2,.setc h2{font-size:clamp(28px,7vw,36px);font-weight:800;letter-spacing:-.035em;margin:0 0 14px;line-height:1.05}
+.help h2,.setc h2,.snp h2{font-size:clamp(28px,7vw,36px);font-weight:800;letter-spacing:-.035em;margin:0 0 14px;line-height:1.05}
 .help ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left}
 .help li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:11px 14px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:15px;line-height:1.38;animation:rise .45s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(.06s + var(--i)*.07s)}
 .help li i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#05304a;background:radial-gradient(circle at 32% 28%,#fff 0 18%,var(--c) 75%);box-shadow:0 0 14px -2px var(--c)}
@@ -220,7 +205,6 @@ body:has(.stage.intro) .hud{opacity:0}
 .stats div{flex:1;min-width:0;padding:9px 4px 8px;border-radius:14px;background:rgba(0,20,45,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);animation:pop .45s both;animation-delay:calc(.15s + var(--i)*.06s)}
 .stats b{display:block;font-size:19px;font-weight:780;font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
 .stats small{display:block;font-size:11px;color:var(--mut);line-height:1.2;margin-top:2px}
-.best{margin-top:10px;font-size:14px;color:var(--mut)}.best b{font-weight:700}
 .hist{margin-top:10px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .tcap .lg{font-style:normal;font-size:11px}
 .sub.s2{font-size:13.5px;color:#ffd99a;margin-top:5px}
@@ -229,7 +213,7 @@ body:has(.stage.intro) .hud{opacity:0}
 .gauge span{position:absolute;top:13px;font-size:11px;color:var(--mut);white-space:nowrap}.gauge span:nth-child(1){left:0}.gauge span:nth-child(2){left:50%;transform:translateX(-50%)}.gauge span:nth-child(3){right:0}
 .gauge i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;animation:gin .6s .25s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes gin{from{transform:scale(0)}}
-@media(max-width:560px){.stats{margin-top:10px;gap:5px}.stats b{font-size:17px}.stats div{padding:7px 3px 6px}.rec{margin-top:6px;font-size:13px}.hist{margin-top:6px}.help li{padding:9px 12px;font-size:14px}.sw{padding:10px 12px 10px 14px}.end .best{margin-top:6px}}
+@media(max-width:560px){.stats{margin-top:10px;gap:5px}.stats b{font-size:17px}.stats div{padding:7px 3px 6px}.rec{margin-top:6px;font-size:13px}.hist{margin-top:6px}.help li{padding:9px 12px;font-size:14px}.sw{padding:10px 12px 10px 14px}}
 @media(max-width:560px) and (max-height:740px){.hist,.hnote{display:none}.recn{margin-top:4px}}
 /* telefony: přechody karet a nadpisů bez rozmazání (filter: blur na velkých prvcích na iPhonu trhá snímky), sdílecí tlačítko bez backdrop-filter */
 @media(pointer:coarse){.card{transition:opacity .18s,transform .18s}.card.out{filter:none}
@@ -238,3 +222,49 @@ body:has(.stage.intro) .hud{opacity:0}
  .btn.g{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.16)}}
 /* skrytý toast nemá točit odleskem rámečku (zbytečné překreslování v každém snímku) */
 .toast:not(.on)::after{animation-play-state:paused}
+/* ---------- Sonar: výběr sekce, seznam otázek, záložky a mřížka otázek (vnořené prvky bez vlastního backdrop-filter) ---------- */
+[hidden]{display:none!important}
+.pkl{margin:16px 2px 8px;font-size:13px;font-weight:650;color:var(--mut);text-align:left}
+.pkg{display:flex;flex-wrap:wrap;gap:7px}
+.pk{font:inherit;font-size:14.5px;font-weight:650;color:var(--ink);min-height:40px;padding:0 15px;border:0;border-radius:99px;cursor:pointer;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transition:background .2s,color .2s,transform .2s cubic-bezier(.2,1.6,.4,1)}
+.pk:active{transform:scale(.94)}
+.pk[aria-checked="true"],.snb.on{color:#05304a;text-shadow:none;background:radial-gradient(120% 120% at 30% 20%,#fff,#dff8ff 55%,#b4ecfa);box-shadow:0 4px 14px -6px rgba(0,20,40,.6)}
+.snp .hnote{margin-top:14px}
+.play .panel.snh{min-height:0;margin:2px 0 10px}
+.play .snh .q{font-size:clamp(22px,5.6vw,27px)}
+.snm{margin-top:5px;font-size:13.5px;color:var(--mut);font-variant-numeric:tabular-nums}.snm b{color:var(--ink);font-weight:700}
+.snh .sub b{white-space:nowrap}
+.prog.sn i{transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+.snl{list-style:none;margin:0 0 10px;padding:2px 12px;text-align:left;max-height:clamp(70px,19vh,190px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:18px;background:rgba(0,20,45,.24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.snl:empty::before{content:"Zatím žádná otázka – vyber ji dole.";display:block;padding:9px 0;font-size:13.5px;color:var(--mut)}
+.snl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.25;animation:fade .35s both}
+.snl li:last-child{border:0}
+.snl li>b,.sqb b{flex:none;font-size:12.5px;font-weight:750;padding:3px 9px;border-radius:99px;text-shadow:none;white-space:nowrap}
+.snl .y>b,.sqb.y b{color:#04301f;background:#8ef0c6}.snl .n>b,.sqb.n b{color:#3d0b05;background:#ff9a8b}.snl .p>b,.sqb.p b{color:#3a2600;background:#ffd36e}
+.snl li.x span{color:#ffd0c8}.snl li.x>b{color:#ffd0c8;background:rgba(255,154,139,.22)}
+.snl li.ping>b{color:#d8fbff;background:rgba(150,235,255,.2)}
+.pat{display:inline-block;margin-left:6px;font-weight:750;letter-spacing:.06em;white-space:pre;font-variant-numeric:tabular-nums}
+.snt{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:12px -4px 0;padding:2px 28px 8px 4px;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+.snt::-webkit-scrollbar{display:none}
+.snb{flex:none;font:inherit;font-size:13.5px;font-weight:650;color:var(--ink);min-height:36px;padding:0 13px;border:0;border-radius:99px;cursor:pointer;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.snb.done:not(.on){color:var(--mut)}
+.sng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sqb{font:inherit;font-size:14px;font-weight:600;line-height:1.2;color:var(--ink);text-align:left;min-height:50px;padding:7px 9px 7px 12px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;
+ background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.13);transition:transform .2s cubic-bezier(.2,1.6,.4,1);animation:fade .3s both}
+.sqb:not(:disabled):active{transform:scale(.95)}
+.sqb.done{cursor:default;background:rgba(0,20,45,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.sqb.done span{color:var(--mut)}
+.sna{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.sna .chip small{font-weight:600;color:var(--mut);margin-left:3px}
+.sna .chip:disabled{opacity:.5;cursor:default}
+.snx{margin-top:14px}
+.kb .snq{display:none}
+.stage.play:has(#sq){overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} /* velmi nízké displeje: kartu jde posunout */
+.play .field+.snq{margin-top:2px}
+.kb .snl{max-height:clamp(60px,16vh,140px)}
+@media(max-width:380px){.sqb{font-size:13.5px;padding:6px 8px 6px 10px}.snb{padding:0 11px}}
+/* telefony: celá herní karta Sonaru i výběr sekce se vejdou bez posouvání a pod kartou zbude místo pro potápěče */
+@media(max-height:760px){.play .snh .q{display:none}.play .panel.snh{margin-bottom:8px}.snm{margin-top:2px}.play .card:has(#sq){padding:14px 14px 10px}.play .snh .qn{margin-bottom:2px}.snm{font-size:12.5px}.snl{max-height:clamp(50px,11vh,90px);margin-bottom:8px}.snl li{padding:5px 0;font-size:13.5px}
+ .play .card:has(#sq) .field input{min-height:42px;padding:8px 14px}.play .card:has(#sq) .go{width:42px;height:42px}
+ .snt{margin-top:6px;padding-bottom:6px}.snb{min-height:32px;font-size:13px}.sng{gap:5px}.sqb{min-height:38px;font-size:13px;line-height:1.15;padding:5px 8px 5px 10px;border-radius:14px}.sna{margin-top:6px}.sna .chip{min-height:32px;font-size:13.5px}
+ .snp h2{margin-bottom:6px}.pkl{margin:10px 2px 6px}.pkg{gap:6px}.pk{min-height:36px;font-size:14px;padding:0 13px}.snp .hnote{margin-top:10px}.snp .row{margin-top:14px}}
+@media(max-height:600px){.snl{max-height:clamp(46px,10vh,70px)}.snp .hnote{display:none}.snp h2{font-size:26px}}

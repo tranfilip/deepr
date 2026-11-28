@@ -1,43 +1,14 @@
-// Kontrola dat: data/questions.js (žádná prázdná ani zdvojená zadání a odpovědi),
-// data/higher-lower.js a data/estimates.js (formát, kladné hodnoty, žádné duplicity, minimální počty).
+// Kontrola dat všech režimů: data/higher-lower.js, data/estimates.js (formát, kladné hodnoty, žádné duplicity, minimální počty)
+// a data/sonar.js (každá věc má odpověď na KAŽDOU otázku, žádné dvě věci nemají stejné odpovědi, odpovědi si neodporují).
 // Spuštění: npm test
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const window = {};
-new Function("window", readFileSync(root + "data/questions.js", "utf8"))(window);
-const P = window.KRILLION_DATA;
-const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
 const errs = [];
-if (!Array.isArray(P) || !P.length) errs.push("KRILLION_DATA chybí nebo je prázdné");
-else if (P.length < 250) errs.push(`Krillion: jen ${P.length} témat, cíl je aspoň 250`);
-const qs = new Map();
-P.forEach((row, n) => {
-  const [lvl, q, a] = row;
-  if (row.length !== 3 || typeof q !== "string" || typeof a !== "string") { errs.push(`řádek ${n}: špatný formát`); return; }
-  if (![1, 2, 3, 4].includes(lvl)) errs.push(`${q}: obtížnost ${lvl}`);
-  if (!q.startsWith("Jmenuj ")) errs.push(`${q}: zadání nezačíná „Jmenuj“`);
-  if (qs.has(norm(q))) errs.push(`${q}: zadání je dvakrát`);
-  qs.set(norm(q), n);
-  const ents = a.split(",");
-  if (ents.length < 7) errs.push(`${q}: jen ${ents.length} odpovědí`);
-  for (const e of ents) for (const v of e.split("|"))
-    if (!v || v !== v.trim() || !norm(v)) errs.push(`${q}: prázdná nebo neočištěná odpověď „${e}“`);
-});
-// Žádná odpověď nesmí být v jednom tématu dvakrát (po normalizaci: bez diakritiky, velikosti písmen a interpunkce).
-P.forEach(([, q, a]) => {
-  const seen = new Map();
-  a.split(",").forEach((e, i) => e.split("|").forEach((v) => {
-    const k = norm(v);
-    if (seen.has(k) && seen.get(k) !== i) errs.push(`${q}: odpověď „${v}“ je dvakrát`);
-    seen.set(k, i);
-  }));
-});
-// Témata, kam se dá napsat cokoli, do hry nepatří.
-for (const [, q] of P) if (/^Jmenuj (věc|něco)\b/.test(q)) errs.push(`${q}: neohraničené téma`);
-
 // ---------- Vyšší, nebo nižší? (data/higher-lower.js) ----------
 new Function("window", readFileSync(root + "data/higher-lower.js", "utf8"))(window);
 const HL = window.KRILLION_HL;
@@ -108,6 +79,80 @@ else {
   if (E.length < 600) errs.push(`Odhad: jen ${E.length} otázek, cíl je aspoň 600`);
 }
 
-const total = P.reduce((s, r) => s + r[2].split(",").length, 0);
+// ---------- Sonar (data/sonar.js) ----------
+new Function("window", readFileSync(root + "data/sonar.js", "utf8"))(window);
+const SN = window.KRILLION_SONAR;
+let snInfo = "";
+if (!SN || typeof SN.S !== "object" || !Array.isArray(SN.Q) || !Array.isArray(SN.I)) errs.push("KRILLION_SONAR chybí nebo má špatný formát");
+else {
+  const ids = [], texts = new Set(), sizes = [];
+  for (const g of SN.Q) {
+    if (!Array.isArray(g) || typeof g[0] !== "string" || !Array.isArray(g[1]) || !g[1].length) { errs.push(`sonar: špatná skupina otázek ${JSON.stringify(g)}`); continue; }
+    if (g[1].length > 8) errs.push(`sonar: skupina „${g[0]}“ má ${g[1].length} otázek, víc než 8 se na telefonu nevejde`);
+    sizes.push(g[1].length);
+    for (const q of g[1]) {
+      const [id, t] = q;
+      if (typeof id !== "string" || !/^[a-z]+$/.test(id) || ids.includes(id)) errs.push(`sonar: špatné nebo zdvojené id otázky ${id}`);
+      if (typeof t !== "string" || !t.endsWith("?") || t !== t.trim()) errs.push(`sonar: otázka „${t}“ musí končit otazníkem`);
+      if (texts.has(norm(t))) errs.push(`sonar: otázka „${t}“ je dvakrát`);
+      ids.push(id); texts.add(norm(t));
+    }
+  }
+  const at = Object.fromEntries(ids.map((id, i) => [id, i])), N = ids.length;
+  const secs = Object.keys(SN.S), per = {}, names = new Map(), disp = new Map(), vec = new Map();
+  for (const k of secs) per[k] = { 1: 0, 2: 0, 3: 0 };
+  SN.I.forEach((row, n) => {
+    const [name, sec, lvl, ans] = row, who = `sonar ${typeof name === "string" ? name.split("|")[0] : n}`;
+    if (row.length !== 4 || typeof name !== "string" || typeof ans !== "string") { errs.push(`${who}: špatný formát`); return; }
+    if (!SN.S[sec]) errs.push(`${who}: neznámá sekce ${sec}`);
+    if (![1, 2, 3].includes(lvl)) errs.push(`${who}: obtížnost musí být 1–3`);
+    else if (per[sec]) per[sec][lvl]++;
+    // odpověď na KAŽDOU otázku: jeden znak a / n / c na otázku, skupiny oddělené mezerou
+    const parts = ans.split(" ");
+    if (parts.length !== sizes.length || parts.some((p, i) => p.length !== sizes[i])) errs.push(`${who}: odpovědi „${ans}“ neodpovídají skupinám otázek (${sizes.join("+")})`);
+    const a = parts.join("");
+    if (a.length !== N) errs.push(`${who}: má ${a.length} odpovědí, otázek je ${N}`);
+    if (/[^anc]/.test(a)) errs.push(`${who}: odpovědi smí být jen a (ano), n (ne), c (částečně)`);
+    if (vec.has(a)) errs.push(`${who}: má úplně stejné odpovědi jako ${vec.get(a)} – nejde je rozlišit`);
+    vec.set(a, who.slice(7));
+    const v = name.split("|");
+    if (v.some((x) => !x || x !== x.trim() || !norm(x))) errs.push(`${who}: prázdná nebo neočištěná varianta názvu`);
+    const d = norm(v[0]);
+    if (disp.has(d)) errs.push(`${who}: název je už u ${disp.get(d)}`);
+    disp.set(d, who.slice(7));
+    const own = new Set();
+    for (const x of v) { // varianty se nesmí opakovat ve stejné sekci (tip by nešel přiřadit)
+      const k = sec + ":" + norm(x);
+      if (own.has(k)) errs.push(`${who}: varianta „${x}“ je dvakrát`);
+      else if (names.has(k)) errs.push(`${who}: varianta „${x}“ patří i k ${names.get(k)}`);
+      own.add(k); names.set(k, who.slice(7));
+    }
+    // odpovědi si nesmí odporovat
+    const g = (id) => a[at[id]], yes = (id) => g(id) === "a", no = (id) => g(id) === "n";
+    const rule = (ok, msg) => { if (!ok) errs.push(`${who}: ${msg}`); };
+    rule((sec === "zv") === yes("zvire") || (g("zvire") === "c" && sec !== "zv"), "„Je to zvíře?“ musí odpovídat sekci");
+    rule((sec === "po") === yes("clovek"), "„Je to člověk?“ = ano právě u povolání");
+    rule((sec === "jp") === yes("jidlo"), "„Je to jídlo nebo pití?“ = ano právě u jídla a pití");
+    rule(!(yes("kapsa") && !yes("ruka")), "co se vejde do kapsy, unesu v ruce");
+    rule(!(g("kapsa") !== "n" && (g("vclov") !== "n" || g("vauto") !== "n" || g("vdum") !== "n")), "věc do kapsy nemůže být větší než člověk");
+    rule(!(yes("ruka") && (g("vauto") !== "n" || g("vdum") !== "n")), "co unesu v ruce, není větší než auto");
+    rule(!(g("vauto") !== "n" && no("vclov")), "větší než auto ⇒ větší než člověk");
+    rule(!(yes("vdum") && no("vauto")), "vyšší než dům ⇒ větší než auto");
+    rule(!(yes("zvire") && (g("vyrob") !== "n" || g("rostl") !== "n" || g("elek") !== "n" || g("motor") !== "n")), "zvíře nikdo nevyrobil a nepotřebuje elektřinu");
+    rule(!(yes("clovek") && (!yes("nohy") || g("ruka") !== "n" || g("vclov") !== "n")), "člověk má nohy a není větší než člověk");
+    for (const id of ["motor", "kola", "elek", "cest", "kolej"]) rule(!(g(id) !== "n" && no("vyrob")), `„${id}“ má jen to, co vyrobil člověk`);
+    rule(!(g("kolej") !== "n" && no("jezdi")), "po kolejích se jezdí");
+    rule(!(yes("leta") && no("vyrob") && !yes("kridla")), "zvíře, které létá, má křídla");
+    for (const id of ["sladke", "pije", "maso", "mleko", "tepl", "loupe"]) rule(!(g(id) !== "n" && no("jidlo")), `„${id}“ se ptá jen na jídlo a pití`);
+    rule(!(g("zere") !== "n" && no("zvire")), "„Žere to maso?“ se ptá jen na zvířata");
+    rule(!(g("srst") !== "n" && no("zvire")), "srst nebo peří mají jen zvířata");
+    for (const id of ["unif", "leci", "deti", "zvir", "public", "remes", "vs", "ridi"]) rule(!(yes(id) && !yes("clovek")), `„${id}“ = ano jen u člověka`);
+  });
+  for (const [i, id] of ids.entries()) { const col = SN.I.map((r) => r[3].replace(/ /g, "")[i]); if (!col.includes("a")) errs.push(`sonar: na otázku „${id}“ nemá žádná věc odpověď ano`); }
+  if (SN.I.length < 300) errs.push(`Sonar: jen ${SN.I.length} věcí, cíl je aspoň 300`);
+  for (const k of secs) { const t = per[k][1] + per[k][2] + per[k][3]; if (t < 40) errs.push(`Sonar ${SN.S[k]}: jen ${t} věcí`); for (const l of [1, 2, 3]) if (per[k][l] < 13) errs.push(`Sonar ${SN.S[k]}, obtížnost ${l}: jen ${per[k][l]} věcí`); }
+  snInfo = ` · sonar ${SN.I.length} věcí, ${N} otázek (${secs.map((k) => `${SN.S[k]} ${per[k][1]}/${per[k][2]}/${per[k][3]}`).join(", ")})`;
+}
+
 if (errs.length) { console.log(errs.map((e) => "✗ " + e).join("\n")); console.log(`\n${errs.length} chyb`); process.exit(1); }
-console.log(`Data v pořádku: ${P.length} témat, ${total} odpovědí · vyšší/nižší ${hlN} položek a ${(HL.X || []).length} překvapení · odhad ${E.length} otázek`);
+console.log(`Data v pořádku: vyšší/nižší ${hlN} položek a ${(HL.X || []).length} překvapení · odhad ${E.length} otázek${snInfo}`);

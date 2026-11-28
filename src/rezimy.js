@@ -1,4 +1,4 @@
-// Krillion – Režimy „Vyšší, nebo nižší?“ a „Odhad“ (otázky, odpovědi, konec hry), spuštění hry a napojení zvuků (src/audio.js) a přístupnosti.
+// Krillion – Režimy „Vyšší, nebo nižší?“ a „Odhad“ (otázky, odpovědi, konec hry), spuštění hry a napojení zvuků (src/audio.js) všech režimů a přístupnosti.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- režim „Vyšší, nebo nižší?“ ---------- */
 function startHL(){run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:{},lastV:[],streak:0,bestStreak:0};
@@ -95,14 +95,16 @@ function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.cla
   share:(z,rec)=>`🤿 Krillion · Odhad\n🌊 ${fmt(m)} · ${z}${rec?" · 🏆 nový rekord":""}\n🎯 přesně ${ex} · do ±25 % ${good}\n${r0.res.map(x=>["🟨","🟩","🟦","🟪","⬛","⬛"][x.s.k]).join("")}`})}
 o2();home();
 /* ---------- zvuky (src/audio.js): napojení na události hry obalem funkcí – herní logika zůstává beze změny ---------- */
-{const A=window.KRILLION_SFX;if(A){const after=(f,g)=>function(...a){const pre={hl:ms.hl.best,est:ms.est.best,kr:st.best,n:run&&run.res?run.res.length:0};const r=f.apply(this,a);try{g(pre,...a)}catch(e){}return r};
+{const A=window.KRILLION_SFX;if(A){const after=(f,g)=>function(...a){const pre={hl:ms.hl.best,est:ms.est.best,sn:ms.sn.best,n:run&&run.res?run.res.length:0,w:run&&run.w,q:run&&run.q};const r=f.apply(this,a);try{g(pre,...a)}catch(e){}return r};
  splash=after(splash,(p,x,big)=>A.play(big?"splash":"plop"));
- win=after(win,(p,r)=>A.play(r.tier>=3?"rare":"ok"));
- lose=after(lose,()=>A.play("bad"));
  pickHL=after(pickHL,p=>{if(!run||!run.res||run.res.length===p.n)return;const x=run.res[run.res.length-1];if(!x.ok)A.play("bad");else if(!streakBonus(run.streak))A.play(x.lv>=3?"rare":"ok")});
  streakFx=after(streakFx,()=>A.play("streak"));
  submitEst=after(submitEst,p=>{if(!run||!run.res||run.res.length===p.n)return;const k=run.res[run.res.length-1].s.k;A.play(k<=1?"rare":k<=3?"ok":"bad")});
  setDepth=after(setDepth,(p,m)=>{if(m>0&&Math.random()<.8)A.play("bubble")});
- end=after(end,p=>{if(st.best>p.kr)setTimeout(()=>A.play("record"),400)});
+ snAsk=after(snAsk,p=>{if(run&&run.mode==="sn"&&run.q>p.q)A.play("bubble")});
+ snGuess=after(snGuess,p=>{if(run&&run.mode==="sn"&&run.w>p.w&&run.tips>0)A.play("bad")});
+ snPing=after(snPing,()=>A.play("ping"));
+ snEnd=after(snEnd,p=>{if(!run||!run.res||run.res.length===p.n)return;const x=run.res[run.res.length-1];A.play(!x.ok?"bad":x.q<=3&&!x.w?"rare":"ok")});
+ endSn=after(endSn,p=>{if(ms.sn.best>p.sn)setTimeout(()=>A.play("record"),400)});
  endHL=after(endHL,p=>{if(ms.hl.best>p.hl)setTimeout(()=>A.play("record"),400)});
  endEst=after(endEst,p=>{if(ms.est.best>p.est)setTimeout(()=>A.play("record"),400)})}}

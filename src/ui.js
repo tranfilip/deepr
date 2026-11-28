@@ -1,16 +1,18 @@
-// Krillion – Uživatelské rozhraní a režim Krillion: výměna karty, HUD, úvodní obrazovka, společný seskok launch, otázky a hodnocení Krillionu,
+// Krillion – Uživatelské rozhraní: výměna karty, HUD, úvodní obrazovka s výběrem režimu, společný seskok launch,
 // nastavení a návody, koncová karta se sdílením, časový pruh tick a společné pomocné funkce režimů.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- hra ---------- */
-let run=null,left=25,limit=25,busy=false,lastZone="Sluneční zóna",advT=null;
+let run=null,left=15,limit=15,busy=false,lastZone="Sluneční zóna",advT=null;
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const LVN={1:"Lehká",2:"Střední",3:"Těžká",4:"Expert"};
 const FLAME='<svg viewBox="0 0 16 20" aria-hidden="true"><path fill="currentColor" d="M8 0c1 3.2 5.6 5.6 5.6 11A5.6 5.6 0 0 1 2.4 11c0-2.6 1.3-4.3 2.6-5.6.2 1.8 1 3 2.2 3.4C6.4 5.8 7.3 2.6 8 0z"/></svg>';
-const lvlFor=n=>n<=3?1:n<=7?2:n<=12?3:4;
 // výměna obsahu karty; nová výměna zruší nedokončenou předchozí (dvojí tapnutí nesmí přepsat novou obrazovku starou)
 function swap(html,after){clearTimeout(swap.t);card.classList.add("out");swap.t=setTimeout(()=>{swap.t=0;stage.scrollTop=0;card.innerHTML=html;CG.dirty=true;card.classList.remove("out","in");void card.offsetWidth;card.classList.add("in");after&&after()},170)}
-function o2(effect){const e=$("o2");if(run&&run.mode==="est"){e.classList.remove("low");e.innerHTML=`<span class="qc">${Math.max(1,Math.min(run.n,EST_N))}<small> / ${EST_N}</small></span>`;return}
- const n=run?run.o2:3;e.innerHTML=[0,1,2].map(i=>`<i class="${i>=n?"off":""}${effect&&effect.i===i?" "+effect.c:""}"></i>`).join("");e.classList.toggle("low",n===1);
+function o2(effect){const e=$("o2"),qc=(n,N)=>`<span class="qc">${Math.max(1,Math.min(n,N))}<small> / ${N}</small></span>`;
+ if(run&&run.mode==="est"){e.classList.remove("low");e.innerHTML=qc(run.n,EST_N);return}
+ // sonar: pořadí věci a bubliny = zbývající tipy na tuhle věc
+ const n=run?run.mode==="sn"?run.tips:run.o2:3;e.innerHTML=[0,1,2].map(i=>`<i class="${i>=n?"off":""}${effect&&effect.i===i?" "+effect.c:""}"></i>`).join("");e.classList.toggle("low",n===1);
+ if(run&&run.mode==="sn")e.insertAdjacentHTML("afterbegin",qc(run.n,SN_N));
  if(run&&run.mode==="hl"){const k=run.streak||0;e.insertAdjacentHTML("beforeend",`<span class="streak${k?"":" off"}${effect&&effect.hot?" hot":""}" aria-label="Série ${k}">${FLAME}<b>${k}</b></span>`)}}
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
 function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm");d.classList.add("bump");setTimeout(()=>d.classList.remove("bump"),350)}target=m;const z=zoneOf(m);if(z!==lastZone&&m>0){lastZone=z;setTimeout(()=>toast(z),1000)}}
@@ -19,13 +21,9 @@ function home(){run=null;o2();setDepth(0,true);stage.classList.remove("play");ca
  const rec=b=>b?`Rekord <b>${fmt(b)}</b>`:"Bez rekordu",M=[
   ["hl","#8ef0c6","Vyšší, nebo nižší?","Ťukni na to, čeho je víc. Rozdíly se zmenšují, chyba stojí bublinu kyslíku.",ms.hl.best],
   ["est","#63b6ff","Odhad","Deset otázek, odpovíš číslem. Čím přesnější odhad, tím hlouběji.",ms.est.best],
-  ["kr","#ffd36e","Krillion","Napiš odpověď. Čím vzácnější, tím hlouběji. Ponor končí, až dojde kyslík.",st.best]];
+  ["sn","#ffd36e","Sonar","Hra si myslí věc, ty se ptáš ano/ne a hádáš, co to je. Čím méně otázek, tím hlouběji.",ms.sn.best]];
  swap(`<button class="gear" id="gear" type="button" aria-label="Nastavení" title="Nastavení">${SLIDERS}</button><h1>Krillion</h1><p class="lede">Vyber si, jak se dnes ponoříš.</p><div class="modes">${M.map(([k,c,t,d,b],i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mt">${t}</span><span class="mr">${rec(b)}</span><span class="md">${d}</span></button>`).join("")}</div>`,
   ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings})}
-function nextPrompt(l){gen(l);gen(Math.min(4,l+1));
- while(aiQ[l].length&&tooSimilar(aiQ[l][0].q,st.used.slice(-400)))aiQ[l].shift(); // starší fronta od Clauda
- if(aiQ[l].length&&Math.random()<.55){const i=Math.max(0,aiQ[l].findIndex(p=>!run.fams.has("dom:"+p.d)));const p=aiQ[l].splice(i,1)[0];run.asked.add(p.q);run.fams.add("dom:"+p.d);run.lastKind="ai";st.used.push(p.q);save();return{q:p.q,ai:true}}
- const pick=pickTopic(st,run,l);save();return{q:pick.q,ai:false}}
 /* společný seskok z lodi pro všechny režimy. Karta se vytvoří hned při tapnutí a input dostane fokus v rámci
    tapnutí (jinak iOS neotevře klávesnici); do dopadu je karta skrytá třídou .stage.intro. */
 function launch(html,setup,first){lastZone="Sluneční zóna";target=0;o2();card.onclick=null;stopT();clearTimeout(advT);advT=null;busy=false;
@@ -40,53 +38,9 @@ function launch(html,setup,first){lastZone="Sluneční zóna";target=0;o2();card
  // tapnutí během seskoku ho zrychlí (doběhne plynule za zlomek sekundy), fokus inputu zůstane
  function skip(e){if(a&&e.target&&e.target.closest&&e.target.closest("#f"))return;e.preventDefault();if(a)try{a.focus({preventScroll:true})}catch(_){}S.sp=6}
  document.addEventListener("pointerdown",skip,true)}
-function start(){run={mode:"kr",o2:3,pts:0,n:0,ans:[],best:null,asked:new Set(),fams:new Set()};
- launch(`<div class="prog" id="prog"><i id="bar"></i></div><div class="panel" id="pn"></div>
- <form class="glass field" id="f" autocomplete="off"><input id="a" placeholder="Tvoje odpověď" aria-label="Odpověď" enterkeyhint="send" autocapitalize="sentences" autocorrect="off" spellcheck="false"><button class="go" id="sb" aria-label="Odeslat">${ARROW}</button></form>
- <div class="hint" id="h"></div><button class="skip" id="sk" type="button">Přeskočit</button>`,()=>{
-  $("f").onsubmit=e=>{e.preventDefault();if(advT){advance();return}submit()};$("sk").onclick=()=>{if(!busy)lose("Přeskočeno",null)};
-  $("a").addEventListener("input",e=>{if(advT)e.target.value=""});
-  gen(1);gen(2);return $("a")},ask)}
-function ask(){busy=false;advT=null;run.n++;run.lvl=lvlFor(run.n);const p=nextPrompt(run.lvl);run.q=p.q;run.ai=p.ai;
- limit=run.n>16?Math.max(10,15-(run.n-16)*.5):({1:25,2:21,3:18,4:15})[run.lvl];
- limit+=readT(run.q.length,45,10,5);left=limit; // dlouhé zadání = pár sekund navíc na přečtení
- const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:fade .45s both"><div class="qn">#${run.n} · ${LVN[run.lvl]}</div>${(()=>{const m=run.q.match(/^(.*) \((na písmeno .+|aspoň \d+ písmen)\)$/);return m?`<div class="q">${esc(m[1])}</div><div class="tag">${esc(m[2])}</div>`:`<div class="q">${esc(run.q)}</div>`})()}</div>`;
- if(run.n===4||run.n===8||run.n===13)toast(`Obtížnost: ${LVN[run.lvl]} · ×${MULT[run.lvl]} hloubky`);
- const a=$("a");a.value="";$("f").classList.remove("dim");$("sb").innerHTML=ARROW;$("h").textContent="";$("sk").style.visibility="";
- try{a.focus({preventScroll:true})}catch(e){}
- tick(limit,()=>{$("a").value.trim()?submit():lose("Došel čas",null)})}
-async function submit(){const a=$("a");if(!a||busy)return;const v=a.value.trim();if(!v){a.focus();return}
- busy=true;$("sb").innerHTML='<span class="spin"></span>';
- const q=run.q;let r=run.ai?null:localJudge(q,v);
- if((!r||!r.valid)&&sample){try{const ar=await aiJudge(q,v);if(ar.valid||!r)r=ar;else if(r&&!r.top?.length)r.top=ar.top}catch(e){if(!aiWarned){aiWarned=true;toast(aiErr==="not_granted"?"Claude není povolený · záložní režim":aiErr==="rate_limited"?"Limit Clauda vyčerpán · záložní režim":"Claude neodpovídá · záložní režim")}}}
- if(run.ai&&(!r||!r.valid)&&!/\(| v | ve | z | ze | na | od | do |\d/.test(" "+q+" ")){const lr=looseLocal(q,v);if(lr)r=lr}
- if(!r){showRes(`<div class="tier" style="color:#d4e4ff">Bez hodnocení</div><div class="sub">Tohle zadání se nepodařilo ověřit · kyslík ti zůstává</div>`);return}
- if(r.valid)win(r);else lose(r.reason||"Tohle neplatí",r)}
-function showRes(html){stopT();busy=true;const pn=$("pn");pn.className="panel res";pn.innerHTML=`<div>${html}</div>`;pn.onclick=advance;
- $("f").classList.add("dim");$("sb").innerHTML=ARROW;$("sk").style.visibility="hidden";$("h").textContent="";
- clearTimeout(advT);advT=setTimeout(advance,run.o2>0?2300:2700)}
-function win(r){const T=TIERS[r.tier],m=Math.round(T.p*MULT[run.lvl]);run.pts+=m;run.ans.push(r.tier+1);if(!run.best||r.tier>run.best.t||(r.tier===run.best.t&&run.lvl>run.best.l))run.best={t:r.tier,a:r.name,l:run.lvl};
- setDepth(run.pts*10);burst(T.c,12+r.tier*10);buzz(r.tier>=3?[20,40,20]:12);
- let extra="";if(r.tier===4&&run.o2<3){run.o2++;o2({i:run.o2-1,c:"gain"});extra=" · <b>+1 kyslík</b>"}
- showRes(`<div class="tier" style="color:${T.c};text-shadow:0 0 34px ${T.c}88">${T.n}</div><div class="sub"><b>${esc(r.name)}</b> · vzácnost ${r.tier+1}/5 · +${fmt(m*10)}${extra}</div><div class="ladder">${TIERS.map((x,i)=>`<i class="${i<=r.tier?"on":""}" style="color:${T.c};--i:${i}"></i>`).join("")}</div>`)}
-function lose(why,r){stopT();run.o2--;run.ans.push(0);o2({i:run.o2,c:"pop"});hurt=1;
- const f=$("flash");f.classList.add("on");setTimeout(()=>f.classList.remove("on"),60);const fe=$("f");fe.classList.remove("shake");void fe.offsetWidth;fe.classList.add("shake");buzz([40,30,40]);
- // ukázka platných odpovědí: dvě běžné a jedna z nejvzácnějších (u vestavěných témat)
- const ex=r&&r.top&&r.top.length?r.top:(localJudge(run.q,"")||{}).top,it=DBQ.get(run.q),rare=it&&it.list.length>=6?it.list[it.list.length-1].show:"";
- const tip=ex&&ex.length?` · platilo by třeba <b>${(rare?ex.slice(0,2):ex).map(esc).join(", ")}</b>${rare?` nebo vzácné <b>${esc(rare)}</b>`:""}`:"";
- showRes(`<div class="tier" style="color:#ffb0a5;text-shadow:0 0 30px #ff7a6a77">${run.o2>0?"−1 kyslík":"Došel kyslík"}</div><div class="sub">${esc(why)}${tip}</div>`)}
-function advance(){if(!advT)return;clearTimeout(advT);advT=null;if(run.o2<=0)end();else ask()}
-function end(){stopT();const a=$("a");a&&a.blur();stage.classList.remove("play");const m=run.pts*10,prev=st.best;if(m>st.best)st.best=m;st.runs++;pushScore(st,m);save();
- const r0=run,T=r0.best?TIERS[r0.best.t]:null,ok=r0.ans.filter(v=>v),avg=ok.length?ok.reduce((a,b)=>a+b,0)/ok.length:0;
- endCard({title:"Krillion · došel kyslík",m,prev,runs:st.runs,scores:st.scores,again:start,
-  stats:[["otázek",r0.n],["správně",ok.length],["průměrná vzácnost",avg?avg.toLocaleString("cs-CZ",{maximumFractionDigits:1,minimumFractionDigits:1})+" / 5":"–"]],
-  note:T?`<div class="best">Nejvzácnější odpověď <b style="color:${T.c}">${esc(r0.best.a)}</b></div>`:"",
-  body:`<div class="tcap">Vzácnost odpovědí (1 = běžná, 5 = nejvzácnější, ✕ = chyba)</div><div class="chips">${r0.ans.map((v,i)=>chip(i,v?TIERS[v-1].c:"",v||"✕")).join("")}</div>`,
-  share:(z,rec)=>{const sq=["⬛","🟩","🟧","🟦","🟪","🟨"];return`🤿 Krillion\n🌊 ${fmt(m)} · ${z}${rec?" · 🏆 nový rekord":""}\n${T?`💎 nejvzácnější: ${r0.best.a}\n`:""}${r0.ans.map(v=>sq[v]).join("")}`}});
- run.o2=0}
-/* ---------- společné pro nové režimy ---------- */
+/* ---------- společné pro všechny režimy ---------- */
 let ms=loadModes(localStorage);const saveM=later(()=>saveModes(localStorage,ms),700);
-const flushAll=()=>{saveLS.flush();saveM.flush()};addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushAll()});
+const flushAll=()=>saveM.flush();addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushAll()});
 const HL_T=15,EST_N=10,EST_T=30;
 /* časový pruh: zbývající čas z performance.now() (konec = start + limit), kreslí se v requestAnimationFrame přes
    transform: scaleX. Během vyhodnocování (busy) se čas zastaví a konec se posune o dobu pauzy. Smyčka skončí s otázkou. */
@@ -107,16 +61,16 @@ function ouch(){hurt=1;const f=$("flash");f.classList.add("on");setTimeout(()=>f
 function ascendLater(){const r0=run;setTimeout(()=>{if(run===r0&&S.m==="dive")beginAscent()},700)}
 /* ---------- návod při prvním spuštění režimu, nastavení, koncová obrazovka a sdílení ---------- */
 const SLIDERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
-const MODE_START={hl:()=>startHL(),est:()=>startEst(),kr:()=>start()};
+const MODE_START={hl:()=>startHL(),est:()=>startEst(),sn:()=>sonarPick()};
 const HELP={
  hl:["Vyšší, nebo nižší?","#8ef0c6",["Uvidíš dvě věci a otázku. Ťukni na tu, které je víc – je vyšší, starší, rychlejší…","Správně = hlouběji. Těžší otázka dá víc metrů, každých 6 správných v řadě přidá bonus.","Chyba nebo došlý čas stojí bublinu kyslíku. Máš tři."],MOBILE?"Po odpovědi uvidíš obě skutečné hodnoty i zdroj.":"Na počítači můžeš hrát i šipkami ← → (nebo 1 a 2)."],
  est:["Odhad","#63b6ff",["Deset otázek s číselnou odpovědí, na každou máš 30 sekund.","Čím blíž skutečnosti, tím hlouběji: do ±5 % 1 000 m, dvakrát vedle 500 m, desetkrát vedle 50 m.","Velká čísla napiš jako „1,5 mil“ nebo „2 tis.“, nebo ťukni na tis. / mil. / mld."],"Kyslík tu nedochází – vždy odehraješ všech deset otázek."],
- kr:["Krillion","#ffd36e",["Na každé zadání napiš jednu odpověď, třeba na „Jmenuj evropský stát“.","Čím vzácnější správná odpověď, tím hlouběji: Česko dá pár metrů, Lichtenštejnsko mnohem víc.","Chyba stojí bublinu kyslíku, nejvzácnější odpověď ji vrací. Překlepy a chybějící háčky nevadí."],"Ponor končí, až dojde kyslík."]};
+ sn:["Sonar","#ffd36e",["Hra si myslí věc – zvíře, jídlo, dopravní prostředek… Ptáš se ťukáním na otázky z nabídky a hned dostaneš odpověď Ano, Ne nebo Částečně.","Kdykoli napiš tip. Na každou věc máš tři tipy; překlepy a chybějící háčky nevadí.","Každá otázka, špatný tip i ping sonaru (první písmeno a délka názvu) ubírají metry. Neuhodnutá věc dá 0 m."],"Jeden ponor = 10 věcí. Před ponorem si vybereš sekci a obtížnost.","Pokračovat"]};
 function openMode(k){if(SET.seen[k])MODE_START[k]();else helpCard(k)}
 // tlačítko „Ponořit se“ spouští hru přímo v tapnutí → iOS otevře klávesnici (viz launch)
-function helpCard(k,back){const[t,c,P,note]=HELP[k];
+function helpCard(k,back){const[t,c,P,note,go]=HELP[k];
  swap(`<div class="help" style="--c:${c}"><div class="qn">Jak se hraje</div><h2>${t}</h2><ol>${P.map((x,i)=>`<li style="--i:${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></li>`).join("")}</ol><p class="hnote">${note}</p>
- <div class="row"><button class="btn" id="hgo" type="button">Ponořit se</button></div><button class="skip" id="hbk" type="button">${back?"Zpět do nastavení":"Jiný režim"}</button></div>`,()=>{
+ <div class="row"><button class="btn" id="hgo" type="button">${go||"Ponořit se"}</button></div><button class="skip" id="hbk" type="button">${back?"Zpět do nastavení":"Jiný režim"}</button></div>`,()=>{
   $("hgo").onclick=()=>{SET.seen[k]=1;saveSet();MODE_START[k]()};$("hbk").onclick=back||home;if(!MOBILE)try{$("hgo").focus({preventScroll:true})}catch(e){}})}
 function settings(){syncSnd();const sfx=window.KRILLION_SFX,row=(k,t,d)=>`<button class="sw" type="button" role="switch" aria-checked="${SET[k]}" data-k="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
  swap(`<div class="setc"><div class="qn">Krillion</div><h2>Nastavení</h2><div class="sets">
@@ -125,7 +79,7 @@ function settings(){syncSnd();const sfx=window.KRILLION_SFX,row=(k,t,d)=>`<butto
  ${sfx?row("snd","Zvuky","Šplouchnutí, bubliny a krátké znělky po odpovědi."):""}</div>
  ${OSRM.matches?'<p class="hnote">V systému máš zapnuté omezení pohybu – hra se proto hýbe méně i se zapnutými animacemi.</p>':""}
  <div class="hlp"><span>Jak se hraje</span>${Object.keys(HELP).map(k=>`<button type="button" class="chip" data-h="${k}">${HELP[k][0]}</button>`).join("")}</div>
- <p class="sstat">Odehráno her: vyšší/nižší <b>${ms.hl.runs}</b> · odhad <b>${ms.est.runs}</b> · Krillion <b>${st.runs}</b></p>
+ <p class="sstat">Odehráno her: vyšší/nižší <b>${ms.hl.runs}</b> · odhad <b>${ms.est.runs}</b> · sonar <b>${ms.sn.runs}</b></p>
  <div class="row"><button class="btn" id="bk" type="button">Hotovo</button></div></div>`,()=>{
   for(const b of card.querySelectorAll(".sw"))b.onclick=()=>{const k=b.dataset.k;SET[k]=!SET[k];if(k==="snd"&&sfx&&sfx.set)sfx.set(SET.snd);saveSet();b.setAttribute("aria-checked",String(SET[k]));if(k==="anim")applyMotion();if(k==="vib"&&SET.vib)buzz(25)};
   for(const b of card.querySelectorAll("[data-h]"))b.onclick=()=>helpCard(b.dataset.h,settings);
@@ -148,7 +102,7 @@ function endCard(o){const{m,prev}=o,rec=m>prev&&m>0,z=zoneOf(m),L=o.scores.slice
   if(rec){burst("#ffd36e",70);buzz([30,50,30,50,90])}
   $("nx").onclick=o.again;$("md").onclick=home;shareBtn($("cp"),o.share(z,rec))});
  ascendLater()}
-// čipy průběhu hry: barva = obtížnost nebo vzácnost, ✕ = chyba
+// čipy průběhu hry: barva = obtížnost, ✕ = chyba
 const chip=(i,c,t,title)=>`<span style="--i:${i};${c?`background:${c}2e;box-shadow:inset 0 0 0 1.5px ${c};color:#fff`:"background:rgba(0,10,30,.25);color:rgba(255,255,255,.55)"}"${title?` title="${title}"`:""}>${t}</span>`;
 const LVC={1:"#8ef0c6",2:"#63b6ff",3:"#c9a8ff",4:"#ffd36e"};
 const pct=r=>r<2?`${Math.max(5,Math.round((r-1)*100))} %`:`${fmtR(r)}×`;
