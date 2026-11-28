@@ -24,11 +24,9 @@ V:{
  obeh:["Co oběhne Slunce za delší dobu?","dní"],
  hloubka:["Co je hlubší?","m"],
  divoci:["Kterých zvířat žije ve volné přírodě víc?","jedinců"],
- sloni:["Ve které zemi žije víc divokých slonů?","slonů"],
  nhl:["Kdo dal v NHL víc gólů?","gólů"],
  gs:["Kdo vyhrál víc grandslamů ve dvouhře?","titulů"],
  trzby:["Který film vydělal v kinech víc?","USD"],
- prestup:["Který přestup byl dražší?","€"],
  voda:["Co má větší vodní stopu na 1 kg?","l vody"],
  kofein:["Co má víc kofeinu?","mg"],
  stari:["Co je starší?","let"],
@@ -37,7 +35,10 @@ V:{
  pocet:["Čeho je víc?",""],
  zlato:["Kdo má víc olympijských zlatých medailí?","zlatých"],
  dily:["Který seriál má víc dílů?","dílů"],
- film:["Který film je delší?","min"]
+ film:["Který film je delší?","min"],
+ praha:["Které město je dál od Prahy?","km"],
+ zivot:["Které zvíře se obvykle dožívá vyššího věku?","let"],
+ brezost:["Které mládě se vyvíjí v těle matky déle?","dní"]
 },
 G:[
 // ---------- obyvatelé ----------
@@ -73,6 +74,11 @@ G:[
  ["Londýn (Velký Londýn)",8900000],["New York",8300000],["Los Angeles",3800000],["Berlín",3750000],["Madrid",3400000],
  ["Řím",2750000],["Paříž",2100000],["Vídeň",2000000],["Hamburk",1900000],["Varšava",1860000],["Budapešť",1700000],
  ["Mnichov",1500000],["Amsterdam",930000],["Kodaň",660000],["Lisabon",550000],["Bratislava",475000]]},
+{f:1,v:"obyv",c:"Svět",s:"velká města v administrativních hranicích, 2023–2024 (zaokrouhleno)",a:1,min:1.15,i:[
+ ["Šanghaj",24900000],["Peking",21900000],["Istanbul",15700000],["Moskva",13100000],["São Paulo",11400000],
+ ["Mexiko (město)",9200000],["Rio de Janeiro",6200000],["Petrohrad",5600000],["Buenos Aires (město)",3100000],
+ ["Toronto",2800000],["Chicago",2700000],["Houston",2300000],["Barcelona",1660000],["Milán",1370000],
+ ["Kolín nad Rýnem",1080000],["Neapol",910000],["Krakov",800000],["Lipsko",620000],["Drážďany",560000]]},
 // ---------- rozloha ----------
 {f:2,k:["Rusko","Kanada","USA","Čína","Brazílie","Austrálie","Indie","Česko","Německo","Francie (evropská část)","Slovensko","Rakousko","Polsko","Itálie","Spojené království","Vatikán","Monako","Japonsko","Španělsko","Egypt"],h:["Čad","Súdán","Libye","Mongolsko","Kolumbie","Nigérie","Keňa","Vietnam","Estonsko","Lotyšsko","Litva","Slovinsko","Bulharsko","Rumunsko"],v:"rozloha",c:"Svět",s:"rozloha státu",min:1.05,i:[
  ["Rusko",17098246],["Kanada",9984670],["USA",9833517],["Čína",9596961],["Brazílie",8515767],["Austrálie",7692024],
@@ -86,19 +92,23 @@ G:[
  ["Island",103000],["Maďarsko",93030],["Portugalsko",92212],["Rakousko",83879],["Česko",78871],["Irsko",70273],
  ["Litva",65300],["Lotyšsko",64589],["Chorvatsko",56594],["Slovensko",49035],["Estonsko",45339],
  ["Dánsko (bez Grónska)",42933],["Nizozemsko",41850],["Švýcarsko",41285],["Belgie",30689],["Slovinsko",20271],
+ ["Venezuela",916445],["Afghánistán",652230],["Irák",438317],["Bělorusko",207600],["Severní Korea",120540],
+ ["Kuba",109884],["Jižní Korea",100210],["Tchaj-wan",36197],["Jamajka",10991],
  ["Kypr",9251],["Lucembursko",2586],["Singapur",735],["Malta",316],["Lichtenštejnsko",160],["San Marino",61],
  ["Monako",2.02],["Vatikán",0.49]]},
-{f:2,k:["Grónsko","Madagaskar","Velká Británie (ostrov)","Sicílie","Kréta","Mallorca","Manhattan"],h:["Sulawesi","Baffinův ostrov","Rujána","Honšú","Sumatra"],v:"rozloha",c:"Příroda",s:"rozloha ostrova",min:1.05,i:[
- ["Grónsko",2166086],["Nová Guinea",785753],["Borneo",748168],["Madagaskar",587041],["Baffinův ostrov",507451],
- ["Sumatra",443066],["Honšú",227960],["Velká Británie (ostrov)",209331],["Sulawesi",180681],
- ["Jižní ostrov (Nový Zéland)",150437],["Irsko (celý ostrov)",84421],["Tasmánie",68401],["Srí Lanka",65610],
+{f:2,k:["Grónsko","Madagaskar","Velká Británie (ostrov)","Sicílie","Kréta","Mallorca","Manhattan"],v:"rozloha",c:"Příroda",s:"rozloha ostrova",min:1.05,i:[
+ ["Grónsko",2166086],["Nová Guinea",785753],["Borneo",748168],["Madagaskar",587041],
+ ["Velká Británie (ostrov)",209331],
+ ["Irsko (celý ostrov)",84421],["Tasmánie",68401],["Srí Lanka",65610],
  ["Sicílie",25711],["Sardinie",24090],["Havaj (Velký ostrov)",10432],["Korsika",8680],["Kréta",8336],
- ["Bali",5780],["Mallorca",3640],["Tenerife",2034],["Rujána",926],["Manhattan",59.1]]},
-{f:2,k:["Kaspické moře","Bajkal","Lipno","Balaton","Viktoriino jezero"],h:["Velké Medvědí jezero","Ladožské jezero","Malawi","Huronské jezero","Michiganské jezero"],v:"rozloha",c:"Příroda",s:"plocha jezera (kolísá s hladinou)",a:1,min:1.1,i:[
- ["Kaspické moře",371000],["Hořejší jezero",82100],["Viktoriino jezero",68870],["Huronské jezero",59600],
- ["Michiganské jezero",58000],["Tanganika",32600],["Bajkal",31500],["Velké Medvědí jezero",31080],["Malawi",29600],
- ["Ladožské jezero",17700],["Titicaca",8372],["Balaton",592],["Ženevské jezero",580],["Bodamské jezero",536],
+ ["Bali",5780],["Mallorca",3640],["Tenerife",2034],["Manhattan",59.1]]},
+{f:2,k:["Kaspické moře","Bajkal","Lipno","Balaton","Viktoriino jezero"],v:"rozloha",c:"Příroda",s:"plocha jezera (kolísá s hladinou)",a:1,min:1.1,i:[
+ ["Kaspické moře",371000],["Hořejší jezero",82100],["Viktoriino jezero",68870],
+ ["Tanganika",32600],["Bajkal",31500],
+ ["Titicaca",8372],["Balaton",592],["Ženevské jezero",580],["Bodamské jezero",536],
  ["Lago di Garda",370],["Loch Ness",56],["Lipno",48.7]]},
+{f:1,v:"rozloha",c:"Svět",s:"rozloha státu USA nebo spolkové země Německa",min:1.05,i:[
+ ["Aljaška",1717856],["Texas",695662],["Kalifornie",423970],["Florida",170312],["Bavorsko",70550]]},
 {f:1,v:"rozloha",c:"Svět",s:"rozloha kontinentu (podle běžného dělení)",a:1,min:1.1,i:[
  ["Asie",44579000],["Afrika",30370000],["Severní Amerika",24709000],["Jižní Amerika",17840000],
  ["Antarktida",14200000],["Evropa",10180000]]},
@@ -113,37 +123,42 @@ G:[
  ["Londýn (Velký Londýn)",1572],["Řím",1285],["Berlín",891],["Budapešť",525],["Vídeň",415],["Bratislava",368],
  ["Brno",230],["Ostrava",214],["Plzeň",138],["Paříž",105]]},
 // ---------- výšky ----------
-{f:2,k:["Mount Everest","K2","Mont Blanc","Kilimandžáro","Matterhorn","Fudži","Olymp","Vesuv","Gerlachovský štít","Rysy","Aconcagua","Elbrus"],h:["Lhoce","Makalu","Čo Oju","Dhaulágirí","Manáslu","Nanga Parbat","Musala","Puncak Jaya","Mount Vinson","Kosciuszko","Triglav"],v:"hora",c:"Hory",s:"nadmořská výška vrcholu",min:1.05,i:[
- ["Mount Everest",8849],["K2",8611],["Kančendženga",8586],["Lhoce",8516],["Makalu",8485],["Čo Oju",8188],
- ["Dhaulágirí",8167],["Manáslu",8163],["Nanga Parbat",8126],["Annapurna",8091],["Aconcagua",6961],["Denali",6190],
- ["Kilimandžáro",5895],["Elbrus",5642],["Ararat",5137],["Mount Vinson",4892],["Puncak Jaya",4884],
- ["Mont Blanc",4806],["Matterhorn",4478],["Mauna Kea",4207],["Grossglockner",3798],["Fudži",3776],["Teide",3715],
- ["Zugspitze",2962],["Musala",2925],["Olymp",2918],["Triglav",2864],["Gerlachovský štít",2655],
- ["Lomnický štít",2634],["Rysy",2501],["Kriváň",2494],["Kosciuszko",2228],["Ben Nevis",1345],["Vesuv",1281]]},
-{f:2,k:["Sněžka","Praděd","Lysá hora","Ještěd","Říp","Petřín","Klínovec","Radhošť"],h:["Studniční hora","Keprník","Plechý","Smrk","Velká Deštná","Králický Sněžník"],v:"hora",c:"Česko",s:"nadmořská výška vrcholu",min:1.05,i:[
- ["Sněžka",1603],["Luční hora",1555],["Studniční hora",1554],["Praděd",1491],["Králický Sněžník",1424],
- ["Keprník",1423],["Plechý",1378],["Boubín",1362],["Lysá hora",1323],["Klínovec",1244],["Radhošť",1129],
- ["Smrk",1124],["Velká Deštná",1116],["Kleť",1084],["Ještěd",1012],["Milešovka",837],["Velký Blaník",638],
+{f:2,k:["Mount Everest","K2","Mont Blanc","Kilimandžáro","Matterhorn","Fudži","Olymp","Vesuv","Gerlachovský štít","Rysy","Aconcagua","Elbrus"],v:"hora",c:"Hory",s:"nadmořská výška vrcholu",min:1.05,i:[
+ ["Mount Everest",8849],["K2",8611],
+ ["Aconcagua",6961],
+ ["Kilimandžáro",5895],["Elbrus",5642],["Ararat",5137],
+ ["Mont Blanc",4806],["Matterhorn",4478],["Grossglockner",3798],["Fudži",3776],["Teide",3715],
+ ["Zugspitze",2962],["Olymp",2918],["Gerlachovský štít",2655],
+ ["Lomnický štít",2634],["Rysy",2501],["Kriváň",2494],["Ben Nevis",1345],["Vesuv",1281]]},
+{f:2,k:["Sněžka","Praděd","Lysá hora","Ještěd","Říp","Petřín","Klínovec","Radhošť"],h:["Králický Sněžník"],v:"hora",c:"Česko",s:"nadmořská výška vrcholu",min:1.05,i:[
+ ["Sněžka",1603],["Praděd",1491],["Králický Sněžník",1424],
+ ["Boubín",1362],["Lysá hora",1323],["Klínovec",1244],["Radhošť",1129],
+ ["Kleť",1084],["Ještěd",1012],["Milešovka",837],["Velký Blaník",638],
  ["Říp",456],["Petřín",327]]},
-{f:2,k:["Burdž Chalífa","Eiffelova věž","Empire State Building","Žižkovská věž","Petřínská rozhledna","Big Ben (Elizabeth Tower)","Socha Svobody (s podstavcem)","Šikmá věž v Pise","Velká pyramida v Gíze (dnes)","Katedrála sv. Víta (hlavní věž)","One World Trade Center","Ještěd (hotel a vysílač)"],h:["Abraj Al-Bait","Ping An Finance Center","Lotte World Tower","Merdeka 118","Ulmský chrám","Gateway Arch"],v:"vyska",c:"Stavby",s:"výška stavby (u mrakodrapů architektonická výška)",min:1.05,i:[
- ["Burdž Chalífa",828],["Merdeka 118",679],["Tokyo Skytree",634],["Shanghai Tower",632],["Abraj Al-Bait",601],
- ["Ping An Finance Center",599],["Lotte World Tower",555],["CN Tower",553],["One World Trade Center",541],
- ["Taipei 101",508],["Petronas Towers",452],["Willis Tower",442],["Empire State Building",381,"bez antény (s anténou 443 m)"],
- ["Millau (nejvyšší pilíř)",343],["Eiffelova věž",330],["The Shard",310],["Golden Gate (pylon)",227],
- ["Žižkovská věž",216],["Gateway Arch",192],["Socha jednoty",182],["Ulmský chrám",161.5],["Kolínský dóm",157],
+{f:2,k:["Burdž Chalífa","Eiffelova věž","Empire State Building","Žižkovská věž","Petřínská rozhledna","Big Ben (Elizabeth Tower)","Socha Svobody (s podstavcem)","Šikmá věž v Pise","Velká pyramida v Gíze (dnes)","Katedrála sv. Víta (hlavní věž)","One World Trade Center","Ještěd (hotel a vysílač)"],v:"vyska",c:"Stavby",s:"výška stavby (u mrakodrapů architektonická výška)",min:1.05,i:[
+ ["Burdž Chalífa",828],
+ ["One World Trade Center",541],
+ ["Taipei 101",508],["Petronas Towers",452],["Empire State Building",381,"bez antény (s anténou 443 m)"],
+ ["Eiffelova věž",330],["The Shard",310],["Golden Gate (pylon)",227],
+ ["Žižkovská věž",216],["Kolínský dóm",157],
  ["Velká pyramida v Gíze (dnes)",138.5],["AZ Tower Brno",111],["Katedrála sv. Víta (hlavní věž)",96.5],
- ["Big Ben (Elizabeth Tower)",96],["Ještěd (hotel a vysílač)",94],["Socha Svobody (s podstavcem)",93],
+ ["Big Ben (Elizabeth Tower)",96],["Ještěd (hotel a vysílač)",94],["Staroměstská radniční věž",69.5],["Prašná brána",65],["Braniborská brána",26],["Skleněná pyramida v Louvru",21.6],
+ ["Washingtonův monument",169],["Bazilika sv. Petra ve Vatikánu (kupole)",136.6],["Atomium",102],["Socha Svobody (s podstavcem)",93],
  ["Petřínská rozhledna",63.5],["Šikmá věž v Pise",56],["Socha Krista Spasitele (s podstavcem)",38]]},
 {f:1,v:"vyska",c:"Příroda",s:"výška (stromy a zvířata přibližně)",a:1,min:1.08,i:[
  ["Salto Angel (vodopád)",979],["Hyperion (nejvyšší strom)",116],["Niagarské vodopády (Podkova)",51],
- ["Dospělá žirafa (samec)",5.5]]},
-{f:2,k:["Nil","Amazonka","Dunaj","Vltava","Labe","Rýn","Mississippi s Missouri","Volha","Temže","Seina","Morava","Odra"],h:["Jenisej","Lena","Amur","Paraná","Ob s Irtyšem","Ural","Dyje","Berounka","Sázava","Jizera","Ohře","Tigris","Eufrat"],v:"reka",c:"Příroda",s:"délka toku (zdroje se liší podle měření)",a:1,min:1.1,i:[
- ["Nil",6650],["Amazonka",6400],["Jang-c’-ťiang",6300],["Mississippi s Missouri",6275],["Jenisej",5539],
- ["Žlutá řeka",5464],["Ob s Irtyšem",5410],["Paraná",4880],["Kongo",4700],["Amur",4444],["Lena",4400],
- ["Mekong",4350],["Niger",4180],["Volha",3531],["Indus",3180],["Dunaj",2850],["Eufrat",2800],["Ganga",2525],
- ["Ural",2428],["Colorado",2330],["Dněpr",2201],["Don",1870],["Tigris",1850],["Rýn",1233],["Labe",1094],
- ["Visla",1047],["Loira",1006],["Odra",854],["Rhôna",812],["Seina",777],["Pád",652],["Vltava",430],["Tibera",406],
- ["Morava",354],["Temže",346],["Dyje",306],["Ohře",300],["Sázava",225],["Jizera",164],["Berounka",139]]},
+ ["Dospělá žirafa (samec)",5.5],["Slon africký (samec, v kohoutku)",3.3],["Nejvyšší člověk v historii",2.72],["Pštros",2.5]]},
+{f:1,v:"vyska",c:"Sport",s:"výška podle pravidel nebo běžného rozměru",min:1.08,i:[
+ ["Basketbalový koš",3.05],["Rekord ve skoku vysokém",2.45,"Javier Sotomayor, 1993"],["Fotbalová branka",2.44],["Volejbalová síť (muži)",2.43],
+ ["Běžné dveře",1.97],["Hokejová branka",1.22],["Tenisová síť (uprostřed)",0.914],["Stůl na stolní tenis",0.76]]},
+{f:2,k:["Nil","Amazonka","Dunaj","Vltava","Labe","Rýn","Mississippi s Missouri","Volha","Temže","Seina","Morava","Odra"],h:["Dyje","Berounka","Sázava","Jizera","Ohře"],v:"reka",c:"Příroda",s:"délka toku (zdroje se liší podle měření)",a:1,min:1.1,i:[
+ ["Nil",6650],["Amazonka",6400],["Jang-c’-ťiang",6300],["Mississippi s Missouri",6275],
+ ["Kongo",4700],
+ ["Mekong",4350],["Volha",3531],["Dunaj",2850],["Ganga",2525],
+ ["Rýn",1233],["Labe",1094],
+ ["Visla",1047],["Loira",1006],["Odra",854],["Seina",777],["Vltava",430],["Tibera",406],
+ ["Morava",354],["Temže",346],["Dyje",306],["Ohře",300],["Sázava",225],["Jizera",164],["Berounka",139],
+ ["Lužnice",208],["Svratka",174],["Otava",113],["Svitava",98]]},
 // ---------- hmotnost ----------
 {f:1,h:["Vorvaň (samec)","Keporkak","Komodský varan","Bizon","Klokan rudý (samec)"],v:"hmot",c:"Zvířata",s:"typický dospělý jedinec (hmotnost se hodně liší)",a:1,min:1.5,i:[
  ["Plejtvák obrovský",150000],["10 slonů afrických",60000],["Vorvaň (samec)",40000],["Keporkak",30000],
@@ -152,23 +167,31 @@ G:[
  ["Zebra",350],["Medvěd hnědý (samec)",250],["Tygr (samec)",200],["Lev (samec)",190],["Gorila (samec)",160],
  ["Pštros",110],["Panda velká",100],["Klokan rudý (samec)",85],["Komodský varan",80],["Člověk (průměr)",70],
  ["Šimpanz",50],["Vlk",40],["Labrador",32],["Bobr",20],["Liška",6],["Kočka",4.5],["Slepice",2.5],["Ježek",0.8],
- ["Potkan",0.35],["Myš domácí",0.02],["Kolibřík",0.003],["Včela medonosná",0.0001]]},
-{f:2,k:["Eiffelova věž","Socha Svobody","Škoda Octavia","Fotbalový míč","iPhone 15","Mince 1 Kč","Boeing 747 (prázdný)","Tenisový míček"],h:["Car-kolokol (zvon v Kremlu)","Saturn V (při startu)"],v:"hmot",c:"Technika",s:"hmotnost (přibližně)",a:1,min:1.15,i:[
+ ["Potkan",0.35],["Myš domácí",0.02],["Kolibřík",0.003],["Včela medonosná",0.0001],
+ ["Velbloud dvouhrbý",600],["Krokodýl nilský (samec)",500],["Jelen evropský (samec)",180],["Prase domácí",150],
+ ["Srnec",25],["Labuť velká",10],["Husa domácí",5],["Orel skalní",4.5],["Králík domácí",2],["Morče",1],
+ ["Křeček",0.12],["Andulka",0.035],["Vrabec domácí",0.03]]},
+{f:2,v:"hmot",c:"Lidské tělo",s:"průměrný dospělý člověk (přibližně)",a:1,min:1.5,i:[
+ ["Kůže dospělého člověka",4],["Lidský mozek",1.4],["Lidské srdce",0.3],["Lidská ledvina",0.15]]},
+{f:2,k:["Eiffelova věž","Socha Svobody","Škoda Octavia","Fotbalový míč","iPhone 15","Mince 1 Kč","Boeing 747 (prázdný)","Tenisový míček"],v:"hmot",c:"Technika",s:"hmotnost (přibližně)",a:1,min:1.15,i:[
  ["Velká pyramida v Gíze",6000000000],["Titanic (výtlak)",52000000],["Eiffelova věž",10100000],
- ["Saturn V (při startu)",2950000],["Mezinárodní vesmírná stanice",420000],["Airbus A380 (prázdný)",277000],
- ["Socha Svobody",225000],["Car-kolokol (zvon v Kremlu)",200000],["Boeing 747 (prázdný)",180000],
+ ["Mezinárodní vesmírná stanice",420000],["Airbus A380 (prázdný)",277000],
+ ["Socha Svobody",225000],["Boeing 747 (prázdný)",180000],
  ["Tank Leopard 2",60000],["Škoda Octavia",1300],["Formule 1 i s jezdcem",800],["Fotbalový míč",0.43],
  ["iPhone 15",0.171],["Hokejový puk",0.165],["Tenisový míček",0.058],["Golfový míček",0.0459],
- ["Mince 50 Kč",0.0097],["Mince 1 €",0.0075],["Mince 1 Kč",0.0036]]},
+ ["Mince 50 Kč",0.0097],["Mince 1 €",0.0075],["Mince 1 Kč",0.0036],
+ ["Kamion s návěsem (plně naložený)",40000],["Městský autobus",12000],["Pračka",70],["Jízdní kolo",12],
+ ["Bowlingová koule (nejtěžší povolená)",7.26],["Notebook",1.5],["Basketbalový míč",0.62],["Volejbalový míč",0.27],["Pingpongový míček",0.0027]]},
 // ---------- rychlost ----------
 {f:1,v:"rychlost",c:"Zvířata",s:"nejvyšší rychlost (přibližně)",a:1,min:1.25,i:[
  ["Sokol stěhovavý (střemhlav)",320],["Gepard",110],["Pštros",70],["Usain Bolt (nejvyšší rychlost)",44.7],
  ["Želva obrovská",0.3],["Hlemýžď zahradní",0.05]]},
-{f:2,k:["Světlo","Zvuk ve vzduchu","Concorde","Boeing 747 (cestovní)"],h:["Parker Solar Probe (rekord)","Voyager 1","Bugatti Chiron Super Sport","Rekord TGV"],v:"rychlost",c:"Technika",s:"rychlost",min:1.1,i:[
- ["Světlo",1079000000],["Parker Solar Probe (rekord)",692000],["Země na oběžné dráze",107000],
+{f:2,k:["Světlo","Zvuk ve vzduchu","Concorde","Boeing 747 (cestovní)"],h:["Voyager 1","Bugatti Chiron Super Sport","Rekord TGV"],v:"rychlost",c:"Technika",s:"rychlost",min:1.1,i:[
+ ["Světlo",1079000000],["Země na oběžné dráze",107000],
  ["Voyager 1",61000],["ISS",27600],["Kulka z AK-47",2600],["Concorde",2180],["Otáčení Země na rovníku",1670],
  ["Zvuk ve vzduchu",1235],["Boeing 747 (cestovní)",910],["Rekord TGV",574.8],["Bugatti Chiron Super Sport",490],
- ["Šinkansen (provoz)",320]]},
+ ["Šinkansen (provoz)",320],["Formule 1 (rekord v závodě)",372.6],["Dálniční limit v ČR",130],
+ ["Orkán (od)",118],["Cyklista (běžná jízda)",20],["Chodec",5]]},
 {f:2,v:"vek",c:"Zvířata",s:"nejvyšší doložený věk",a:1,min:1.15,i:[
  ["Velryba grónská",211],["Člověk (Jeanne Calmentová)",122],["Slon (Lin Wang)",86],["Kakadu (Cookie)",83],
  ["Kůň (Old Billy)",62],["Kočka (Creme Puff)",38],["Pes (Bluey)",29]]},
@@ -177,70 +200,55 @@ G:[
  ["Kešu",553],["Bramborové lupínky",536],["Mléčná čokoláda",535],["Cukr",400],["Ementál",380],["Hranolky",312],
  ["Med",304],["Rohlík",290],["Hovězí mleté",254],["Chléb",250],["Losos",208],["Avokádo",160],["Těstoviny (vařené)",158],
  ["Vejce (vařené)",155],["Rýže (vařená)",130],["Kuřecí prsa",120],["Banán",89],["Brambory (vařené)",87],
- ["Mléko plnotučné",64],["Jablko",52],["Coca-Cola",42],["Mrkev",41],["Rajče",18],["Okurka",15]]},
+ ["Mléko plnotučné",64],["Jablko",52],["Coca-Cola",42],["Mrkev",41],["Rajče",18],["Okurka",15],
+ ["Sádlo",900],["Majonéza",680],["Mandle",579],["Nutella",539],["Ovesné vločky",379],["Rozinky",299],
+ ["Kečup",112],["Hroznové víno",69],["Bílý jogurt",61],["Pomeranč",47],["Brokolice",34],["Jahody",32]]},
 // ---------- vesmír ----------
-{f:2,k:["Slunce","Jupiter","Země","Měsíc","Mars"],h:["Kallisto","Io","Europa","Triton","Ceres","Ganymed","Titan"],v:"sirka",c:"Vesmír",s:"průměr tělesa (u Austrálie šířka západ–východ)",min:1.05,i:[
+{f:2,k:["Slunce","Jupiter","Země","Měsíc","Mars"],h:["Ganymed","Titan"],v:"sirka",c:"Vesmír",s:"průměr tělesa (u Austrálie šířka západ–východ)",min:1.05,i:[
  ["Slunce",1392700],["Jupiter",139820],["Saturn",116460],["Uran",50724],["Neptun",49244],["Země",12742],
- ["Venuše",12104],["Mars",6779],["Ganymed",5268],["Titan",5150],["Merkur",4879],["Kallisto",4821],
- ["Austrálie (západ–východ)",4000],["Io",3643],["Měsíc",3475],["Europa",3122],["Triton",2707],["Pluto",2377],
- ["Ceres",939]]},
-{f:2,k:["Země","Merkur","Mars","Jupiter"],h:["Ceres"],v:"slunce",c:"Vesmír",s:"průměrná vzdálenost od Slunce",min:1.05,i:[
- ["Merkur",57.9],["Venuše",108.2],["Země",149.6],["Mars",227.9],["Ceres",414],["Jupiter",778.5],["Saturn",1432],
+ ["Venuše",12104],["Mars",6779],["Ganymed",5268],["Titan",5150],["Merkur",4879],
+ ["Austrálie (západ–východ)",4000],["Měsíc",3475],["Pluto",2377]]},
+{f:2,k:["Země","Merkur","Mars","Jupiter"],v:"slunce",c:"Vesmír",s:"průměrná vzdálenost od Slunce",min:1.05,i:[
+ ["Merkur",57.9],["Venuše",108.2],["Země",149.6],["Mars",227.9],["Jupiter",778.5],["Saturn",1432],
  ["Uran",2867],["Neptun",4515],["Pluto",5906]]},
-{f:2,k:["Země","Mars"],h:["Ceres","Halleyova kometa"],v:"obeh",c:"Vesmír",s:"doba jednoho oběhu kolem Slunce",min:1.05,i:[
- ["Merkur",88],["Venuše",225],["Země",365],["Mars",687],["Ceres",1682],["Jupiter",4333],["Saturn",10759],
+{f:2,k:["Země","Mars"],h:["Halleyova kometa"],v:"obeh",c:"Vesmír",s:"doba jednoho oběhu kolem Slunce",min:1.05,i:[
+ ["Merkur",88],["Venuše",225],["Země",365],["Mars",687],["Jupiter",4333],["Saturn",10759],
  ["Halleyova kometa",27500],["Uran",30687],["Neptun",60190],["Pluto",90560]]},
 {f:3,k:["Proxima Centauri","Polárka","Galaxie v Andromedě"],v:"hvezdy",c:"Vesmír",s:"vzdálenost od Země (u vzdálených hvězd odhad)",a:1,min:1.3,i:[
- ["Proxima Centauri",4.24],["Sirius",8.6],["Vega",25],["Arktur",36.7],["Aldebaran",65],["Polárka",430],
- ["Rigel",860],["Střed Mléčné dráhy",26000],["Velké Magellanovo mračno",160000],["Galaxie v Andromedě",2500000]]},
+ ["Proxima Centauri",4.24],["Sirius",8.6],["Polárka",430],
+ ["Střed Mléčné dráhy",26000],["Velké Magellanovo mračno",160000],["Galaxie v Andromedě",2500000]]},
 // ---------- hloubka ----------
-{f:2,k:["Mariánský příkop","Bajkal","Propast Macocha","Vrak Titanicu","Loch Ness"],h:["Portorický příkop","Důl Mponeng","Jeskyně Veryovkina","Ponor zobákovce Cuvierova (rekord)","Kráterové jezero (Oregon)","Jezero Tahoe","Plešné jezero","Čertovo jezero"],v:"hloubka",c:"Příroda",s:"největší hloubka",a:1,min:1.08,i:[
- ["Vrt Kola (nejhlubší vrt)",12262],["Mariánský příkop",10935],["Portorický příkop",8376],["Důl Mponeng",4000],
- ["Vrak Titanicu",3800],["Ponor zobákovce Cuvierova (rekord)",2992],["Jeskyně Veryovkina",2212],["Bajkal",1642],
- ["Tanganika",1470],["Kaspické moře",1025],["Kráterové jezero (Oregon)",594],["Jezero Tahoe",501],
+{f:2,k:["Mariánský příkop","Bajkal","Propast Macocha","Vrak Titanicu","Loch Ness"],h:["Plešné jezero","Čertovo jezero"],v:"hloubka",c:"Příroda",s:"největší hloubka",a:1,min:1.08,i:[
+ ["Mariánský příkop",10935],
+ ["Vrak Titanicu",3800],["Bajkal",1642],
+ ["Tanganika",1470],["Kaspické moře",1025],
  ["Lago di Garda",346],["Potápění s přístrojem (rekord)",332],["Ženevské jezero",310],["Bodamské jezero",251],
  ["Loch Ness",227],["Volné potápění bez omezení (rekord)",214],["Propast Macocha",138.7],
  ["Černé jezero (Šumava)",40],["Čertovo jezero",36],["Plešné jezero",18]]},
 // ---------- zvířata ----------
-{f:2,h:["Orangutan bornejský","Sviňucha kalifornská","Nosorožec černý"],v:"divoci",c:"Zvířata",s:"odhad počtu ve volné přírodě",a:1,min:1.4,i:[
+{f:2,h:["Nosorožec černý"],v:"divoci",c:"Zvířata",s:"odhad počtu ve volné přírodě",a:1,min:1.4,i:[
  ["Slon africký",415000,"odhad IUCN, 2016"],["Šimpanz",250000,"odhad IUCN: 170–300 tisíc"],
- ["Žirafa",117000,"odhad GCF, 2020"],["Orangutan bornejský",104700,"odhad IUCN, 2016"],
+ ["Žirafa",117000,"odhad GCF, 2020"],
  ["Lední medvěd",26000,"odhad IUCN/PBSG: 22–31 tisíc"],["Lev",23000,"odhad IUCN: 20–25 tisíc"],
  ["Nosorožec bílý",17500,"odhad IUCN, 2024"],["Gepard",7000,"odhad: asi 6 500–7 100"],
  ["Nosorožec černý",6400,"odhad IUCN, 2024"],["Tygr",5600,"odhad GTF, 2023"],
- ["Panda velká",1864,"sčítání v Číně, 2014"],["Gorila horská",1063,"sčítání, 2018"],
- ["Sviňucha kalifornská",8,"odhad 2024: 6–8 kusů"]]},
-{f:3,v:"sloni",c:"Zvířata",s:"odhad počtu divokých slonů",a:1,min:1.4,i:[
- ["Botswana",130000,"letecké sčítání KAZA, 2022"],["Zimbabwe",100000,"letecké sčítání KAZA, 2022"],
- ["Tanzanie",60000,"odhad TAWIRI"],["Keňa",36000,"sčítání KWS, 2021"],["Indie",22000,"sčítání podle DNA, 2025"],
- ["Srí Lanka",6500,"odhad"],["Thajsko",3500,"odhad"]]},
-// ---------- sport ----------
-{f:3,k:["Wayne Gretzky","Jaromír Jágr","Mario Lemieux"],v:"nhl",c:"Sport",s:"góly v základní části NHL",min:1.05,i:[
- ["Wayne Gretzky",894],["Gordie Howe",801],["Jaromír Jágr",766],["Brett Hull",741],["Marcel Dionne",731],
- ["Phil Esposito",717],["Mike Gartner",708],["Mark Messier",694],["Steve Yzerman",692],["Mario Lemieux",690],
- ["Teemu Selänne",684],["Luc Robitaille",668],["Brendan Shanahan",656],["Dave Andreychuk",640],["Joe Sakic",625],
- ["Bobby Hull",610],["Jari Kurri",601],["Mike Bossy",573],["Peter Šťastný",450],["Patrik Eliáš",408],
- ["Milan Hejduk",375]]},
+ ["Panda velká",1864,"sčítání v Číně, 2014"],["Gorila horská",1063,"sčítání, 2018"]]},
+{f:2,k:["Wayne Gretzky","Jaromír Jágr"],v:"nhl",c:"Sport",s:"góly v základní části NHL",min:1.05,i:[
+ ["Wayne Gretzky",894],["Jaromír Jágr",766],
+ ["Patrik Eliáš",408]]},
 {f:2,k:["Roger Federer","Rafael Nadal","Serena Williamsová","Martina Navrátilová"],v:"gs",c:"Sport",s:"grandslamové tituly ve dvouhře",min:1.05,i:[
- ["Margaret Courtová",24],["Serena Williamsová",23],["Steffi Grafová",22],["Rafael Nadal",22],["Roger Federer",20],
- ["Martina Navrátilová",18],["Chris Evertová",18],["Pete Sampras",14],["Björn Borg",11],["Rod Laver",11],
- ["Monika Selešová",9],["Andre Agassi",8],["Ivan Lendl",8],["Jimmy Connors",8],["John McEnroe",7],
- ["Venus Williamsová",7],["Justine Heninová",7],["Hana Mandlíková",4],["Petra Kvitová",2]]},
+ ["Serena Williamsová",23],["Rafael Nadal",22],["Roger Federer",20],
+ ["Martina Navrátilová",18],["Pete Sampras",14],
+ ["Ivan Lendl",8],
+ ["Andy Murray",3],["Petra Kvitová",2],["Barbora Krejčíková",2],["Markéta Vondroušová",1]]},
 // ---------- peníze ----------
-{f:2,k:["Avatar","Titanic"],v:"trzby",c:"Peníze",s:"celosvětové tržby v kinech (Box Office Mojo)",a:1,min:1.1,i:[
+{f:2,k:["Avatar","Titanic"],v:"trzby",c:"Peníze",s:"celosvětové tržby v kinech (Box Office Mojo)",a:1,min:1.3,i:[
  ["Avatar",2923000000],["Avengers: Endgame",2799000000],["Avatar: The Way of Water",2320000000],
  ["Titanic",2264000000],["Star Wars: Síla se probouzí",2071000000],["Avengers: Infinity War",2052000000],
  ["Spider-Man: Bez domova",1922000000],["V hlavě 2",1699000000],["Jurský svět",1671000000],["Lví král (2019)",1663000000],
  ["Top Gun: Maverick",1496000000],["Ledové království II",1453000000],["Barbie",1446000000],
  ["Super Mario Bros. ve filmu",1362000000],["Harry Potter a Relikvie smrti – část 2",1342000000],
  ["Deadpool & Wolverine",1338000000],["Ledové království",1284000000],["Joker",1079000000],["Oppenheimer",976000000]]},
-{f:3,k:["Neymar (Barcelona → PSG, 2017)","Cristiano Ronaldo (Manchester United → Real, 2009)"],v:"prestup",c:"Sport",s:"přestupní částka bez bonusů",a:1,min:1.15,i:[
- ["Neymar (Barcelona → PSG, 2017)",222000000],["Kylian Mbappé (Monako → PSG, 2018)",180000000],
- ["João Félix (Benfica → Atlético, 2019)",126000000],["Enzo Fernández (Benfica → Chelsea, 2023)",121000000],
- ["Paul Pogba (Juventus → Manchester United, 2016)",105000000],["Gareth Bale (Tottenham → Real, 2013)",101000000],
- ["Cristiano Ronaldo (Manchester United → Real, 2009)",94000000],["Zinedine Zidane (Juventus → Real, 2001)",77500000],
- ["Luís Figo (Barcelona → Real, 2000)",60000000]]},
-// ---------- jídlo ----------
 {f:3,v:"voda",c:"Jídlo",s:"průměrná vodní stopa (Water Footprint Network)",a:1,min:1.3,i:[
  ["Pražená káva",18900],["Čokoláda",17196],["Hovězí maso",15415],["Skopové maso",10412],["Vepřové maso",5988],
  ["Kuřecí maso",4325],["Vejce",3265],["Sýr",3178],["Rýže",2497],["Cukr",1782],["Chléb",1608],["Mléko",1020],
@@ -259,73 +267,81 @@ G:[
  ["Kostka LEGO (dnešní podoba)",1958],["Rubikova kostka",1974],["Pražské metro",1974],["Game Boy",1989],
  ["World Wide Web",1991],["Žižkovská věž",1992],["Česká republika",1993],["Windows 95",1995],["Tančící dům",1996],
  ["Google",1998],["Wikipedie",2001],["Eurobankovky",2002],["Facebook",2004],["YouTube",2005],["iPhone",2007],
- ["Bitcoin",2009],["Burdž Chalífa",2010],["Instagram",2010],["ChatGPT",2022]]},
+ ["Bitcoin",2009],["Burdž Chalífa",2010],["Instagram",2010],["ChatGPT",2022],
+ ["Hrad Karlštejn",1348,"založen roku 1348"],["Machu Picchu",1450,"kolem roku 1450"],["Kolumbova plavba do Ameriky",1492],
+ ["Národní divadlo",1881],["Tower Bridge",1894],["Potopení Titanicu",1912],["Krtek (první film)",1957],["Večerníček",1965],
+ ["První přistání na Měsíci",1969],["První hovor z mobilního telefonu",1973],["Pád Berlínské zdi",1989],["PlayStation",1994],
+ ["Pokémon (první hry)",1996],["Harry Potter (první kniha)",1997],["Minecraft",2011,"plná verze; první verze 2009"],["Fortnite",2017]]},
 // ---------- délka ----------
-{f:2,k:["Karlův most","Titanic","Fotbalové hřiště","Olympijský bazén","Tenisový kurt"],h:["Gotthardský úpatní tunel","Viadukt Millau","Letadlová loď USS Gerald R. Ford","Icon of the Seas"],v:"delka",c:"Rekordy",s:"délka",min:1.1,i:[
- ["Velká čínská zeď (dynastie Ming)",8850000],["Gotthardský úpatní tunel",57100],["Eurotunel",50450],
- ["Golden Gate (celý most)",2737],["Viadukt Millau",2460],["Karlův most",516],["Icon of the Seas",365],
- ["Letadlová loď USS Gerald R. Ford",337],["Titanic",269],["Fotbalové hřiště",105],["Boeing 747-8",76.3],
+{f:2,k:["Karlův most","Titanic","Fotbalové hřiště","Olympijský bazén","Tenisový kurt"],v:"delka",c:"Rekordy",s:"délka",min:1.1,i:[
+ ["Velká čínská zeď (dynastie Ming)",8850000],["Eurotunel",50450],
+ ["Golden Gate (celý most)",2737],["Karlův most",516],
+ ["Titanic",269],["Fotbalové hřiště",105],["Boeing 747-8",76.3],
  ["Kluziště NHL",61],["Olympijský bazén",50],["Basketbalové hřiště",28],["Tenisový kurt",23.77]]},
 {f:1,v:"delka",c:"Zvířata",s:"délka dospělého jedince (přibližně)",a:1,min:1.3,i:[
  ["Plejtvák obrovský (délka)",25],["Tyrannosaurus rex",12],["Krajta mřížkovaná",6]]},
 // ---------- počty („Čeho je víc?“) ----------
-{f:1,h:["Haydnových symfonií","Chromozomů psa","Členů Sněmovny reprezentantů USA","Časových pásem Ruska","Pater Burdž Chalífa","Dílů seriálu Přátelé","Oscarů za film Titanic","Senátorů USA"],v:"pocet",c:"Kvíz",s:"",min:1.05,i:[
+{f:1,h:["Časových pásem Ruska","Senátorů USA"],v:"pocet",c:"Kvíz",s:"",min:1.05,i:[
  ["Kostí v těle dospělého člověka",206],["Kláves na klavíru",88],["Karet v balíčku žolíkových karet bez žolíků",52],
  ["Políček na šachovnici",64],["Států USA",50],["Krajů České republiky",14],["Států Evropské unie",27],
  ["Členských států OSN",193],["Chemických prvků",118],["Dní v roce",365],["Hodin v týdnu",168],["Minut ve dni",1440],
  ["Sekund v hodině",3600],["Pokémonů 1. generace",151],["Zubů dospělého člověka",32],["Mléčných zubů",20],
- ["Chromozomů v lidské buňce",46],["Chromozomů psa",78],["Poslanců Poslanecké sněmovny",200],["Senátorů ČR",81],
- ["Senátorů USA",100],["Členů Sněmovny reprezentantů USA",435],["Stanic pražského metra",61],["Souhvězdí",88],
+ ["Chromozomů v lidské buňce",46],["Poslanců Poslanecké sněmovny",200],["Senátorů ČR",81],
+ ["Senátorů USA",100],["Stanic pražského metra",61],["Souhvězdí",88],
  ["Kostí v lidské ruce i se zápěstím",27],["Krčních obratlů žirafy",7],["Nohou pavouka",8],["Srdcí chobotnice",3],
  ["Planet Sluneční soustavy",8],["Políček ve hře Monopoly",40],["Kamenů domina",28],["Teček na hrací kostce",21],
  ["Hráčů fotbalového týmu na hřišti",11],["Hráčů ragbyového týmu na hřišti",15],["Knih o Harrym Potterovi",7],
- ["Beethovenových symfonií",9],["Haydnových symfonií",104],["Písmen anglické abecedy",26],["Států Afriky",54],
+ ["Beethovenových symfonií",9],["Písmen anglické abecedy",26],["Států Afriky",54],
  ["Časových pásem Ruska",11],["Žeber člověka",24],["Let ve století",100],["Týdnů v roce",52],
- ["Oscarů za film Titanic",11],["Dílů seriálu Přátelé",236],["Pater Burdž Chalífa",163]]},
+ ["Hráčů hokejového týmu na ledě",6],["Minut fotbalového zápasu",90],["Jamek na golfovém hřišti",18],["Kuželek v bowlingu",10],
+ ["Barev duhy",7],["Strun kytary",6],["Strun houslí",4],["Měsíců Marsu",2],["Kanadských provincií",10],
+ ["Spolkových zemí Německa",16],["Švýcarských kantonů",26],["Hvězd na vlajce EU",12],["Pruhů na vlajce USA",13],
+ ["Kruhů na olympijské vlajce",5],["Políček v sudoku",81],["Šachových figurek jednoho hráče",16],["Divů starověkého světa",7],
+ ["Dní v únoru přestupného roku",29],["Nohou hmyzu",6],["Ramen chobotnice",8],["Krčních obratlů člověka",7],["Nohou kraba i s klepety",10],
+ ["Hráčů basketbalového týmu na hřišti",5]]},
 // ---------- doplněno: osobnosti, olympiáda, seriály, filmy, značky ----------
 {f:2,k:["Wolfgang Amadeus Mozart","Albert Einstein","T. G. Masaryk","Václav Havel","Alžběta II.","Napoleon Bonaparte","Elvis Presley","Michael Jackson","Karel Gott","Freddie Mercury","John Lennon","Leonardo da Vinci","Karel IV.","Marilyn Monroe"],
- h:["Ludvík XIV.","Mikuláš Koperník","Galileo Galilei","Fryderyk Chopin","Giuseppe Verdi","Lev Nikolajevič Tolstoj","Johann Wolfgang Goethe"],
- v:"vek",c:"Osobnosti",s:"věk v době úmrtí",i:[
+ v:"vek",c:"Osobnosti",s:"věk v době úmrtí",min:1.25,i:[
  ["T. G. Masaryk",87],["Václav Havel",75],["Albert Einstein",76],["Wolfgang Amadeus Mozart",35],["Ludwig van Beethoven",56],["Isaac Newton",84],
  ["Pablo Picasso",91],["Winston Churchill",90],["Alžběta II.",96],["Jan Amos Komenský",78],["Antonín Dvořák",62],["Bedřich Smetana",60],["Franz Kafka",40],
  ["Napoleon Bonaparte",51],["Julius Caesar",55],["Alexandr Veliký",32],["Elvis Presley",42],["Freddie Mercury",45],["Michael Jackson",50],["Karel Gott",80],
  ["Marie Curie-Skłodowská",66],["Leonardo da Vinci",67],["Michelangelo",88],["Charles Darwin",73],["Nikola Tesla",86],["Thomas Alva Edison",84],
- ["Vincent van Gogh",37],["Fryderyk Chopin",39],["Johann Sebastian Bach",65],["Giuseppe Verdi",87],["Johann Wolfgang Goethe",82],["William Shakespeare",52],
- ["Ernest Hemingway",61],["Lev Nikolajevič Tolstoj",82],["John Lennon",40],["Kurt Cobain",27],["Marilyn Monroe",36],["Princezna Diana",36],["John F. Kennedy",46],
+ ["Vincent van Gogh",37],["Johann Sebastian Bach",65],["William Shakespeare",52],
+ ["Ernest Hemingway",61],["John Lennon",40],["Kurt Cobain",27],["Marilyn Monroe",36],["Princezna Diana",36],["John F. Kennedy",46],
  ["Abraham Lincoln",56],["Mahátma Gándhí",78],["Nelson Mandela",95],["Steve Jobs",56],["Stephen Hawking",76],["Karel IV.",62],["Marie Terezie",63],
  ["Královna Viktorie",81],["František Josef I.",86],["Emil Zátopek",78],["Věra Čáslavská",74],["Jan Werich",75],["Bohumil Hrabal",82],["Miloš Forman",86],
  ["Josef Lada",69],["Karel Čapek",48],["Božena Němcová",41],["Karel Hynek Mácha",25],["Jaroslav Hašek",39],["Alfons Mucha",78],["Papež Jan Pavel II.",84],
  ["Papež František",88],["Matka Tereza",87],["Martin Luther King",39],["Bruce Lee",32],["Walt Disney",65],["Charlie Chaplin",88],["Agatha Christie",85],
- ["J. R. R. Tolkien",81],["Galileo Galilei",77],["Mikuláš Koperník",70],["Ludvík XIV.",76]]},
+ ["J. R. R. Tolkien",81]]},
 {f:2,k:["Michael Phelps","Usain Bolt","Věra Čáslavská","Emil Zátopek","Jan Železný","Martina Sáblíková","Simone Bilesová","Dominik Hašek"],
- h:["Larisa Latyninová","Paavo Nurmi","Birgit Fischerová","Bjørn Dæhlie","Ole Einar Bjørndalen","Marit Bjørgenová","Ian Thorpe","Mark Spitz","Katie Ledecká"],
  v:"zlato",c:"Olympiáda",s:"zlaté olympijské medaile (do roku 2024)",i:[
- ["Michael Phelps",23],["Larisa Latyninová",9],["Paavo Nurmi",9],["Mark Spitz",9],["Carl Lewis",9],["Katie Ledecká",9],["Usain Bolt",8],["Birgit Fischerová",8],
- ["Bjørn Dæhlie",8],["Ole Einar Bjørndalen",8],["Marit Bjørgenová",8],["Věra Čáslavská",7],["Simone Bilesová",7],["Nadia Comăneciová",5],["Ian Thorpe",5],
- ["Jesse Owens",4],["Emil Zátopek",4],["Michael Johnson",4],["Jan Železný",3],["Martina Sáblíková",3],["Ester Ledecká",3],["Barbora Špotáková",2],
- ["Dominik Hašek",1],["Kateřina Neumannová",1],["Roman Šebrle",1]]},
+ ["Michael Phelps",23],["Usain Bolt",8],
+ ["Věra Čáslavská",7],["Simone Bilesová",7],
+ ["Emil Zátopek",4],["Jan Železný",3],["Martina Sáblíková",3],["Ester Ledecká",3],["Barbora Špotáková",2],
+ ["Dominik Hašek",1],["Kateřina Neumannová",1],["Roman Šebrle",1],["Lukáš Krpálek",2]]},
 {f:2,k:["Přátelé","Teorie velkého třesku","Hra o trůny","Arabela","Návštěvníci","Nemocnice na kraji města","30 případů majora Zemana","Chalupáři"],
- h:["Šílenci z Manhattanu","Špína Baltimoru","Koruna","Most!","Sanitka","Žena za pultem"],
- v:"dily",c:"Seriály",s:"počet dílů (celý seriál)",i:[
- ["Teorie velkého třesku",279],["Přátelé",236],["Akta X",218],["Jak jsem poznal vaši matku",208],["Kancl (americký)",201],["Dr. House",177],["Ztraceni",121],
- ["Dexter (původní seriál)",96],["Sex ve městě",94],["Šílenci z Manhattanu",92],["Rodina Sopránů",86],["Hra o trůny",73],["Perníkový táta",62],["Špína Baltimoru",60],
- ["Koruna",60],["Stranger Things",42],["30 případů majora Zemana",30],["Nemocnice na kraji města",20],["Návštěvníci",15],["Arabela",13],["Sanitka",13],
- ["Žena za pultem",12],["Chalupáři",9],["Most!",8],["Černobyl",5]]},
+ h:["Most!","Sanitka","Žena za pultem"],
+ v:"dily",c:"Seriály",s:"počet dílů (celý seriál)",min:1.25,i:[
+ ["Teorie velkého třesku",279],["Přátelé",236],["Akta X",218],["Jak jsem poznal vaši matku",208],["Dr. House",177],["Ztraceni",121],
+ ["Dexter (původní seriál)",96],["Sex ve městě",94],["Rodina Sopránů",86],["Hra o trůny",73],["Perníkový táta",62],
+ ["Stranger Things",42],["30 případů majora Zemana",30],["Nemocnice na kraji města",20],["Návštěvníci",15],["Arabela",13],["Sanitka",13],
+ ["Žena za pultem",12],["Chalupáři",9],["Most!",8],["Černobyl",5],
+ ["Dva a půl chlapa",262],["Byl jednou jeden život",26],["Arabela se vrací",26],["Krkonošské pohádky",13]]},
 {f:2,k:["Titanic","Avatar","Pán prstenů: Návrat krále","Kmotr","Forrest Gump","Lví král (1994)","Shrek","Harry Potter a Kámen mudrců","Ledové království","Pulp Fiction","Matrix"],
- h:["Irčan","Schindlerův seznam","Kmotr II","Čelisti","Interstellar"],
- v:"film",c:"Filmy",s:"délka kinoverze",i:[
- ["Irčan",209],["Kmotr II",202],["Pán prstenů: Návrat krále",201],["Schindlerův seznam",195],["Titanic",194],["Avatar: The Way of Water",192],["Avengers: Endgame",181],
+ h:["Schindlerův seznam","Kmotr II","Čelisti","Interstellar"],
+ v:"film",c:"Filmy",s:"délka kinoverze",min:1.15,i:[
+ ["Kmotr II",202],["Pán prstenů: Návrat krále",201],["Schindlerův seznam",195],["Titanic",194],["Avatar: The Way of Water",192],["Avengers: Endgame",181],
  ["Oppenheimer",180],["Kmotr",175],["Interstellar",169],["Avatar",162],["Gladiátor",155],["Pulp Fiction",154],["Temný rytíř",152],["Harry Potter a Kámen mudrců",152],
  ["Počátek",148],["Forrest Gump",142],["Matrix",136],["Jurský park",127],["Čelisti",124],["Star Wars (1977)",121],["Návrat do budoucnosti",116],["E.T. – Mimozemšťan",115],
  ["Barbie",114],["Ledové království",102],["Shrek",90],["Lví král (1994)",88],["Sněhurka a sedm trpaslíků (1937)",83],["Toy Story",81]]},
 {f:2,k:["Apple","Microsoft","IKEA","Firma LEGO","Baťa","Tatra","Adidas","Sparta Praha","Slavia Praha","Becherovka","Kofola","Netflix"],
- h:["Koh-i-noor Hardtmuth","Petrof","Moser","Zetor","Jawa","Guinness","Heineken","Carlsberg","Michelin","Rolex","Harley-Davidson","Levi Strauss & Co."],
- v:"stari",c:"Značky a kluby",s:"rok založení",y:1,i:[
+ h:["Zetor","Jawa","Guinness","Heineken","Carlsberg","Michelin","Rolex","Harley-Davidson","Levi Strauss & Co."],
+ v:"stari",c:"Značky a kluby",s:"rok založení",y:1,min:1.2,i:[
  ["Tatra",1850],["Baťa",1894],["Firma LEGO",1932],["IKEA",1943],["Apple",1976],["Microsoft",1975],["Pepsi",1893],["Nokia",1865],["Samsung",1938],["Sony",1946],
  ["Toyota",1937],["BMW",1916],["Porsche",1931],["Adidas",1949],["Puma",1948],["Levi Strauss & Co.",1853],["The Walt Disney Company",1923],["Netflix",1997],
  ["Twitter",2006],["Spotify",2006],["Becherovka",1807],["Kofola",1960],["Budějovický Budvar",1895],["Amazon",1994],["Tesla",2003],["Harley-Davidson",1903],
- ["Rolex",1905],["Michelin",1889],["Heineken",1864],["Guinness",1759],["Carlsberg",1847],["Nestlé",1866],["Ferrero",1946],["Haribo",1920],["Moser",1857],
- ["Petrof",1864],["Koh-i-noor Hardtmuth",1790],["Zetor",1946],["Jawa",1929],["Sparta Praha",1893],["Slavia Praha",1892],["Real Madrid",1902],
+ ["Rolex",1905],["Michelin",1889],["Heineken",1864],["Guinness",1759],["Carlsberg",1847],["Nestlé",1866],["Ferrero",1946],["Haribo",1920],
+ ["Zetor",1946],["Jawa",1929],["Sparta Praha",1893],["Slavia Praha",1892],["Real Madrid",1902],
  ["FC Barcelona",1899],["Manchester United",1878],["Liverpool FC",1892],["Bayern Mnichov",1900],["Juventus",1897]]},
 {f:1,k:["Titanic","Pelíšky","Star Wars","Lví král","Harry Potter a Kámen mudrců","Tři oříšky pro Popelku","Kolja","Pyšná princezna","Avatar","Matrix"],
  h:["Limonádový Joe","Ať žijí duchové!","Jak vytrhnout velrybě stoličku","Princezna ze mlejna","Anděl Páně"],
@@ -339,7 +355,19 @@ G:[
 {f:1,v:"rychlost",c:"Zvířata",s:"nejvyšší rychlost (přibližně)",a:1,min:1.25,i:[
  ["Rorýs obecný (vodorovný let)",111],["Lev",80],["Chrt",72],["Dostihový kůň",70],["Medvěd hnědý",56],["Slon africký",40],["Tučňák oslí (plavání)",36],["Hroch",30]]},
 {f:2,v:"kofein",c:"Jídlo",s:"obsah kofeinu (přibližně)",a:1,min:1.4,i:[
- ["Hořká čokoláda 70–85 % (100 g)",80],["Zelený čaj (250 ml)",30],["Mléčná čokoláda (100 g)",20]]}
+ ["Hořká čokoláda 70–85 % (100 g)",80],["Zelený čaj (250 ml)",30],["Mléčná čokoláda (100 g)",20]]},
+{f:1,v:"praha",c:"Zeměpis",s:"vzdálenost od Prahy vzdušnou čarou (zaokrouhleno)",a:1,min:1.15,i:[
+ ["Drážďany",120],["Brno",185],["Vídeň",250],["Ostrava",275],["Berlín",280],["Bratislava",290],["Mnichov",300],
+ ["Budapešť",440],["Varšava",520],["Kodaň",635],["Amsterdam",710],["Paříž",880],["Řím",920],["Londýn",1030],
+ ["Stockholm",1050],["Oslo",1120],["Dublin",1470],["Istanbul",1510],["Atény",1530],["Moskva",1670],["Madrid",1770],
+ ["Lisabon",2240],["Káhira",2630],["New York",6570],["Tokio",9070],["Sydney",16080]]},
+{f:1,v:"zivot",c:"Zvířata",s:"běžná délka života (přibližně, v zajetí nebo v péči člověka často déle)",a:1,min:1.6,i:[
+ ["Želva obrovská",100],["Slon africký",65],["Hroch",45],["Šimpanz",40],["Kůň",28],["Žirafa",25],["Kráva",20],
+ ["Kočka",15],["Pes",12],["Lev (ve volné přírodě)",12],["Králík",9],["Morče",6],["Křeček",2.5],["Myš domácí",1.5],
+ ["Jepice (dospělec)",0.003,"dospělá jepice žije jen asi den"]]},
+{f:1,v:"brezost",c:"Zvířata",s:"průměrná délka březosti nebo těhotenství",a:1,min:1.3,i:[
+ ["Slon africký",660],["Žirafa",450],["Kůň",340],["Člověk",280],["Ovce",150],["Prase",114],["Kočka",65],
+ ["Pes",63],["Králík",31],["Myš",20]]}
 ],
 // ---------- překvapivá srovnání: [otázka, jednotka, [A, hodnota], [B, hodnota], zajímavost, {a:1 přibližné, y:1 hodnoty jsou roky vzniku}?]
 X:[
@@ -395,7 +423,6 @@ X:[
 ["Co má větší rozlohu?","km²",["Jižní Korea",100210],["Česko",78871],"Jižní Korea je o čtvrtinu větší než Česko a má 5× víc obyvatel.",{}],
 ["Co má větší rozlohu?","km²",["Alžírsko",2381741],["Grónsko",2166086],"Alžírsko je největší stát Afriky – větší než Grónsko.",{}],
 ["Co má větší rozlohu?","km²",["DR Kongo",2344858],["Grónsko",2166086],"DR Kongo je větší než Grónsko, i když na mapě vypadá menší.",{}],
-["Co má větší rozlohu?","km²",["Honšú",227960],["Velká Británie (ostrov)",209331],"Hlavní japonský ostrov Honšú je větší než ostrov Velká Británie.",{}],
 ["Co má větší rozlohu?","km²",["Madagaskar",587041],["Francie (evropská část)",551695],"Madagaskar je větší než evropská Francie.",{}],
 ["Co má větší rozlohu?","km²",["Kuba",109884],["Island",103000],"Kuba je o něco větší než Island.",{}],
 ["Co má větší rozlohu?","km²",["Turecko",783562],["Texas",695662],"Turecko je větší než Texas, druhý největší stát USA.",{}],
@@ -413,11 +440,8 @@ X:[
 ["Co je starší?","let",["Fax",1843],["Telefon",1876],"Fax si nechal patentovat Alexander Bain v roce 1843 – o 33 let dřív, než vznikl telefon.",{y:1}],
 ["Co je starší?","let",["Pražský orloj",1410],["Kolumbova plavba do Ameriky",1492],"Orloj už odbíjel 82 let, když Kolumbus doplul do Ameriky.",{y:1}],
 ["Co je starší?","mil. let",["Stegosaurus",152],["Tyrannosaurus rex",67],"Tyrannosaurus žil časově blíž nám než stegosaurovi.",{a:1}],
-["Co je starší?","let",["Novodobé olympijské hry",1896],["Tour de France",1903],"Tour de France je jen o 7 let mladší než novodobá olympiáda.",{y:1}],
 ["Co je starší?","let",["Stonehenge",-3000],["Velká pyramida v Gíze",-2560],"První fáze Stonehenge je asi o 400 let starší než Velká pyramida.",{y:1,a:1}],
 ["Co je starší?","let",["Konzerva",1810],["Otvírák na konzervy",1858],"Otvírák na konzervy vynalezli až zhruba 50 let po konzervě – dřív se otvíraly kladivem a dlátem.",{y:1}],
-["Co je starší?","let",["Firma Kongó Gumi",578],["Pražský hrad",880],"Japonská stavební firma Kongó Gumi fungovala samostatně od roku 578 do roku 2006.",{y:1,a:1}],
-["Co je starší?","let",["Narození Jeanne Calmentové",1875],["Eiffelova věž",1889],"Nejstarší doložená žena byla o 14 let starší než Eiffelova věž.",{y:1}],
 ["Co je starší?","let",["iPhone",2007],["Bitcoin",2009],"Bitcoin vznikl až dva roky po prvním iPhonu.",{y:1}],
 ["Co je starší?","let",["Amazon",1994],["Google",1998],"Amazon začínal v roce 1994 jako internetové knihkupectví.",{y:1}],
 ["Co je starší?","let",["Windows",1985],["Česká republika",1993],"První Windows jsou o 8 let starší než Česká republika.",{y:1}],
@@ -426,15 +450,11 @@ X:[
 // tělo a zvířata
 ["Čeho je víc?","",["Kostí novorozence",300],["Kostí dospělého člověka",206],"Novorozenec má asi 270–300 kostí, část z nich během růstu sroste.",{a:1}],
 ["Čeho je víc?","",["Chromozomů psa",78],["Chromozomů člověka",46],"Počet chromozomů neříká nic o složitosti – pes jich má o 32 víc než člověk.",{}],
-["Čeho je víc?","",["Chromozomů koně",64],["Chromozomů člověka",46],"Kůň má 64 chromozomů, člověk 46.",{}],
-["Čeho je víc?","",["Chromozomů kapra",100],["Chromozomů člověka",46],"Kapr obecný má 100 chromozomů.",{}],
-["Čeho je víc?","",["Chromozomů člověka",46],["Chromozomů rýže",24],"Rýže má 24 chromozomů.",{}],
 ["Čeho je víc?","",["Kostí kočky",230],["Kostí člověka",206],"Kočka má asi 230–250 kostí – hodně z nich je v ocase.",{a:1}],
 ["Čeho je víc?","",["Zubů psa",42],["Zubů člověka",32],"Dospělý pes má 42 zubů, o deset víc než člověk.",{}],
 ["Čeho je víc?","",["Zubů člověka",32],["Zubů kočky",30],"Kočka má o dva zuby méně než člověk.",{}],
 ["Čeho je víc?","",["Svalů v kočičím uchu",32],["Svalů v lidském uchu",6],"Díky 32 svalům kočka natočí každé ucho zvlášť až o 180°.",{a:1}],
 ["Čeho je víc?","",["Kostí v lidské ruce i se zápěstím",27],["Kostí v lebce",22],"Ruka se zápěstím má víc kostí než lebka.",{}],
-["Čeho je víc?","",["Nohou mnohonožky Eumillipes persephone",1306],["Nohou stonožky Gonibregmatus plurimipes",382],"Teprve v roce 2021 našli mnohonožku, která má opravdu víc než tisíc nohou.",{}],
 ["Čeho je víc?","",["Oddílů žaludku krávy",4],["Srdcí chobotnice",3],"Kráva má čtyři oddíly žaludku, chobotnice tři srdce.",{}],
 ["Čeho je víc?","",["Chuťových pohárků sumce",175000],["Chuťových pohárků člověka",10000],"Sumec má chuťové pohárky po celém těle – je to vlastně plovoucí jazyk.",{a:1}],
 ["Co zabije víc lidí ročně?","lidí",["Komáři",700000],["Žraloci",6],"Komáři přenášejí malárii a další nemoci – jsou nejsmrtelnější zvíře světa.",{a:1}],
@@ -465,15 +485,12 @@ X:[
 ["Co je větší?","km",["Měsíc",3475],["Pluto",2377],"Pluto je menší než náš Měsíc.",{}],
 ["Co je širší?","km",["USA (od pobřeží k pobřeží)",4500],["Pluto",2377],"Pluto je užší než Spojené státy.",{a:1}],
 ["Co je širší?","km",["Austrálie (západ–východ)",4000],["Měsíc",3475],"Austrálie je širší než Měsíc.",{a:1}],
-["Co je vyšší?","km",["Olympus Mons na Marsu",21.9],["Mount Everest",8.849],"Olympus Mons je skoro 2,5× vyšší než Everest.",{a:1}],
-["Co je delší?","km",["Valles Marineris na Marsu",4000],["Grand Canyon",446],"Kaňon Valles Marineris by se táhl přes celé USA.",{a:1}],
 ["Co váží víc?","% hmotnosti Měsíce",["Měsíc",100],["Celý hlavní pás planetek",3],"Všechny planetky hlavního pásu dohromady váží jen asi 3 % Měsíce.",{a:1}],
 ["Co trvá déle?","dní",["Dva týdny",14],["Milion sekund",11.6],"Milion sekund je jen 11,6 dne.",{}],
 ["Co trvá déle?","let",["Miliarda sekund",31.7],["30 let",30],"Miliarda sekund je skoro 32 let.",{}],
 // výška a délka
 ["Co je vyšší?","m",["Mauna Kea (od úpatí na dně oceánu)",10211],["Mount Everest",8849],"Od úpatí na mořském dně je havajská Mauna Kea vyšší než Everest.",{a:1}],
 ["Kde je víc metrů?","m",["Hloubka Mariánského příkopu",10935],["Výška Mount Everestu",8849],"Kdyby Everest postavili do Mariánského příkopu, jeho vrchol by byl pořád 2 km pod hladinou.",{a:1}],
-["Kde je víc metrů?","m",["Hloubka vrtu Kola",12262],["Hloubka Mariánského příkopu",10935],"Nejhlubší vrt světa je hlubší než nejhlubší místo oceánu – a široký jen 23 cm.",{a:1}],
 ["Co je delší?","km",["Průměr Země",12742],["Velká čínská zeď (dynastie Ming)",8850],"Velká čínská zeď není z Měsíce pouhým okem vidět – je moc úzká.",{a:1}],
 ["Co je delší?","km",["Dunaj",2850],["Praha – Lisabon vzdušnou čarou",2244],"Dunaj je delší než vzdálenost z Prahy do Lisabonu.",{a:1}],
 ["Co je delší?","km",["Cévy v lidském těle",100000],["Obvod Země",40075],"Všechny cévy jednoho člověka by obtočily Zemi víc než dvakrát.",{a:1}],
@@ -483,7 +500,6 @@ X:[
 ["Co je dál od Prahy?","km",["Lisabon",2244],["Moskva",1668],"Lisabon je od Prahy o 600 km dál než Moskva.",{}],
 ["Co je dál od Prahy?","km",["Paříž",883],["Varšava",517],"Paříž je od Prahy skoro dvakrát dál než Varšava.",{}],
 ["Které město leží severněji?","° s. š.",["Praha",50.1],["Montreal",45.5],"Praha leží severněji než kanadský Montreal.",{}],
-["Které město leží severněji?","° s. š.",["Bratislava",48.1],["Halifax",44.6],"Kanadský Halifax je jižněji než Bratislava.",{}],
 ["Co je vyšší?","m",["Velká pyramida v době stavby",146.6],["Katedrála sv. Víta (hlavní věž)",96.5],"Velká pyramida byla nejvyšší stavbou světa skoro 4 000 let.",{}],
 ["Co je vyšší?","m",["Socha Svobody (bez podstavce)",46],["Socha Krista Spasitele (bez podstavce)",30],"Socha Krista v Riu vypadá obří, ale sama měří jen 30 m.",{}],
 ["Co je vyšší?","m",["Strom Hyperion",116],["Big Ben",96],"Nejvyšší strom světa je vyšší než věž Big Benu.",{a:1}],
@@ -526,19 +542,14 @@ X:[
 // sport
 ["Co je těžší?","g",["Tenisový míček",58],["Golfový míček",45.9],"Tenisák je těžší než golfový míček.",{}],
 ["Co je těžší?","g",["Basketbalový míč",620],["Fotbalový míč",430],"Basketbalový míč je asi o 45 % těžší než fotbalový.",{a:1}],
-["Kdo dal v NHL víc gólů?","gólů",["Jaromír Jágr",766],["Mario Lemieux",690],"Jágr dal v NHL víc gólů než jeho slavný spoluhráč Lemieux.",{}],
-["Kdo dal v NHL víc gólů?","gólů",["Jaromír Jágr",766],["Steve Yzerman",692],"Jágr je třetí nejlepší střelec historie NHL.",{}],
 // peníze a technika
-["Co stálo víc?","USD",["Obraz Salvator Mundi",450300000],["Koupě Aljašky (1867)",7200000],"USA koupily Aljašku za 7,2 milionu dolarů – nominálně 60× méně, než stál jeden obraz.",{}],
 ["Co stálo víc?","USD",["Film Titanic (1997)",200000000],["Stavba lodi Titanic (1912)",7500000],"Nominálně stál film Titanic 26× víc než skutečná loď.",{a:1}],
 ["Čeho je víc?","kB",["Paměť RAM v iPhonu 15",6000000],["Paměť RAM počítače Apollo 11",4],"Počítač, který řídil Apollo 11, měl jen asi 4 kB operační paměti.",{a:1}],
 // doplněno: další překvapivá srovnání
 ["Co je starší?","let",["Plzeňský Prazdroj",1842],["Sjednocená Itálie",1861],"Pivo v Plzni se vaří od roku 1842, Italské království vzniklo až v roce 1861.",{y:1}],
 ["Co je starší?","let",["Pražský hrad",880],["Moskva",1147],"Pražský hrad založili Přemyslovci kolem roku 880, Moskva je poprvé zmíněna až v roce 1147.",{y:1,a:1}],
-["Co je starší?","let",["Restaurace Sobrino de Botín (Madrid)",1725],["USA",1776],"Nejstarší dosud fungující restaurace světa vaří od roku 1725 – o půl století déle, než existují USA.",{y:1}],
 ["Co je starší?","let",["Nokia",1865],["Telefon",1876],"Nokia vznikla v roce 1865 jako papírna, Bellův telefon přišel až o 11 let později.",{y:1}],
 ["Co je starší?","let",["Harvardova univerzita",1636],["Newtonův gravitační zákon",1687],"Harvard učil už půl století předtím, než Newton vydal zákon všeobecné gravitace.",{y:1}],
-["Co je starší?","let",["Pivovar Weihenstephan",1040],["Oxfordská univerzita",1096],"Bavorský pivovar Weihenstephan vaří od roku 1040 – je starší než Oxfordská univerzita.",{y:1,a:1}],
 ["Co je starší?","let",["Becherovka",1807],["Coca-Cola",1886],"Becherovka se vyrábí od roku 1807, Coca-Cola vznikla o 79 let později.",{y:1}],
 // lidé a místa
 ["Kde žije víc lidí?","obyvatel",["Moskva",13100000],["Česko",10900000],"Moskva má víc obyvatel než celé Česko.",{a:1}],
@@ -582,6 +593,25 @@ X:[
 ["Kdo se dožil vyššího věku?","let",["Kočka Creme Puff",38],["Wolfgang Amadeus Mozart",35],"Nejstarší kočka historie žila déle než Mozart.",{}],
 ["Kdo se dožil vyššího věku?","let",["Papoušek kakadu Cookie",83],["Albert Einstein",76],"Kakadu Cookie z chicagské zoo se dožil 83 let – víc než Einstein.",{}],
 ["Který seriál má víc dílů?","dílů",["Teorie velkého třesku",279],["Přátelé",236],"Teorie velkého třesku má o 43 dílů víc než Přátelé.",{}],
-["Který film je delší?","min",["Irčan",209],["Titanic",194],"Scorseseho Irčan je ještě delší než Titanic – trvá 3 a půl hodiny.",{}]
+// srozumitelná srovnání (známé věci, odpověď jde odhadnout úvahou)
+["Kde žije víc lidí?","obyvatel",["Kalifornie",39400000],["Austrálie",27000000],"Jediný americký stát Kalifornie má o 12 milionů obyvatel víc než celá Austrálie.",{a:1}],
+["Kde žije víc lidí?","obyvatel",["Estonsko",1370000],["Jihomoravský kraj",1227000],"Celé Estonsko má jen asi o 140 tisíc obyvatel víc než Jihomoravský kraj.",{a:1}],
+["Čeho je víc?","",["Států Afriky",54],["Států USA",50],"Afrika má 54 států – víc, než mají USA hvězd na vlajce.",{}],
+["Co váží víc?","t",["Velká pyramida v Gíze",6000000],["Všichni obyvatelé Česka dohromady",700000],"Velká pyramida váží zhruba osmkrát víc než všech 11 milionů obyvatel Česka dohromady.",{a:1}],
+["Co váží víc?","kg",["Jazyk plejtváka obrovského",2700],["Škoda Octavia",1300],"Jazyk plejtváka obrovského váží asi 2,7 tuny – dvakrát víc než osobní auto.",{a:1}],
+["Co váží víc?","kg",["Kůže dospělého člověka",4],["Lidský mozek",1.4],"Kůže je největší orgán lidského těla a váží asi 3–4 kg.",{a:1}],
+["Co je delší?","m",["Tenké střevo",6],["Tlusté střevo",1.5],"Tlusté střevo je „tlusté“ jen šířkou – tenké je asi čtyřikrát delší.",{a:1}],
+["Co je delší?","m",["Basketbalové hřiště",28],["Plejtvák obrovský",25],"Dospělý plejtvák obrovský je skoro tak dlouhý jako celé basketbalové hřiště.",{a:1}],
+["Co je vyšší?","m",["Dospělá žirafa (samec)",5.5],["Londýnský dvoupatrový autobus",4.4],"Dospělá žirafa by se podívala přes střechu dvoupatrového autobusu.",{a:1}],
+["Co je vyšší?","m",["Socha Svobody (s podstavcem)",93],["Petřínská rozhledna",63.5],"Socha Svobody je i s podstavcem asi o 30 metrů vyšší než Petřínská rozhledna.",{}],
+["Co je rychlejší?","km/h",["Domácí kočka (sprint)",48],["Usain Bolt",44.7],"Obyčejná kočka by na krátké trati předběhla i Usaina Bolta.",{a:1}],
+["Kdo spí déle?","hodin denně",["Pes",12],["Kůň",3],"Kůň spí jen asi 3 hodiny denně, a to často vestoje.",{a:1}],
+["Co trvá déle?","min",["Vaření vejce natvrdo",10],["Cesta světla ze Slunce na Zemi",8.3],"Světlo ze Slunce k nám letí jen asi 8 minut – kratší dobu, než se vaří vejce natvrdo.",{a:1}],
+["Co má víc cukru?","g na 100 g",["Kečup",22],["Coca-Cola",10.6],"Kečup má na 100 gramů asi dvakrát víc cukru než Coca-Cola.",{a:1}],
+["Co má víc vitamínu C?","mg na 100 g",["Černý rybíz",181],["Citron",53],"Černý rybíz má víc než trojnásobek vitamínu C citronu (USDA).",{}],
+["Co je starší?","let",["Karlův most",1357],["Kolumbova plavba do Ameriky",1492],"Karlův most se začal stavět 135 let předtím, než Kolumbus doplul do Ameriky.",{y:1}],
+["Co je starší?","let",["Univerzita Karlova",1348],["Gutenbergův knihtisk",1450],"Univerzita Karlova je zhruba o sto let starší než Gutenbergův knihtisk.",{y:1,a:1}],
+["Co je starší?","let",["Večerníček",1965],["První přistání na Měsíci",1969],"Večerníček se vysílá od roku 1965 – o čtyři roky déle, než lidé přistáli na Měsíci.",{y:1}],
+["Co je starší?","let",["Tetris",1984],["Česká republika",1993],"Tetris vznikl v Moskvě v roce 1984, devět let před vznikem České republiky.",{y:1}]
 ]
 };
