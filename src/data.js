@@ -4,7 +4,7 @@
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- nastavení: animace, vibrace, zvuk (localStorage „krillion-nastaveni“, odděleně od rekordů) ---------- */
 const SKEY="krillion-nastaveni";
-const SET=(()=>{const s={anim:true,vib:true,snd:false,seen:{}};try{const r=JSON.parse(localStorage.getItem(SKEY)||"null");if(r&&typeof r==="object"){for(const k of["anim","vib","snd"])if(typeof r[k]==="boolean")s[k]=r[k];if(r.seen&&typeof r.seen==="object"&&!Array.isArray(r.seen)){s.seen=r.seen;if("sn" in s.seen){delete s.seen.sn;localStorage.setItem(SKEY,JSON.stringify(s))}}}}catch(e){}return s})();
+const SET=(()=>{const s={anim:true,vib:true,snd:false,seen:{},lang:LANG};try{const r=JSON.parse(localStorage.getItem(SKEY)||"null");if(r&&typeof r==="object"){for(const k of["anim","vib","snd"])if(typeof r[k]==="boolean")s[k]=r[k];if(r.seen&&typeof r.seen==="object"&&!Array.isArray(r.seen)){s.seen=r.seen;if("sn" in s.seen){delete s.seen.sn;localStorage.setItem(SKEY,JSON.stringify(s))}}}}catch(e){}return s})();
 // zvuk jde přepnout i reproduktorem z src/audio.js – stav „snd“ se bere odtud, ať ho uložení nastavení nepřepíše starou hodnotou
 const syncSnd=()=>{const x=window.KRILLION_SFX;if(x&&typeof x.on==="boolean")SET.snd=x.on};
 const saveSet=()=>{syncSnd();try{localStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){}};
@@ -17,27 +17,44 @@ const famOf=(g,n)=>g.k&&g.k.includes(n)?1:g.h&&g.h.includes(n)?3:g.f||2;
 // Stejná otázka se stejnou položkou má stejné ID i v překvapeních, takže pár „Rakousko × Česko“ je jeden a tentýž v obou seznamech.
 const hid=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0).toString(36)};
 const hlItemId=(q,n)=>hid(q+"\u0001"+n),pairId=(a,b)=>a.id<b.id?a.id+"."+b.id:b.id+"."+a.id;
-const HLI=[];for(const g of HLD.G||[])for(const[n,val,note]of g.i)HLI.push({id:hlItemId((HLD.V[g.v]||[g.v])[0],n),oid:g.v+":"+n,v:g.v,c:g.c,n,val:g.y?YNOW-val:val,lv:Math.log(g.y?YNOW-val:val),yr:g.y?val:null,note:note||g.s||"",a:!!g.a,min:Math.max(1.05,g.min||1.05),f:famOf(g,n)});
-const HLV=new Map();for(const x of HLI){if(!HLV.has(x.v))HLV.set(x.v,[]);HLV.get(x.v).push(x)}
+// jazyky otázky (příznak l v datech: „cs en de“, „cs“ = jen česky, „en de“ = jen anglicky a německy); bez příznaku = všechny.
+// Jazyk, ve kterém některý z textů chybí (prázdná část „…||…“), se vynechá – otázka bez textu se nikdy neukáže.
+const langSet=(l,...t)=>new Set((typeof l==="string"&&l.trim()?l.trim().split(/[\s,]+/):LANGS).filter(x=>LANGS.includes(x)&&t.every(s=>L10N(s,x))));
+// texty v datech jsou „česky|anglicky|německy“; ID se počítá z výchozího (českého) textu, takže je stejné ve všech jazycích
+const HLIA=[];for(const g of HLD.G||[]){const vb=L10B((HLD.V[g.v]||[g.v])[0]),ub=L10B((HLD.V[g.v]||[])[1]||"");
+ for(const[n,val,note]of g.i){const nb=L10B(n);HLIA.push({id:hlItemId(vb,nb),oid:g.v+":"+nb,v:g.v,c:g.c,N:n,n:nb,NO:note||g.s||"",note:"",u:"",ub,val:g.y?YNOW-val:val,lv:Math.log(g.y?YNOW-val:val),yr:g.y?val:null,a:!!g.a,min:Math.max(1.05,g.min||1.05),f:famOf(g,nb),L:langSet(g.l,n,HLD.V[g.v][0])})}}
+// položky a veličiny aktuálního jazyka (applyContentLang je naplní znovu při změně jazyka; jsou to pořád tytéž objekty)
+const HLI=[],HLV=new Map(),HLVQ={};
 /* obtížnost otázky 1–4 (Lehká–Expert): podle poměru hodnot (velký rozdíl = lehčí) a známosti méně známé položky */
 const ratioLvl=lr=>lr>=Math.log(3)?1:lr>=Math.log(1.8)?2:lr>=Math.log(1.3)?3:4;
 const pairLevel=(lr,f)=>Math.max(1,Math.min(4,Math.round(ratioLvl(lr)+(f-1)*.75)));
 // překvapivá srovnání: pevné páry se zajímavostí, obtížnost o stupeň vyšší (intuice tu klame), nejméně Střední
-const HLX=(HLD.X||[]).map(([q,u,A,B,fact,o])=>{o=o||{};const mk=([n,val])=>{const v=o.y?YNOW-val:val;return{id:hlItemId(q,n),c:"Překvapení",n,val:v,lv:Math.log(v),yr:o.y?val:null,note:"",a:!!o.a,min:1.05,f:1,u}};
- const a=mk(A),b=mk(B),lr=Math.abs(a.lv-b.lv),key=pairId(a,b);a.v=b.v="x:"+key;return{key,ok:q+"|"+A[0]+"|"+B[0],q,a,b,fact,lr,lvl:Math.max(2,Math.min(4,ratioLvl(lr)+1))}});
-const HLXK=new Set(HLX.map(x=>x.key));
-const ESTQ=ESTD.map(([c,q,v,u,note])=>({id:hid(q||c+"|"+v+"|"+u),c,q,v,u:u||"",note:note||""}));
-/* číslo od hráče: „1 500“, „1,5 mil“, „2 tis.“, „3k“, „1.500.000“, „2,5 miliardy“, „206 kostí“ */
-const MULTW=[[/^(bilion|bil)/,1e12],[/^(miliard|mld|md)/,1e9],[/^(milion|mil|mio)/,1e6],[/^(tis|k$)/,1e3]];
-function parseNum(s){let t=String(s??"").toLowerCase().replace(/[\s  '’_]/g,"").replace(/^(~|≈|asi|cca|zhruba|přibližně|priblizne)/,"");
+const HLXA=(HLD.X||[]).map(([q,u,A,B,fact,o])=>{o=o||{};const qb=L10B(q),mk=([n,val])=>{const v=o.y?YNOW-val:val;return{id:hlItemId(qb,L10B(n)),c:"x",N:n,n:L10B(n),val:v,lv:Math.log(v),yr:o.y?val:null,note:"",a:!!o.a,min:1.05,f:1,U:u,u:L10B(u),ub:L10B(u)}};
+ const a=mk(A),b=mk(B),lr=Math.abs(a.lv-b.lv),key=pairId(a,b);a.v=b.v="x:"+key;return{key,ok:qb+"|"+L10B(A[0])+"|"+L10B(B[0]),Q:q,q:qb,F:fact,fact:L10B(fact),a,b,lr,lvl:Math.max(2,Math.min(4,ratioLvl(lr)+1)),L:langSet(o.l,q,fact,A[0],B[0])}});
+const HLX=[],HLXK=new Set();
+// odhad: [kategorie, jazyky, otázka, hodnota, jednotka, poznámka?]
+const ESTA=ESTD.map(([c,l,q,v,u,note])=>({id:hid(L10B(q)),qb:L10B(q),c,v,Q:q,q:L10B(q),U:u||"",u:L10B(u||""),NO:note||"",note:L10B(note||""),L:langSet(l,q)}));
+const ESTQ=[];
+/* číslo od hráče podle jazyka hry: česky a německy „1 500“, „1,5 mil“ / „1,5 Mio.“, „2 tis.“ / „2 Tsd.“, „1.500.000“;
+   anglicky „1,500“, „1.5 million“, „2.5bn“; všude „3k“ a „206 kostí“ (slovo za číslem, které není násobitel, se ignoruje).
+   Násobitele a slova „asi“ jsou ve slovnících src/i18n.js (parse.mul, parse.approx). */
+const MULW={},APX={};
+const mulOf=rest=>{let w=MULW[LANG];if(!w)w=MULW[LANG]=tt("parse.mul").map(([re,k])=>[new RegExp(re),k]);const x=w.find(([re])=>re.test(rest));return x?x[1]:0};
+const approxRe=()=>APX[LANG]||(APX[LANG]=new RegExp("^(~|≈|"+tt("parse.approx")+")\\.?"));
+const numClean=s=>String(s??"").toLowerCase().replace(/[\s  '’_]/g,"");
+// napsal hráč za číslo násobitel („2,5 mil“, „3k“)? Pak má přednost před tlačítky tis./mil./mld.
+function numHasMul(s){const m=numClean(s).match(/^\D*\d[\d.,]*(.*)$/);return!!m&&!!mulOf(m[1].replace(/^[.,]+/,""))}
+function parseNum(s){let t=numClean(s).replace(approxRe(),"");const dec=LANG==="en"?".":",";
  const m=t.match(/^(\d[\d.,]*)(.*)$/);let num="1",rest=t;if(m){num=m[1].replace(/[.,]+$/,"");rest=m[2]}else if(!t)return NaN;
  const dots=(num.match(/\./g)||[]).length,commas=(num.match(/,/g)||[]).length;
  if(dots&&commas){const dec=num.lastIndexOf(".")>num.lastIndexOf(",")?".":",";num=num.split(dec==="."?",":".").join("").replace(dec,".")}
- else if(commas)num=/^\d{1,3}(,\d{3}){2,}$/.test(num)?num.replace(/,/g,""):commas===1?num.replace(",","."):"x"; // čárka = desetinná (česky), 1,500,000 = tisíce
- else if(dots)num=/^\d{1,3}(\.\d{3})+$/.test(num)?num.replace(/\./g,""):dots===1?num:"x"; // 1.500 = tisíc, 1.5 = desetinné
+ // čárka: česky a německy desetinná (1,5), anglicky oddělovač tisíců (1,500); 1,500,000 = vždy tisíce
+ else if(commas)num=/^\d{1,3}(,\d{3})+$/.test(num)&&(dec==="."||commas>1)?num.replace(/,/g,""):commas===1?num.replace(",","."):"x";
+ // tečka: česky a německy oddělovač tisíců (1.500), anglicky desetinná (1.5); 1.500.000 = vždy tisíce
+ else if(dots)num=/^\d{1,3}(\.\d{3})+$/.test(num)&&(dec===","||dots>1)?num.replace(/\./g,""):dots===1?num:"x";
  let v=/^\d+(\.\d+)?$/.test(num)?parseFloat(num):NaN;if(!isFinite(v))return NaN;
  rest=rest.replace(/^[.,]+/,"");const e=rest.match(/^e(\d{1,2})/);
- if(e)v*=10**+e[1];else if(rest){const w=MULTW.find(([re])=>re.test(rest));if(w)v*=w[1];else if(!m)return NaN}
+ if(e)v*=10**+e[1];else if(rest){const k=mulOf(rest);if(k)v*=k;else if(!m)return NaN}
  return v>0&&isFinite(v)?v:NaN}
 /* hodnocení odhadu podle poměru r = max(tip/skutečnost, skutečnost/tip): plynulá křivka, lineární v logaritmech
    mezi body r ≤ 1,05 → 1 000 m, 2 → 500, 10 → 50, 100 → 20, 1 000 → 5, víc než 1 000× → 0 */
@@ -47,34 +64,35 @@ function estScore(g,t){if(!(g>0)||!(t>0))return{m:0,k:5,q:Infinity};const q=Math
  if(L<=EP[0][0]+e)m=1000;else if(L>EP[EP.length-1][0]+e)m=0;
  else{let i=0;while(L>EP[i+1][0]+e)i++;const[x0,y0]=EP[i],[x1,y1]=EP[i+1];m=Math.exp(y0+(y1-y0)*(L-x0)/(x1-x0))}
  m=m>=100?Math.round(m/10)*10:Math.round(m);let k=0;while(k<EK.length&&L>EK[k]+e)k++;return{m,k,q}}
-const fmtR=x=>x.toLocaleString("cs-CZ",{maximumFractionDigits:x<10?1:0});
-function estDiff(g,t){if(!(g>0))return"bez odpovědi";const r=g/t;if(Math.abs(r-1)<.005)return"přesně";
- if(r>=1000||r<=.001)return`přes 1 000× ${r>1?"víc":"míň"}`;if(r>=2)return`${fmtR(r)}× víc`;if(r<=.5)return`${fmtR(1/r)}× míň`;const p=Math.max(1,Math.round(Math.abs(r-1)*100));return`o ${p} % ${r>1?"víc":"míň"}`}
+const fmtR=x=>nf(x,x<10?1:0);
+function estDiff(g,v){if(!(g>0))return tt("diff.none");const r=g/v;if(Math.abs(r-1)<.005)return tt("diff.exact");
+ if(r>=1000||r<=.001)return tt(r>1?"diff.over":"diff.under");if(r>=2)return tt("diff.xmore",{r:fmtR(r)});if(r<=.5)return tt("diff.xless",{r:fmtR(1/r)});const p=Math.max(1,Math.round(Math.abs(r-1)*100));return tt(r>1?"diff.pmore":"diff.pless",{p})}
 /* čísla pro lidi: 1,38 mil. / 2,92 mld. jen když se tím nic neztratí, jinak celé číslo s mezerami */
-function fmtNum(v){const a=Math.abs(v),L=(x,d)=>x.toLocaleString("cs-CZ",{maximumFractionDigits:d});
- for(const[k,s]of[[1e12," bil."],[1e9," mld."],[1e6," mil."]])if(a>=k){const x=v/k;if(Math.abs(x*1000-Math.round(x*1000))<1e-6||a>=1e12)return L(x,3)+s;break}
+function fmtNum(v){const a=Math.abs(v),L=(x,d)=>nf(x,d),W=tt("num.big");
+ for(const[k,s]of[[1e12,W[0]],[1e9,W[1]],[1e6,W[2]]])if(a>=k){const x=v/k;if(Math.abs(x*1000-Math.round(x*1000))<1e-6||a>=1e12)return L(x,3)+s;break}
  if(a>=1000)return L(Math.round(v),0);if(a>=1)return L(v,3);if(!a)return"0";
  return L(v,Math.min(8,1-Math.floor(Math.log10(a))+2))}
-const plLet=n=>n===1?"rok":Number.isInteger(n)&&n>=2&&n<=4?"roky":Number.isInteger(n)?"let":"roku";
-// hodnota s jednotkou: malé kilogramy jako gramy, velké vzdálenosti v km, „let“ ve správném tvaru
-function fmtU(v,u){if(u==="kg"&&v<1)return v<.001?fmtNum(v*1e6)+" mg":fmtNum(v*1000)+" g";if(u==="m"&&v>=1e5)return fmtNum(v/1000)+" km";
- if(u==="let")u=plLet(v);return fmtNum(v)+(u?" "+u:"")}
-const yrTxt=y=>y<0?`${-y} př. n. l.`:String(y);
-function fmtHL(x,val=x.val){const u=x.u!==undefined?x.u:(HLD.V[x.v]||[])[1]||"";return(x.a?"~":"")+fmtU(val,u)+(x.yr!==null?` (${yrTxt(x.yr)})`:"")}
+// hodnota s jednotkou: malé kilogramy jako gramy, velké vzdálenosti v km, roky (v datech „let“) ve správném tvaru jazyka;
+// ub = výchozí (česká) jednotka, podle které se rozhoduje, u = jednotka v jazyce hry
+function fmtU(v,u,ub=u){if(ub==="kg"&&v<1)return v<.001?fmtNum(v*1e6)+" mg":fmtNum(v*1000)+" g";if(ub==="m"&&v>=1e5)return fmtNum(v/1000)+" km";
+ if(ub==="let")u=tt("unit.years",{n:v});return fmtNum(v)+(u?" "+u:"")}
+const yrTxt=y=>y<0?tt("num.bc",{y:-y}):String(y);
+function fmtHL(x,val=x.val){return(x.a?"~":"")+fmtU(val,x.u,x.ub)+(x.yr!==null?` (${yrTxt(x.yr)})`:"")}
 /* paměť režimů (rekordy, kdy naposledy padla která položka, pár a otázka) – přežije reload.
    Vyšší/nižší: hl.seq = počítadlo otázek, hl.il = ID položky → číslo otázky, kdy naposledy padla, hl.pl = ID páru → totéž,
    hl.xc = začátek kola překvapení. Odhad: est.seq, est.ql = ID otázky → kdy naposledy padla, est.cyc = začátek kola. */
 const num=x=>{x=+x;return x>0&&isFinite(x)?x:0},numMap=(m,keep)=>{const o={};if(m&&typeof m==="object"&&!Array.isArray(m))for(const k in m){const v=num(m[k]);if(v&&(!keep||keep.has(k)))o[k]=v}return o};
 const maxOf=(m,x=0)=>{for(const k in m)if(m[k]>x)x=m[k];return x};
-const HLIDS=new Set([...HLI,...HLX.flatMap(x=>[x.a,x.b])].map(x=>x.id)),ESTIDS=new Set(ESTQ.map(x=>x.id));
+// ID všech jazyků: paměť položek, které v aktuálním jazyce nejsou, se při načtení nesmaže (přepnutí jazyka nic neztratí)
+const HLIDS=new Set([...HLIA,...HLXA.flatMap(x=>[x.a,x.b])].map(x=>x.id)),ESTIDS=new Set(ESTA.map(x=>x.id));
 // starý formát (do konce roku 2026): páry „veličina:název|…“, počty položek, počty překvapení a odhad podle textu otázky
-function migrateHL(h,r){const O=new Map(HLI.map(x=>[x.oid,x.id]));
+function migrateHL(h,r){const O=new Map(HLIA.map(x=>[x.oid,x.id]));
  if(Array.isArray(r.pairs))for(const p of r.pairs){if(typeof p!=="string")continue;const k=p.split("|");if(k.length!==2)continue;const a=O.get(k[0]),b=O.get(k[1]);if(!a||!b)continue;
   h.seq++;h.pl[a<b?a+"."+b:b+"."+a]=h.seq;h.il[a]=h.il[b]=h.seq}
- if(r.sx&&typeof r.sx==="object")for(const x of HLX)if(num(r.sx[x.ok])&&!h.pl[x.key])h.pl[x.key]=1}
+ if(r.sx&&typeof r.sx==="object")for(const x of HLXA)if(num(r.sx[x.ok])&&!h.pl[x.key])h.pl[x.key]=1}
 function migrateEst(e,r){const cnt=r.cnt&&typeof r.cnt==="object"?r.cnt:{},last=r.last&&typeof r.last==="object"?r.last:{};let c0=Infinity,cyc=0;
- for(const x of ESTQ){const l=num(last[x.q]);if(l&&!e.ql[x.id])e.ql[x.id]=l;c0=Math.min(c0,num(cnt[x.q]))}
- if(c0>0&&c0<Infinity)for(const x of ESTQ)if(num(cnt[x.q])===c0)cyc=Math.max(cyc,num(last[x.q])); // otázky z nedokončeného kola zůstanou nové
+ for(const x of ESTA){const l=num(last[x.qb]);if(l&&!e.ql[x.id])e.ql[x.id]=l;c0=Math.min(c0,num(cnt[x.qb]))}
+ if(c0>0&&c0<Infinity)for(const x of ESTA)if(num(cnt[x.qb])===c0)cyc=Math.max(cyc,num(last[x.qb])); // otázky z nedokončeného kola zůstanou nové
  e.cyc=Math.max(e.cyc,cyc)}
 function loadModes(ls){const s={hl:{best:0,runs:0,seq:0,xc:0,il:{},pl:{}},est:{best:0,runs:0,seq:0,cyc:0,ql:{}}},obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
  let r=null;try{r=JSON.parse(ls.getItem(MKEY)||"null")}catch(e){}
@@ -100,10 +118,9 @@ const hlPoints=l=>100*HL_MULT[l];
 const streakBonus=s=>s>0&&s%6===0?300*s/6:0; // série 6 → +300 m, 12 → +600 m, 18 → +900 m…
 const HL_REST=.5,HL_PL_MAX=6000; // odpočinek = víc než polovina ostatních; paměť párů nejvýš 6 000 (nejstarší se zapomenou)
 // skupiny pro odpočinek: veličina + známost (slavné položky se střídají se slavnými, ať lehké otázky zůstanou lehké)
-const HLR=new Map();for(const x of HLI){const k=x.v+"/"+x.f;if(!HLR.has(k))HLR.set(k,[]);HLR.get(k).push(x)}
-for(const[,G]of HLR)for(const x of G){x.rg=G;x.rt=Math.min(G.length-1,Math.floor((G.length-1)*HL_REST)+1)}
+const HLR=new Map(); // naplní applyContentLang (skupiny jen z položek aktuálního jazyka)
 // kolik jiných položek skupiny padlo od posledního použití x (nepoužitá = Infinity); rest < x.rt = položka odpočívá
-const HLBY=new Map(HLI.map(x=>[x.id,x]));
+const HLBY=new Map(HLIA.map(x=>[x.id,x]));
 const hlRestOf=(il,x)=>{const t=il[x.id]||0;if(!t)return Infinity;let k=0;for(const y of x.rg)if((il[y.id]||0)>t)k++;return k};
 function hlCommit(h,run,a,b,key){h.seq++;h.pl[key]=h.seq;h.il[a.id]=h.il[b.id]=h.seq;run.items.add(a.id);run.items.add(b.id);
  const rn=run.names||(run.names=new Set());rn.add(a.n);rn.add(b.n);
@@ -141,6 +158,18 @@ function pickEst(ms,run,rnd=Math.random){const e=ms.est,last=x=>e.ql[x.id]||0;
  let pool=ESTQ.filter(x=>last(x)<=e.cyc&&!run.qs.has(x.id));if(!pool.length)pool=ESTQ.filter(x=>!run.qs.has(x.id));if(!pool.length)pool=ESTQ.slice();
  const recent=run.cats.slice(-3),fresh=pool.filter(x=>!recent.includes(x.c));if(fresh.length)pool=fresh;
  const p=oldest(pool,last,rnd);e.seq++;e.ql[p.id]=e.seq;run.qs.add(p.id);run.cats.push(p.c);return p}
+/* obsah v jazyce hry: texty položek, otázek a poznámek a jen otázky s příznakem tohoto jazyka.
+   Pole HLI, HLX, ESTQ a mapy HLV, HLR, HLXK zůstávají stejné objekty, jen se znovu naplní. Paměť (ID) se nemění. */
+function applyContentLang(){const l=LANG;
+ for(const v in HLD.V)HLVQ[v]=[L10N(HLD.V[v][0]),L10N(HLD.V[v][1])];
+ HLI.length=0;HLV.clear();HLR.clear();
+ for(const x of HLIA){x.n=L10N(x.N)||x.n;x.note=L10N(x.NO);x.u=(HLVQ[x.v]||[])[1]||"";if(!x.L.has(l))continue;HLI.push(x);
+  if(!HLV.has(x.v))HLV.set(x.v,[]);HLV.get(x.v).push(x);const k=x.v+"/"+x.f;if(!HLR.has(k))HLR.set(k,[]);HLR.get(k).push(x)}
+ for(const[,G]of HLR)for(const x of G){x.rg=G;x.rt=Math.min(G.length-1,Math.floor((G.length-1)*HL_REST)+1)}
+ HLX.length=0;HLXK.clear();
+ for(const x of HLXA){x.q=L10N(x.Q)||x.q;x.fact=L10N(x.F);for(const y of[x.a,x.b]){y.n=L10N(y.N)||y.n;y.u=L10N(y.U)}if(x.L.has(l)){HLX.push(x);HLXK.add(x.key)}}
+ ESTQ.length=0;for(const x of ESTA){x.q=L10N(x.Q)||x.q;x.u=L10N(x.U);x.note=L10N(x.NO);if(x.L.has(l))ESTQ.push(x)}}
+applyContentLang();LANG_HOOKS.push(applyContentLang);
 /* ---------- konec režimů ---------- */
 
 /* zápis do localStorage neběží uprostřed animace nové otázky, ale chvíli po ní; při odchodu ze stránky nebo přepnutí aplikace se uloží hned */

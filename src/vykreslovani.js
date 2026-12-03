@@ -159,7 +159,8 @@ function sceneSprites(){const k=W+"x"+H;if(SCNK.k===k)return SCN;SCNK.k=k;const 
 const TOP_PLAIN=5980,trenchGap=d=>W*Math.max(.34,.62-(d-6000)/5000*.28);
 const wallNoise=(d,s)=>Math.sin(d/90+s*3)*14+Math.sin(d/230+s)*22+Math.sin(d/37+s*7)*5;
 let WG2=null,WG2K="";
-const ZB=[[200,"Soumraková zóna"],[1000,"Půlnoční zóna"],[4000,"Propastná zóna"],[6000,"Hadalská zóna"],[11000,"Hlouběji než Mariánský příkop"]];
+// popisky zón v hlubině (hranice z ZONES, název v jazyce hry; text se při změně jazyka přepočítá)
+let ZB=[];const zbBuild=()=>{ZB=ZONES.slice(1).map((b,i)=>[b,tt("zone."+(i+1)).toLocaleUpperCase(LOCALE[LANG])+" · "+nf(b)+" m"])};zbBuild();
 let toldWreck=false;
 function scenery(t,yOf,sY){const mp=H/900,vis=(a,b)=>yOf(b)>-40&&yOf(a)<H+40,S2=sceneSprites();
  const under=y=>y>sY+6; // nic se nekreslí nad hladinou
@@ -175,7 +176,7 @@ function scenery(t,yOf,sY){const mp=H/900,vis=(a,b)=>yOf(b)>-40&&yOf(a)<H+40,S2=
   for(const[cxp,ch]of[[.22,.34],[.42,.24],[.6,.17]]){const bx=S2.VW*cxp,by=y0+vh*(.38+cxp*.42)-vh*ch;for(let j=0;j<6;j++){const k=((t/2600+j/6+cxp)%1),r=4+k*16,yy=by-k*vh*.55,xx=bx+Math.sin(t/900+j*2)*k*12+k*8;cx.moveTo(xx+r,yy);cx.arc(xx,yy,r,0,7)}}cx.fill()}
  // vrak zaoceánské lodi
  if(vis(3740,3860)){const y0=yOf(3740);cx.drawImage(S2.liner,W-S2.LW,y0);
-  if(!toldWreck&&S.m==="dive"&&depth>3700&&depth<3900&&target>depth){toldWreck=true;toast("V téhle hloubce (3 800 m) leží vrak Titanicu")}}
+  if(!toldWreck&&S.m==="dive"&&depth>3700&&depth<3900&&target>depth){toldWreck=true;toast(tt("toast.titanic",{d:fmt(3800)}))}}
  if(depth<3000)toldWreck=false;
  // propastná pláň a hadalský příkop
  const yp=yOf(TOP_PLAIN);if(yp<H+40){if(WG2K!==W+"x"+H){WG2K=W+"x"+H;WG2=cx.createLinearGradient(0,0,W*.5,0);WG2.addColorStop(0,"#0c141c");WG2.addColorStop(1,"#2a3d4b")}
@@ -195,7 +196,7 @@ function scenery(t,yOf,sY){const mp=H/900,vis=(a,b)=>yOf(b)>-40&&yOf(a)<H+40,S2=
 /* po tmě (kreslí se přes ztmavení hlubiny): popisky zón, čelovka, světélkující žilky ve stěnách za Mariánským příkopem */
 let LAMPS=null;
 function afterDark(t,deep,swim,hx,hy,yOf,sY){
- for(const[b,n]of ZB){const y=yOf(b);if(y<0||y>H||y<sY+30)continue;cx.fillStyle="rgba(255,255,255,.07)";cx.fillRect(0,y,W,1);cx.font="700 10.5px -apple-system,Inter,sans-serif";cx.textAlign="center";cx.fillStyle="rgba(225,245,255,.42)";cx.fillText(n.toUpperCase()+" · "+b.toLocaleString("cs-CZ")+" m",W/2,y-9);cx.textAlign="start"}
+ for(const[b,n]of ZB){const y=yOf(b);if(y<0||y>H||y<sY+30)continue;cx.fillStyle="rgba(255,255,255,.07)";cx.fillRect(0,y,W,1);cx.font="700 10.5px -apple-system,Inter,sans-serif";cx.textAlign="center";cx.fillStyle="rgba(225,245,255,.42)";cx.fillText(n,W/2,y-9);cx.textAlign="start"}
  if(deep>0&&swim){if(!LAMPS){LAMPS=document.createElement("canvas");LAMPS.width=LAMPS.height=64;const b=LAMPS.getContext("2d"),g=b.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,252,230,1)");g.addColorStop(.18,"rgba(255,246,200,.8)");g.addColorStop(.5,"rgba(255,240,190,.18)");g.addColorStop(1,"rgba(255,240,190,0)");b.fillStyle=g;b.fillRect(0,0,64,64)}
   cx.save();cx.globalCompositeOperation="lighter";const s=22+Math.sin(t/170)*1.2;cx.globalAlpha=Math.min(1,deep*1.6);cx.drawImage(LAMPS,hx-s,hy-s,s*2,s*2);cx.restore()}
  if(depth>10600){const mp=H/900;cx.save();cx.globalCompositeOperation="lighter";cx.fillStyle="#7ff0ff";for(const side of[0,1]){for(let i=0;i<14;i++){const d=Math.floor(depth/60)*60+(i-6)*60;if(d<11000)continue;const y=yOf(d),gp=trenchGap(d),x=side?W*.5+gp/2-wallNoise(d,side)+8:W*.5-gp/2+wallNoise(d,side)-8;
@@ -269,6 +270,8 @@ const FOAM=sprite(64,64,b=>{const g=b.createRadialGradient(32,32,0,32,32,32);g.a
 let SKY=null,SKYH=0;function skyG(){if(SKYH!==H){SKYH=H;SKY=cx.createLinearGradient(0,-H,0,0);SKY.addColorStop(0,"#2a8fcd");SKY.addColorStop(.45,"#5db6e3");SKY.addColorStop(.8,"#a6dcf0");SKY.addColorStop(.95,"#e2f6f8");SKY.addColorStop(1,"#f6fcf6")}return SKY}
 let SEA=null,SEAB=-1;function seaG(b){b=Math.round(b);if(SEAB!==b){SEAB=b;SEA=cx.createLinearGradient(0,0,0,b+6);SEA.addColorStop(0,"#8fd3e4");SEA.addColorStop(.1,"#46aad2");SEA.addColorStop(.55,"#2a93c4");SEA.addColorStop(1,"#1878ad")}return SEA}
 let UNB=null;function undG(){if(!UNB){UNB=cx.createLinearGradient(0,0,0,60);UNB.addColorStop(0,"rgba(235,252,255,.4)");UNB.addColorStop(1,"rgba(235,252,255,0)")}return UNB}
+// nápis na lodi = název hry ze slovníku
+let BOATNAME=tt("brand").toLocaleUpperCase(LOCALE[LANG]);LANG_HOOKS.push(()=>{BOATNAME=tt("brand").toLocaleUpperCase(LOCALE[LANG])});
 let BG=null,BGL=0;function boatG(L){if(BGL===L)return BG;BGL=L;const H1=L*.16,g=(a,b,c)=>{const x=cx.createLinearGradient(0,a,0,b);for(const[o,col]of c)x.addColorStop(o,col);return x};
  BG={hull:g(-H1,L*.07,[[0,"#f4fbff"],[.45,"#d6e6ef"],[.62,"#1c3550"],[1,"#0e1f33"]]),cab:g(-H1-L*.17,-H1,[[0,"#ffffff"],[1,"#cfdde6"]]),win:g(-H1-L*.15,-H1-L*.06,[[0,"#e5fdff"],[.4,"#6fd8ef"],[1,"#155d80"]]),
   under:g(0,L*.08,[[0,"rgba(20,120,170,.55)"],[1,"rgba(10,70,120,.75)"]])};return BG}
@@ -296,7 +299,7 @@ function boat(t){const L=S.L,H1=L*.16,G=boatG(L);cx.save();cx.translate(S.bx,S.b
  cx.lineWidth=1.2;cx.beginPath();for(let x=-.24;x<.33;x+=.12){cx.moveTo(L*x,-H1);cx.lineTo(L*x,-H1-L*.07)}cx.stroke();
  cx.strokeStyle="#ff6a3d";cx.lineWidth=L*.012;cx.beginPath();cx.arc(-L*.3,-H1-L*.035,L*.026,0,7);cx.stroke();cx.strokeStyle="#fff";cx.beginPath();for(let a=0;a<4;a++){cx.moveTo(-L*.3+Math.cos(a*1.57)*L*.026,-H1-L*.035+Math.sin(a*1.57)*L*.026);cx.arc(-L*.3,-H1-L*.035,L*.026,a*1.57,a*1.57+.45)}cx.stroke();
  cx.strokeStyle="#9fb0bd";cx.lineWidth=1.2;cx.beginPath();cx.moveTo(L*.05,-H1-L*.185);cx.lineTo(L*.02,-H1-L*.42);cx.stroke();cx.fillStyle="#f4f8fb";cx.beginPath();cx.ellipse(L*.17,-H1-L*.198,L*.025,L*.014,0,Math.PI,0);cx.fill();
- cx.fillStyle="rgba(30,55,80,.85)";cx.font=`800 ${Math.max(7,L*.042)}px -apple-system,Inter,sans-serif`;cx.textBaseline="middle";cx.fillText("PONOR",-L*.33,-H1*.72);
+ cx.fillStyle="rgba(30,55,80,.85)";cx.font=`800 ${Math.max(7,L*.042)}px -apple-system,Inter,sans-serif`;cx.textBaseline="middle";cx.fillText(BOATNAME,-L*.33,-H1*.72);
  // žebřík na zádi (po něm potápěč vyleze zpátky)
  cx.strokeStyle="#b9c7d1";cx.lineWidth=1.8;cx.beginPath();cx.moveTo(-L*.47,-H1-L*.025);cx.quadraticCurveTo(-L*.53,-H1-L*.03,-L*.53,-H1+L*.01);cx.lineTo(-L*.53,L*.07);cx.stroke();
  cx.lineWidth=1.4;cx.beginPath();for(let y=-H1+L*.03;y<L*.07;y+=L*.03){cx.moveTo(-L*.53,y);cx.lineTo(-L*.555,y)}cx.stroke();
@@ -445,11 +448,13 @@ function draw(t){const dt=Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;la
 const FPS=/[?&]fps\b/.test(location.search);let fpsEl=null,fpsN=0,fpsT0=0,fpsMax=0,fpsJs=0;
 function fpsMeter(t,js){if(!fpsEl){fpsEl=document.createElement("div");fpsEl.style.cssText="position:fixed;left:8px;bottom:8px;z-index:9;font:600 11px/1.3 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.55);padding:4px 7px;border-radius:7px;pointer-events:none;white-space:pre";document.body.appendChild(fpsEl);fpsT0=t}
  fpsN++;fpsJs+=js;fpsMax=Math.max(fpsMax,t-(fpsMeter.l||t));fpsMeter.l=t;
- if(t-fpsT0>=1000){fpsEl.textContent=`${Math.round(fpsN*1000/(t-fpsT0))} fps · max ${Math.round(fpsMax)} ms\nkreslení ${(fpsJs/fpsN).toFixed(1)} ms · Q${Q}`;fpsN=0;fpsJs=0;fpsMax=0;fpsT0=t}}
+ if(t-fpsT0>=1000){fpsEl.textContent=`${Math.round(fpsN*1000/(t-fpsT0))} fps · max ${Math.round(fpsMax)} ms\n${tt("fps.draw")} ${(fpsJs/fpsN).toFixed(1)} ms · Q${Q}`;fpsN=0;fpsJs=0;fpsMax=0;fpsT0=t}}
 let hudD=-1,hudM=-1;const dmEl=$("dm"),markEl=$("mark");
 const GLOWY=new Set(["jelly","siph","lantern","hatchet","eel","vampire"]);
 const LIVE=LIFE.map(([k,d,xf,s])=>({k,d,xf,s,x:0,y:0,on:false,dir:s<0?-1:1}));
-const MLB=new Map();const mLabel=m=>{let s=MLB.get(m);if(!s){s=m.toLocaleString("cs-CZ")+" m";MLB.set(m,s)}return s};
+const MLB=new Map();const mLabel=m=>{let s=MLB.get(m);if(!s){s=nf(m)+" m";MLB.set(m,s)}return s};
+// při změně jazyka: nové popisky hloubky a zón (čísla podle jazyka)
+LANG_HOOKS.push(()=>{MLB.clear();zbBuild()});
 draw.good=0;draw.ups=0;
 requestAnimationFrame(draw);
 function burst(c,n){if(RM)return;const x=card.offsetLeft+card.offsetWidth/2,y=vTop+card.offsetTop+60;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=Math.random()*4+1.5;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,r:Math.random()*2.6+1,l:1,c})}}

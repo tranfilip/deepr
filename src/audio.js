@@ -1,5 +1,6 @@
 // Zvuky hry: všechno se generuje v kódu přes Web Audio API (žádné soubory ani externí služby).
 // Výchozí stav je vypnuto; zapíná se ikonou reproduktoru vlevo nahoře (nebo v nastavení hry, pokud existuje).
+// Popisky tlačítka jsou ve slovnících src/i18n.js (snd.*); hra je při změně jazyka překreslí přes KRILLION_SFX.paint().
 // Stav se ukládá do localStorage „krillion-nastaveni“ → klíč „snd“ (stejný klíč používá nastavení hry).
 // Hra volá window.KRILLION_SFX.play(název): splash, plop, bubble, ok, rare, bad, streak, record, tick.
 (function () {
@@ -64,11 +65,11 @@
   const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>';
   const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   let btn = null;
-  function paint() { if (!btn) return; btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", String(on)); btn.setAttribute("aria-label", on ? "Vypnout zvuky" : "Zapnout zvuky"); btn.title = on ? "Zvuky zapnuté" : "Zvuky vypnuté"; }
+  function paint() { if (!btn) return; btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", String(on)); const T = (k) => (typeof tt === "function" ? tt(k) : k); btn.setAttribute("aria-label", T(on ? "snd.on" : "snd.off")); btn.title = T(on ? "snd.onT" : "snd.offT"); }
   function mount() {
     btn = document.createElement("button"); btn.type = "button"; btn.className = "sndb glass"; btn.id = "sndb";
     btn.addEventListener("click", () => set(!on)); document.body.appendChild(btn); paint();
   }
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
-  window.KRILLION_SFX = { play, set, get on() { return on; } };
+  window.KRILLION_SFX = { play, set, paint, get on() { return on; } }; // paint = popisek tlačítka v jazyce hry (src/i18n.js)
 })();

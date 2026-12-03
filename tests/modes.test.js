@@ -10,7 +10,9 @@ for (const f of ["data/higher-lower.js", "data/estimates.js"]) new Function("win
 const src = ["src/data.js"].map((f) => readFileSync(root + f, "utf8")).join("\n");
 const a = src.indexOf("/* ---------- režimy: čísla"), b = src.indexOf("/* ---------- konec režimů");
 if (a < 0 || b < 0) throw new Error("V src/data.js chybí blok režimů");
-const M = new Function("window", src.slice(a, b) + "\nreturn{parseNum,estScore,estDiff,fmtNum,fmtU,fmtHL,loadModes,saveModes,pickPair,pickEst,hlLvl,pairLevel,hlPoints,streakBonus,HLI,HLV,HLX,ESTQ};")(window);
+// slovníky a funkce jazyka (src/i18n.js) jdou před blok režimů jako ve hře; localStorage a navigator nejsou → čeština
+const I18N_SRC = readFileSync(root + "src/i18n.js", "utf8");
+const M = new Function("window", "localStorage", "navigator", I18N_SRC + "\n" + src.slice(a, b) + "\nreturn{parseNum,estScore,estDiff,fmtNum,fmtU,fmtHL,loadModes,saveModes,pickPair,pickEst,hlLvl,pairLevel,hlPoints,streakBonus,HLI,HLV,HLX,ESTQ,setLang,L10N,tt};")(window);
 
 let fail = 0;
 const check = (ok, msg) => { if (!ok) { fail++; console.log("✗ " + msg); } };
@@ -134,6 +136,43 @@ for (const x of M.HLX) if (!(x.lr >= Math.log(1.05) - 1e-12)) check(false, `pře
   check(o(m3.hl.il) && o(m3.hl.pl) && m3.hl.seq === 0 && m3.hl.best === 12 && o(m3.est.ql) && m3.est.seq === 0 && m3.est.cyc === 0, "špatné typy v uložení se musí opravit");
   ls.setItem("krillion-rezimy1", JSON.stringify({ hl: { scores: [100, "x", null, 250] }, est: { scores: "nic" } }));
   const m4 = M.loadModes(ls); check(m4.hl.scores.join() === "100,250" && Array.isArray(m4.est.scores) && !m4.est.scores.length, "výsledky posledních her: jen čísla, jinak prázdné pole");
+}
+
+// 8) jazyky: čísla podle jazyka, obsah jen pro daný jazyk, přepnutí bez reloadu
+{
+  const csCount = [M.HLI.length, M.HLX.length, M.ESTQ.length], estRef = M.ESTQ;
+  const NUMS = {
+    en: [["1,500", 1500], ["1,500,000", 1.5e6], ["1.5", 1.5], ["63.5", 63.5], ["1,234.5", 1234.5], ["1.5 million", 1.5e6], ["330 m", 330], ["2.5bn", 2.5e9],
+      ["2.5 billion", 2.5e9], ["2 thousand", 2000], ["3k", 3000], ["about 500", 500], ["~500", 500], ["1 trillion", 1e12], ["206 bones", 206], ["1.500.000", 1.5e6]],
+    de: [["1.500", 1500], ["1.500.000", 1.5e6], ["1,5", 1.5], ["63,5", 63.5], ["1.234,5", 1234.5], ["1,5 Mio.", 1.5e6], ["1,5 Millionen", 1.5e6], ["2,5 Mrd", 2.5e9],
+      ["2,5 Milliarden", 2.5e9], ["2 Tsd.", 2000], ["2 Tausend", 2000], ["3k", 3000], ["etwa 500", 500], ["ca. 40", 40], ["1 Billion", 1e12], ["1,500,000", 1.5e6]],
+  };
+  for (const l of ["en", "de"]) {
+    M.setLang(l);
+    for (const [s, v] of NUMS[l]) { const r = M.parseNum(s); check(Math.abs(r - v) <= 1e-9 * v, `${l}: parseNum(„${s}“) = ${r}, čekáno ${v}`); }
+    for (const s of ["", "abc", "-5", "0", "1,2,3"]) check(Number.isNaN(M.parseNum(s)), `${l}: parseNum(„${s}“) má být neplatné`);
+    const sp = (x) => x.replace(/\s/g, " ");
+    check(sp(M.fmtNum(17098246)) === (l === "en" ? "17,098,246" : "17.098.246") && sp(M.fmtNum(63.5)) === (l === "en" ? "63.5" : "63,5"), `${l}: oddělovače čísel ${M.fmtNum(17098246)} / ${M.fmtNum(63.5)}`);
+    check(M.fmtU(3, "x", "let") === (l === "en" ? "3 years" : "3 Jahre") && M.fmtU(1, "x", "let") === (l === "en" ? "1 year" : "1 Jahr"), `${l}: roky ${M.fmtU(3, "x", "let")} / ${M.fmtU(1, "x", "let")}`);
+    check(M.ESTQ === estRef, "pole otázek je po přepnutí jazyka stejný objekt (hra na něj drží odkaz)");
+    // obsah: jen otázky pro tento jazyk, všechny texty v tom jazyce neprázdné
+    check(M.HLI.every((x) => x.L.has(l) && x.n && x.u !== undefined) && M.HLX.every((x) => x.L.has(l) && x.q.endsWith("?") && x.a.n && x.b.n && x.fact) && M.ESTQ.every((x) => x.L.has(l) && x.q.endsWith("?")), `${l}: v obsahu je otázka z jiného jazyka nebo bez textu`);
+    for (const [n, c] of [[M.HLI.length, csCount[0]], [M.HLX.length, csCount[1]], [M.ESTQ.length, csCount[2]]]) check(Math.abs(n / c - 1) <= 0.05, `${l}: ${n} otázek oproti ${c} česky`);
+    // hra v jazyce: vyšší/nižší i odhad běží, v prvních 30 hrách odhadu žádné opakování
+    const ls = fakeLS(); let early = null; const seen = new Set();
+    for (let g = 1; g <= 30; g++) {
+      const ms = M.loadModes(ls); const run = { qs: new Set(), cats: [] };
+      for (let i = 0; i < 10; i++) { const p = M.pickEst(ms, run, rnd); if (seen.has(p.id)) early = early || `${l} hra ${g}: „${p.q}“ podruhé`; seen.add(p.id); }
+      const hr = { n: 0, items: new Set(), vc: {}, lastV: [] };
+      for (let i = 1; i <= 12; i++) { hr.n = i; const p = M.pickPair(ms, hr, rnd); if (!p || !p.side.every((x) => (x.L ? x.L.has(l) : M.HLX.some((y) => y.a === x || y.b === x)))) { check(false, `${l}: pár z jiného jazyka`); break; } }
+      M.saveModes(ls, ms);
+    }
+    check(!early, early);
+  }
+  M.setLang("cs");
+  check(M.HLI.length === csCount[0] && M.HLX.length === csCount[1] && M.ESTQ.length === csCount[2], "po návratu do češtiny je obsah zase celý");
+  check(M.parseNum("1,5 mil") === 1.5e6 && M.parseNum("1.500") === 1500, "po návratu do češtiny se čísla čtou česky");
+  check(M.tt("set.lang") !== "set.lang" && M.L10N("a|b|c") === "a", "slovník a texty dat v češtině");
 }
 
 console.log(fail ? `\n${fail} testů režimů selhalo` : "Testy režimů prošly");
