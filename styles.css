@@ -107,7 +107,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .toast{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 74px);transform:translate(-50%,-12px) scale(.96);opacity:0;transition:all .55s cubic-bezier(.2,1.4,.3,1);z-index:4;--r:99px;padding:9px 18px;font-size:14px;font-weight:600;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* přepínač zvuku (src/audio.js): vlevo nahoře, mimo kartu; během seskoku schovaný */
-.sndb{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:4;width:44px;height:44px;--r:99px;border:0;padding:0;display:grid;place-items:center;color:var(--ink);cursor:pointer;transition:opacity .3s,transform .2s cubic-bezier(.2,1.6,.4,1)}
+.sndb{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:4;width:44px;height:44px;--r:99px;border:0;padding:0;display:grid;place-items:center;color:var(--ink);cursor:pointer;transition:opacity .3s,transform .2s cubic-bezier(.2,1.6,.4,1)}
 .sndb svg{width:20px;height:20px}.sndb[aria-pressed="false"]{color:var(--mut)}.sndb:active{transform:scale(.9)}
 body:has(.stage.intro) .sndb{opacity:0;pointer-events:none}
 @media(max-width:380px){.sndb{width:38px;height:38px}}
@@ -287,3 +287,12 @@ body.menu .hud .pill{opacity:0;visibility:hidden;transition:opacity .3s ease,vis
 @media(prefers-reduced-motion:reduce){.opt::after,.mode::after,.btn::after{display:none}}
 
 @media(max-height:720px){.setc .qn{display:none}.setc h2{margin-bottom:10px}.setc .hlp{margin-top:10px}.setc .row{margin-top:16px}}
+
+/* přepínač jazyka vpravo nahoře; zvuk pod ním (na úvodu), ve hře je jazyk skrytý a zvuk se posune nahoru */
+.lsw{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:4;display:flex;gap:2px;padding:3px;--r:99px;transition:opacity .3s,visibility 0s}
+.lsw button{font:inherit;font-size:12px;font-weight:750;letter-spacing:.04em;min-width:36px;height:32px;padding:0 6px;border:0;border-radius:99px;cursor:pointer;color:var(--mut);background:transparent;transition:background .2s,color .2s}
+.lsw button[aria-checked="true"]{color:#05304a;background:#cfefff;box-shadow:0 2px 8px -2px rgba(0,10,30,.5)}
+.lsw button:not([aria-checked="true"]):hover{color:var(--ink);background:rgba(255,255,255,.12)}
+body.menu .sndb{top:calc(max(14px,env(safe-area-inset-top)) + 46px)}
+body:not(.menu) .lsw,body:has(.stage.intro) .lsw{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+body.menu .stage:not(.play){padding-top:calc(max(14px,env(safe-area-inset-top)) + 104px)}
