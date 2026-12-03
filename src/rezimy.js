@@ -6,9 +6,11 @@ function startHL(){run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:
 function askHL(){busy=false;advT=null;card.onclick=null;run.n++;const p=pickPair(ms,run);saveM();if(!p){endHL();return}run.p=p;
  const[a,b]=p.side,V=p.q?[p.q]:HLVQ[p.v]||[p.v,""];
  const L=hlLvl(run.n);if(run.n>1&&L!==hlLvl(run.n-1))toast(tt("hl.toastLvl",{l:LVN(L),m:fmtR(HL_MULT[L])}));
- const pn=$("pn");pn.className="panel hlq";pn.innerHTML=`<div style="animation:fade .45s both"><div class="qn"><span class="qp l${p.lvl}"><b class="qnum">#${run.n}</b><span class="lvl">${LVN(p.lvl)}</span><span class="bb" aria-hidden="true">${"<i></i>".repeat(p.lvl)}</span></span></div><div class="q">${esc(V[0])}</div></div>`;
+ run.paint=re=>{const V=p.q?[p.q]:HLVQ[p.v]||[p.v,""],pn=$("pn");pn.className="panel hlq";pn.innerHTML=`<div style="animation:${re===true?"none":"fade .45s both"}"><div class="qn"><span class="qp l${p.lvl}"><b class="qnum">#${run.n}</b><span class="lvl">${LVN(p.lvl)}</span><span class="bb" aria-hidden="true">${"<i></i>".repeat(p.lvl)}</span></span></div><div class="q">${esc(V[0])}</div></div>`};
+ run.opts=()=>{for(const i of[0,1]){const o=$("o"+i);if(o){o.firstChild.textContent=[a,b][i].n;const v=$("v"+i);if(v&&o.disabled)v.textContent=fmtHL([a,b][i])}}const vs=card.querySelector(".vs");if(vs)vs.textContent=tt("hl.or");
+  const d=$("duel");if(d)d.setAttribute("aria-label",tt("hl.pick"))};
  $("duel").innerHTML=[a,b].map((x,i)=>`<button class="opt" type="button" id="o${i}" style="--i:${i}"><b>${esc(x.n)}</b><span class="val" id="v${i}"></span></button>${i?"":`<span class="vs">${tt("hl.or")}</span>`}`).join("");
- $("o0").onclick=()=>pickHL(0);$("o1").onclick=()=>pickHL(1);$("h").textContent="";
+ $("o0").onclick=()=>pickHL(0);$("o1").onclick=()=>pickHL(1);$("h").textContent="";run.paint();run.opts();
  tick(HL_T+readT(V[0].length+a.n.length+b.n.length,50,12,3),()=>pickHL(-1))}
 // hodnota se „načítá“ od nuly (krátká animace po odpovědi)
 function countUp(el,x){const D=RM?0:750,t0=performance.now(),round=Number.isInteger(x.val)||x.val>=10;
@@ -17,17 +19,18 @@ function pickHL(i){if(busy||!run||run.mode!=="hl")return;busy=true;stopT();
  const{side:[a,b],r}=run.p,w=a.val>b.val?0:1,ok=i===w,W=[a,b][w];
  [a,b].forEach((x,k)=>{const o=$("o"+k);o.disabled=true;o.classList.add(k===w?"ok":k===i?"bad":"dim");countUp($("v"+k),x)});
  const lv=run.p.lvl,mult=HL_MULT[lv];let head;
+ // texty výsledku jsou ve funkci head(): po změně jazyka je run.paint vykreslí znovu
  if(ok){const m=hlPoints(lv);run.pts+=m;run.ok++;run.streak++;run.bestStreak=Math.max(run.bestStreak,run.streak);const bonus=streakBonus(run.streak);run.pts+=bonus;setDepth(run.pts);
-  const line=tt("hl.line",{l:LVN(lv),m:fmtR(mult),p:fmt(m),r:pct(r)});
-  if(bonus){streakFx();o2({hot:1});head=`<div class="tier" style="color:#ffd36e;text-shadow:0 0 40px #ffd36e">${tt("hl.streak",{n:run.streak,m:fmt(bonus)})}</div><div class="sub">${tt("hl.ok")} · ${line}</div>`}
-  else{o2();burst("#8ef0c6",10+lv*6);buzz(12);const k=run.streak,left=6-k%6;
-   head=`<div class="tier" style="color:#8ef0c6;text-shadow:0 0 34px #8ef0c688">${tt("hl.ok")}</div><div class="sub">${line}</div>${k>=2?`<div class="sub s2">${tt("hl.toBonus",{k,n:left})}</div>`:""}`}}
- else{const lost=run.streak;run.streak=0;run.o2--;o2({i:run.o2,c:"pop"});ouch();const d=$("duel");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");
-  head=`<div class="tier" style="color:#ffb0a5;text-shadow:0 0 30px #ff7a6a77">${tt(run.o2<=0?"hl.out":i<0?"hl.time":"hl.lost")}</div><div class="sub">${i<0?tt(run.o2>0?"hl.lostS":"hl.timeS"):""}${tt("hl.more",{n:esc(W.n),r:pct(r)})}${lost>=3?tt("hl.ended",{n:lost}):""}</div>`}
+  const line=()=>tt("hl.line",{l:LVN(lv),m:fmtR(mult),p:fmt(m),r:pct(r)}),k=run.streak;
+  if(bonus){streakFx();o2({hot:1});head=()=>`<div class="tier" style="color:#ffd36e;text-shadow:0 0 40px #ffd36e">${tt("hl.streak",{n:k,m:fmt(bonus)})}</div><div class="sub">${tt("hl.ok")} · ${line()}</div>`}
+  else{o2();burst("#8ef0c6",10+lv*6);buzz(12);const left=6-k%6;
+   head=()=>`<div class="tier" style="color:#8ef0c6;text-shadow:0 0 34px #8ef0c688">${tt("hl.ok")}</div><div class="sub">${line()}</div>${k>=2?`<div class="sub s2">${tt("hl.toBonus",{k,n:left})}</div>`:""}`}}
+ else{const lost=run.streak;run.streak=0;run.o2--;o2({i:run.o2,c:"pop"});ouch();const d=$("duel");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");const o2n=run.o2;
+  head=()=>`<div class="tier" style="color:#ffb0a5;text-shadow:0 0 30px #ff7a6a77">${tt(o2n<=0?"hl.out":i<0?"hl.time":"hl.lost")}</div><div class="sub">${i<0?tt(o2n>0?"hl.lostS":"hl.timeS"):""}${tt("hl.more",{n:esc(W.n),r:pct(r)})}${lost>=3?tt("hl.ended",{n:lost}):""}</div>`}
  run.res.push({ok,r,lv});
- const pn=$("pn");pn.className="panel hlq res";pn.innerHTML=`<div>${head}</div>`;
- const notes=run.p.fact?[]:a.note===b.note?[a.note]:[a.note&&`${a.n}: ${a.note}`,b.note&&`${b.n}: ${b.note}`];
- $("h").innerHTML=(run.p.fact?`<div class="fact"><b>${tt("hl.fact")}</b> ${esc(run.p.fact)}</div>`:"")+notes.filter(Boolean).map(n=>`<div class="src">${esc(n)}</div>`).join("");
+ const P=run.p;run.paint=()=>{const pn=$("pn");pn.className="panel hlq res";pn.innerHTML=`<div>${head()}</div>`;
+  const notes=P.fact?[]:a.note===b.note?[a.note]:[a.note&&`${a.n}: ${a.note}`,b.note&&`${b.n}: ${b.note}`];
+  $("h").innerHTML=(P.fact?`<div class="fact"><b>${tt("hl.fact")}</b> ${esc(P.fact)}</div>`:"")+notes.filter(Boolean).map(n=>`<div class="src">${esc(n)}</div>`).join("")};run.paint();
  run.tapAt=performance.now()+450;card.onclick=()=>{if(advT&&performance.now()>run.tapAt)advHL()};
  clearTimeout(advT);advT=setTimeout(advHL,(ok?2500:3000)+(run.p.fact?1800:0))}
 function streakFx(){const f=$("flash");f.classList.add("gold","on");setTimeout(()=>f.classList.remove("on"),90);setTimeout(()=>f.classList.remove("gold"),900);
@@ -35,10 +38,11 @@ function streakFx(){const f=$("flash");f.classList.add("gold","on");setTimeout((
 function advHL(){if(!advT)return;clearTimeout(advT);advT=null;card.onclick=null;if(run.o2<=0)endHL();else askHL()}
 function endHL(){stopT();card.onclick=null;stage.classList.remove("play");const h=ms.hl,m=run.pts,prev=h.best;if(m>h.best)h.best=m;h.runs++;pushScore(h,m);saveM();
  const r0=run,okR=r0.res.filter(x=>x.ok).map(x=>x.r),tight=okR.length?Math.min(...okR):0,rs=r0.res.slice(-40),acc=r0.res.length?Math.round(r0.ok/r0.res.length*100):0;
- endCard({title:tt("hl.endTitle"),m,prev,runs:h.runs,scores:h.scores,again:startHL,
+ const mk=()=>({title:tt("hl.endTitle"),m,prev,runs:h.runs,scores:h.scores,again:startHL,
   stats:[[tt("hl.st.ok"),r0.ok],[tt("hl.st.acc"),tt("pct",{n:acc})],[tt("hl.st.streak"),r0.bestStreak],[tt("hl.st.tight"),tight?pct(tight):"–"]],
   body:`<div class="tcap">${tt("hl.legend")} ${[1,2,3,4].map(l=>`<i class="lg" style="color:${LVC[l]}">●</i> ${LANG==="de"?LVN(l):LVN(l).toLocaleLowerCase(LOCALE[LANG])}`).join(" ")} · ✕ ${tt("hl.wrong")}</div><div class="chips">${rs.map((x,i)=>chip(i,x.ok?LVC[x.lv]:"",x.ok?"✓":"✕",LVN(x.lv))).join("")}</div>`,
-  share:(z,rec)=>{const sq={1:"🟩",2:"🟦",3:"🟪",4:"🟨"};return tt("hl.share",{m:fmt(m),z,rec:rec?tt("share.rec"):"",ok:r0.ok,s:r0.bestStreak})+"\n"+rs.map(x=>x.ok?sq[x.lv]:"⬛").join("")}})}
+  share:(z,rec)=>{const sq={1:"🟩",2:"🟦",3:"🟪",4:"🟨"};return tt("hl.share",{m:fmt(m),z,rec:rec?tt("share.rec"):"",ok:r0.ok,s:r0.bestStreak})+"\n"+rs.map(x=>x.ok?sq[x.lv]:"⬛").join("")}});
+ endCard(Object.assign(mk(),{mk}))}
 addEventListener("keydown",e=>{if(!run||run.mode!=="hl"||!stage.classList.contains("play")||stage.classList.contains("intro")||e.metaKey||e.ctrlKey||e.altKey)return;
  if(advT&&(e.key==="Enter"||e.key===" ")){e.preventDefault();advHL();return}
  const i={ArrowLeft:0,"1":0,ArrowRight:1,"2":1}[e.key];if(i!==undefined&&!busy){e.preventDefault();pickHL(i)}});
@@ -60,6 +64,9 @@ const withU=(v,u)=>fmtNum(v)+(u?" "+u:"");
 const estVal=()=>{const s=$("a").value,v=parseNum(s);return v>0?v*(numHasMul(s)?1:run.mul||1):NaN};
 function estPreview(){const g=estVal(),h=$("h");if(!h||advT)return;h.textContent=g>0&&(g>=1e4||run.mul>1)?"= "+(g>=1e15?fmtNum(g):nf(Math.round(g)))+(run.q&&SHORTU.has(run.q.u)?" "+run.q.u:""):""}
 function startEst(){run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1};
+ // po změně jazyka: texty pevné části karty (pole, tlačítka násobitelů, jednotka, náhled čísla)
+ run.statics=()=>{const a=$("a"),sb=$("sb"),un=$("un"),M=tt("est.mul");if(a){a.placeholder=tt("est.ph");a.setAttribute("aria-label",tt("est.ph"))}if(sb)sb.setAttribute("aria-label",tt("est.send"));
+  card.querySelectorAll("#mu button").forEach((b,i)=>{b.textContent=M[i]});if(run.q&&un)un.textContent=SHORTU.has(run.q.u)?run.q.u:"";if(a)estPreview()};
  launch(`<div class="prog" id="prog"><i id="bar"></i></div><div class="panel" id="pn"></div>
  <form class="glass field" id="f" autocomplete="off"><input id="a" inputmode="decimal" placeholder="${tt("est.ph")}" aria-label="${tt("est.ph")}" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false"><span class="unit" id="un"></span><button class="go" id="sb" aria-label="${tt("est.send")}">${ARROW}</button></form>
  <div class="mults" id="mu">${tt("est.mul").map((x,i)=>`<button type="button" data-k="${10**(3*i+3)}">${x}</button>`).join("")}</div><div class="hint" id="h"></div>`,()=>{
@@ -71,7 +78,7 @@ function startEst(){run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1}
    for(const o of card.querySelectorAll("#mu button"))o.classList.toggle("on",+o.dataset.k===run.mul);estPreview();try{a.focus({preventScroll:true})}catch(e){}}}
   return a},askEst)}
 function askEst(){busy=false;advT=null;run.n++;run.mul=1;o2();const q=pickEst(ms,run);saveM();run.q=q;
- const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:fade .45s both"><div class="qn"><span class="qp"><b class="qnum">${run.n}</b><span class="lvl">${tt("est.of",{n:EST_N})}</span></span></div><div class="q">${esc(q.q)}</div></div>`;
+ run.paint=re=>{const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:${re===true?"none":"fade .45s both"}"><div class="qn"><span class="qp"><b class="qnum">${run.n}</b><span class="lvl">${tt("est.of",{n:EST_N})}</span></span></div><div class="q">${esc(q.q)}</div></div>`};run.paint();
  const a=$("a");a.value="";$("f").classList.remove("dim");$("h").textContent="";$("un").textContent=SHORTU.has(q.u)?q.u:"";$("mu").style.visibility="";
  for(const o of card.querySelectorAll("#mu button"))o.classList.remove("on");
  try{a.focus({preventScroll:true})}catch(e){}
@@ -80,19 +87,20 @@ function submitEst(timeout){const a=$("a");if(!a||busy||!run||run.mode!=="est")r
  if(!timeout&&!(g>0)){$("h").textContent=tt("est.bad");const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");try{a.focus({preventScroll:true})}catch(e){}return}
  busy=true;stopT();const q=run.q,s=estScore(g,q.v),T=ESTT[s.k];run.pts+=s.m;run.res.push({q,g,s});
  if(s.m){setDepth(run.pts);burst(T.c,Math.max(4,6+(3-s.k)*12));buzz(s.k<=1?[15,30,15]:12)}else{ouch();const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")}
- const pn=$("pn");pn.className="panel res";pn.innerHTML=`<div><div class="tier" style="color:${T.c};text-shadow:0 0 30px ${T.c}77">${T.n}</div>
+ run.paint=()=>{const pn=$("pn");pn.className="panel res";pn.onclick=advEst;pn.innerHTML=`<div><div class="tier" style="color:${T.c};text-shadow:0 0 30px ${T.c}77">${T.n}</div>
  <div class="sub">${tt("est.actual",{v:esc(withU(q.v,q.u))})}</div>
- <div class="sub">${g>0?tt("est.yours",{g:esc(fmtNum(g)),d:esc(estDiff(g,q.v))}):tt("est.time")} · <b>+${fmt(s.m)}</b></div>${gauge(g,q.v,T.c)}${q.note?`<div class="src">${esc(q.note)}</div>`:""}</div>`;
- pn.onclick=advEst;$("f").classList.add("dim");$("mu").style.visibility="hidden";$("h").textContent="";
+ <div class="sub">${g>0?tt("est.yours",{g:esc(fmtNum(g)),d:esc(estDiff(g,q.v))}):tt("est.time")} · <b>+${fmt(s.m)}</b></div>${gauge(g,q.v,T.c)}${q.note?`<div class="src">${esc(q.note)}</div>`:""}</div>`};run.paint();
+ $("f").classList.add("dim");$("mu").style.visibility="hidden";$("h").textContent="";
  try{a.focus({preventScroll:true})}catch(e){}
  clearTimeout(advT);advT=setTimeout(advEst,5500)}
 function advEst(){if(!advT)return;clearTimeout(advT);advT=null;if(run.n>=EST_N)endEst();else askEst()}
 function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.classList.remove("play");const e=ms.est,m=run.pts,prev=e.best;if(m>e.best)e.best=m;e.runs++;pushScore(e,m);saveM();
  const r0=run,ex=r0.res.filter(x=>x.s.k===0).length,good=r0.res.filter(x=>x.s.k<=1).length,ans=r0.res.filter(x=>x.g>0),dev=ans.length?Math.exp(ans.reduce((s,x)=>s+Math.log(x.s.q),0)/ans.length):0;
- endCard({title:tt("est.endTitle"),m,prev,runs:e.runs,scores:e.scores,again:startEst,
+ const mk=()=>({title:tt("est.endTitle"),m,prev,runs:e.runs,scores:e.scores,again:startEst,
   stats:[[tt("est.st.ex"),ex],[tt("est.st.good"),good],[tt("est.st.dev"),dev?(dev<1.05?tt("est.under5"):pct(dev)):"–"]],
   body:`<div class="elist">${r0.res.map((x,i)=>{const T=ESTT[x.s.k];return`<div class="er" style="--i:${i}"><span class="eq">${i+1}. ${esc(x.q.q)}</span><b class="em" style="color:${T.c}">+${fmt(x.s.m)}</b><span class="ev">${tt("est.row",{g:x.g>0?esc(fmtNum(x.g)):"—",v:esc(withU(x.q.v,x.q.u))})}${x.g>0?" · "+esc(estDiff(x.g,x.q.v)):""}</span></div>`}).join("")}</div>`,
-  share:(z,rec)=>tt("est.share",{m:fmt(m),z,rec:rec?tt("share.rec"):"",ex,good})+"\n"+r0.res.map(x=>["🟨","🟩","🟦","🟪","⬛","⬛"][x.s.k]).join("")})}
+  share:(z,rec)=>tt("est.share",{m:fmt(m),z,rec:rec?tt("share.rec"):"",ex,good})+"\n"+r0.res.map(x=>["🟨","🟩","🟦","🟪","⬛","⬛"][x.s.k]).join("")});
+ endCard(Object.assign(mk(),{mk}))}
 o2();home();
 /* ---------- zvuky (src/audio.js): napojení na události hry obalem funkcí – herní logika zůstává beze změny ---------- */
 {const A=window.KRILLION_SFX;if(A){const after=(f,g)=>function(...a){const pre={hl:ms.hl.best,est:ms.est.best,n:run&&run.res?run.res.length:0};const r=f.apply(this,a);try{g(pre,...a)}catch(e){}return r};

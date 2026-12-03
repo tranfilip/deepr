@@ -134,7 +134,7 @@ function pickSurprise(h,run,L,rnd){if(!HLX.length)return null;const last=x=>h.pl
  let pool=HLX.filter(x=>last(x)<=h.xc&&!run.items.has(x.a.id)&&!run.items.has(x.b.id)&&!rest(x.a)&&!rest(x.b));if(!pool.length)return null;
  const d0=Math.min(...pool.map(x=>Math.abs(x.lvl-L)));pool=pool.filter(x=>Math.abs(x.lvl-L)===d0);
  const x=oldest(pool,x=>Math.max(last(x),h.il[x.a.id]||0,h.il[x.b.id]||0),rnd);hlCommit(h,run,x.a,x.b,x.key);run.lastXn=run.n;
- return{v:x.a.v,a:x.a,b:x.b,r:Math.exp(x.lr),lvl:x.lvl,q:x.q,fact:x.fact,side:rnd()<.5?[x.a,x.b]:[x.b,x.a]}}
+ return{v:x.a.v,a:x.a,b:x.b,r:Math.exp(x.lr),lvl:x.lvl,get q(){return x.q},get fact(){return x.fact},side:rnd()<.5?[x.a,x.b]:[x.b,x.a]}}
 function pickPair(ms,run,rnd=Math.random){const h=ms.hl,il=h.il,pl=h.pl,L=hlLvl(run.n||1),T=Math.log(LVR[L]),rn=run.names||(run.names=new Set());
  // překvapení: od 3. otázky, asi každá třetí, nikdy dvě hned po sobě
  if(run.n>=3&&(run.n-(run.lastXn||-9))>=2&&rnd()<.34){const x=pickSurprise(h,run,L,rnd);if(x)return x}
