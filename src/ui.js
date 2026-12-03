@@ -16,15 +16,18 @@ function o2(effect){const e=$("o2"),qc=(n,N)=>`<span class="qc">${Math.max(1,Mat
  const n=run?run.o2:3;e.innerHTML=[0,1,2].map(i=>`<i class="${i>=n?"off":""}${effect&&effect.i===i?" "+effect.c:""}"></i>`).join("");e.classList.toggle("low",n===1);
  if(run&&run.mode==="hl"){const k=run.streak||0;e.insertAdjacentHTML("beforeend",`<span class="streak${k?"":" off"}${effect&&effect.hot?" hot":""}" aria-label="${esc(tt("hud.streak",{n:k}))}">${FLAME}<b>${k}</b></span>`)}}
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
-function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm");d.classList.add("bump");setTimeout(()=>d.classList.remove("bump"),350)}target=m;const z=zoneIdx(m);if(z!==lastZone&&m>0){lastZone=z;setTimeout(()=>toast(zoneOf(m)),1000)}}
+function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm");d.classList.add("bump");setTimeout(()=>d.classList.remove("bump"),350)}target=m;
+ // výzva: hláška, jakmile hráč překoná hloubku vyzyvatele
+ if(run&&run.ch&&!run.chP&&m>run.ch.p){run.chP=1;const r0=run,c=run.ch;setTimeout(()=>{if(run===r0)toast(c.n?tt("ch.passed",{n:c.n}):tt("ch.passedA"))},2000)}
+ const z=zoneIdx(m);if(z!==lastZone&&m>0){lastZone=z;setTimeout(()=>toast(zoneOf(m)),1000)}}
 /* úvodní obrazovka: výběr režimu (loď, moře i seskok jsou pro všechny režimy stejné) */
-function home(){run=null;view=home;document.body.classList.add("menu");o2();setDepth(0,true);stage.classList.remove("play");card.onclick=null;stopT();clearTimeout(advT);advT=null;
+function home(){run=null;view=home;document.body.classList.remove("chal");document.body.classList.add("menu");o2();setDepth(0,true);stage.classList.remove("play");card.onclick=null;stopT();clearTimeout(advT);advT=null;
  const rec=b=>b?tt("home.rec",{m:fmt(b)}):tt("home.norec"),M=[["hl","#8ef0c6",ms.hl.best],["est","#63b6ff",ms.est.best]].map(([k,c,b])=>[k,c,tt("mode."+k),tt("mode."+k+".d"),b]);
  swap(`<button class="gear" id="gear" type="button" aria-label="${tt("set.gear")}" title="${tt("set.gear")}">${SLIDERS}</button><h1>${tt("brand")}</h1><p class="lede">${tt("home.lede")}</p><div class="modes">${M.map(([k,c,t,d,b],i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mt">${t}</span><span class="mr">${rec(b)}</span><span class="md">${d}</span></button>`).join("")}</div>`,
   ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings})}
 /* společný seskok z lodi pro všechny režimy. Karta se vytvoří hned při tapnutí a input dostane fokus v rámci
    tapnutí (jinak iOS neotevře klávesnici); do dopadu je karta skrytá třídou .stage.intro. */
-function launch(html,setup,first){view=null;document.body.classList.remove("menu");lastZone=0;target=0;o2();card.onclick=null;stopT();clearTimeout(advT);advT=null;busy=false;
+function launch(html,setup,first){view=null;document.body.classList.remove("menu","chal");lastZone=0;target=0;o2();card.onclick=null;stopT();clearTimeout(advT);advT=null;busy=false;
  // poloha lodi a hladiny se změří ještě s úvodní kartou, pak se karta přepne do herního rozložení
  const done=()=>{document.removeEventListener("pointerdown",skip,true);stage.classList.remove("intro");card.classList.remove("in");void card.offsetWidth;card.classList.add("in");first()};
  if(RM){S.m="dive";S.co=0;S.dv=null;depth=0}else{beginRoll(done);stage.classList.add("intro")}
@@ -67,7 +70,7 @@ function ouch(){hurt=1;const f=$("flash");f.classList.add("on");setTimeout(()=>f
 function ascendLater(){const r0=run;setTimeout(()=>{if(run===r0&&S.m==="dive")beginAscent()},700)}
 /* ---------- návod při prvním spuštění režimu, nastavení, koncová obrazovka a sdílení ---------- */
 const SLIDERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
-const MODE_START={hl:()=>startHL(),est:()=>startEst()};
+const MODE_START={hl:c=>startHL(c),est:c=>startEst(c)}; // c = výzva z odkazu (src/vyzva.js), jinak nic
 // návody: [název, barva, body, poznámka, text tlačítka?] – texty ze slovníku v jazyce hry
 const HELPC={hl:"#8ef0c6",est:"#63b6ff"};
 const HELP=k=>[tt("mode."+k),HELPC[k],[1,2,3].map(i=>tt(`help.${k}.${i}`)),k==="hl"?tt(MOBILE?"help.hl.mobile":"help.hl.desktop"):tt("help.est.note")];
@@ -103,15 +106,19 @@ function shareBtn(btn,txt){btn.onclick=async()=>{const full=GAME_URL?txt+"\n"+GA
  if(navigator.share&&MOBILE){try{await navigator.share({text:full});return}catch(e){if(e&&e.name==="AbortError")return}}
  try{await navigator.clipboard.writeText(full);toast(tt("share.copied"))}catch(e){toast(tt(copyText(full)?"share.copied2":"share.fail"))}}}
 const pushScore=(o,m)=>{o.scores=(o.scores||[]).concat(Math.round(m)).slice(-20)};
-/* koncová karta: výsledek, rekord (nový / kolik chybělo), statistiky, průběh hry, sdílení. o.share(zóna, rekord) vrací text */
-function endCard(o){if(!o.re)view=re=>endCard(Object.assign(o.mk(),{re}));const{m,prev}=o,rec=m>prev&&m>0,z=zoneOf(m),L=o.scores.slice(-10),avg=L.length>1?L.reduce((a,b)=>a+b,0)/L.length:0;
- const badge=rec?`<div class="rec">${tt("end.newrec")}${prev>0?`<span>${tt("end.prev",{m:fmt(prev)})}</span>`:""}</div>`:prev>0?`<div class="recn">${tt("end.rec",{m:fmt(prev),d:fmt(prev-m)})}</div>`:"";
- swap(`<div class="end"><div class="qn">${esc(o.title)}</div><div class="big">${fmt(m)}</div><div class="zone">${esc(z)}</div>${badge}
+/* koncová karta: výsledek, rekord (nový / kolik chybělo), statistiky, průběh hry, sdílení. o.share(zóna, rekord) vrací text.
+   o.chal = {m, l, seed, log, p} pro odkaz výzvy (src/vyzva.js); o.ch = výzva, kterou hráč právě hrál → místo rekordu srovnání a odveta */
+function endCard(o){if(!o.re)view=re=>endCard(Object.assign(o.mk(),{re}));const{m,prev,ch}=o,rec=!ch&&m>prev&&m>0,z=zoneOf(m),L=o.scores.slice(-10),avg=L.length>1?L.reduce((a,b)=>a+b,0)/L.length:0;
+ const badge=ch?"":rec?`<div class="rec">${tt("end.newrec")}${prev>0?`<span>${tt("end.prev",{m:fmt(prev)})}</span>`:""}</div>`:prev>0?`<div class="recn">${tt("end.rec",{m:fmt(prev),d:fmt(prev-m)})}</div>`:"";
+ swap(`<div class="end${ch?" chend":""}"><div class="qn">${esc(o.title)}</div>${ch?chVs(m,ch,o.re):`<div class="big">${fmt(m)}</div><div class="zone">${esc(z)}</div>${badge}`}
  <div class="stats">${o.stats.map(([k,v],i)=>`<div style="--i:${i}"><b>${v}</b><small>${k}</small></div>`).join("")}</div>${o.note||""}
- ${o.body}<div class="hist">${tt("end.game",{n:nf(o.runs)})}${avg?tt("end.avg",{k:L.length,n:L.length,m:fmt(avg)}):""}</div>
- <div class="row"><button class="btn" id="nx" type="button">${tt("end.again")}</button><button class="btn g" id="cp" type="button">${tt("end.share")}</button></div><button class="skip" id="md" type="button">${tt("end.other")}</button></div>`,()=>{
+ ${o.body}${ch?"":`<div class="hist">${tt("end.game",{n:nf(o.runs)})}${avg?tt("end.avg",{k:L.length,n:L.length,m:fmt(avg)}):""}</div>`}
+ ${ch?`<div class="row"><button class="btn" id="cr" type="button">${tt("ch.rematch")}</button><button class="btn g" id="nx" type="button">${tt("end.again")}</button></div>`
+  :`<div class="row"><button class="btn" id="nx" type="button">${tt("end.again")}</button><button class="btn g" id="cp" type="button">${tt("end.share")}</button></div><div class="chrow"><button class="btn gold" id="cr" type="button">${tt("ch.btn")}</button></div>`}
+ <button class="skip" id="md" type="button">${tt("end.other")}</button></div>`,()=>{
   if(rec&&!o.re){burst("#ffd36e",70);buzz([30,50,30,50,90])}
-  $("nx").onclick=o.again;$("md").onclick=home;shareBtn($("cp"),o.share(z,rec))});
+  if(ch&&!o.re)chVsAnim(m,ch.p);
+  $("nx").onclick=()=>o.again();$("md").onclick=home;if(!ch)shareBtn($("cp"),o.share(z,rec));if(o.chal)chBtn($("cr"),Object.assign({p:m},o.chal),!!ch)});
  if(!o.re)ascendLater()}
 // čipy průběhu hry: barva = obtížnost, ✕ = chyba
 const chip=(i,c,t,title)=>`<span style="--i:${i};${c?`background:${c}2e;box-shadow:inset 0 0 0 1.5px ${c};color:#fff`:"background:rgba(0,10,30,.25);color:rgba(255,255,255,.55)"}"${title?` title="${title}"`:""}>${t}</span>`;
