@@ -68,9 +68,13 @@ function helpCard(k,back){const[ti,c,P,note,go]=HELP(k);
  swap(`<div class="help" style="--c:${c}"><div class="qn">${tt("help.head")}</div><h2>${ti}</h2><ol>${P.map((x,i)=>`<li style="--i:${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></li>`).join("")}</ol><p class="hnote">${note}</p>
  <div class="row"><button class="btn" id="hgo" type="button">${go||tt("help.go")}</button></div><button class="skip" id="hbk" type="button">${tt(back?"help.back":"help.other")}</button></div>`,()=>{
   $("hgo").onclick=()=>{SET.seen[k]=1;saveSet();MODE_START[k]()};$("hbk").onclick=back||home;if(!MOBILE)try{$("hgo").focus({preventScroll:true})}catch(e){}})}
+// přepínač jazyka vpravo nahoře (mimo kartu): přepne hned bez reloadu, uloží se do nastavení; otevřená karta se překreslí přes LANG_HOOKS
+function langSw(){let w=$("lsw");if(!w){w=document.createElement("div");w.id="lsw";w.className="lsw glass";w.setAttribute("role","radiogroup");document.body.appendChild(w);
+  w.onclick=e=>{const b=e.target.closest("button[data-l]");if(!b)return;const l=b.dataset.l;if(l===LANG)return;SET.lang=l;saveSet();setLang(l);if(card.querySelector(".setc"))settings()}}
+ w.setAttribute("aria-label",tt("set.lang"));w.innerHTML=LANGS.map(l=>`<button type="button" role="radio" lang="${l}" aria-checked="${l===LANG}" aria-label="${esc(LANG_LABEL[l][1])}" data-l="${l}">${esc(LANG_LABEL[l][0])}</button>`).join("")}
+langSw();LANG_HOOKS.push(langSw);
 function settings(){syncSnd();const sfx=window.KRILLION_SFX,row=(k,t,d)=>`<button class="sw" type="button" role="switch" aria-checked="${SET[k]}" data-k="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
  swap(`<div class="setc"><div class="qn">${tt("brand")}</div><h2>${tt("set.title")}</h2>
- <div class="lng" role="radiogroup" aria-label="${tt("set.lang")}"><span>${tt("set.lang")}</span><div>${LANGS.map(l=>`<button type="button" role="radio" lang="${l}" aria-checked="${l===LANG}" aria-label="${LANG_LABEL[l][1]}" data-l="${l}">${LANG_LABEL[l][0]}</button>`).join("")}</div></div>
  <div class="sets">
  ${row("anim",tt("set.anim"),tt("set.anim.d"))}
  ${CANBUZZ?row("vib",tt("set.vib"),tt("set.vib.d")):""}
@@ -79,8 +83,6 @@ function settings(){syncSnd();const sfx=window.KRILLION_SFX,row=(k,t,d)=>`<butto
  <div class="hlp"><span>${tt("set.help")}</span>${Object.keys(HELPC).map(k=>`<button type="button" class="chip" data-h="${k}">${tt("mode."+k)}</button>`).join("")}</div>
  <p class="sstat">${tt("set.stat",{a:nf(ms.hl.runs),b:nf(ms.est.runs)})}</p>
  <div class="row"><button class="btn" id="bk" type="button">${tt("set.done")}</button></div></div>`,()=>{
-  // jazyk: přepne se hned (bez reloadu), uloží se do nastavení a karta se překreslí v novém jazyce
-  for(const b of card.querySelectorAll(".lng button"))b.onclick=()=>{const l=b.dataset.l;if(l===LANG)return;SET.lang=l;saveSet();setLang(l);settings()};
   for(const b of card.querySelectorAll(".sw"))b.onclick=()=>{const k=b.dataset.k;SET[k]=!SET[k];if(k==="snd"&&sfx&&sfx.set)sfx.set(SET.snd);saveSet();b.setAttribute("aria-checked",String(SET[k]));if(k==="anim")applyMotion();if(k==="vib"&&SET.vib)buzz(25)};
   for(const b of card.querySelectorAll("[data-h]"))b.onclick=()=>helpCard(b.dataset.h,settings);
   $("bk").onclick=home})}

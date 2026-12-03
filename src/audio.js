@@ -61,7 +61,7 @@
     if (on) { init(); if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {}); play("ok"); }
     paint();
   }
-  // přepínač s reproduktorem (vlevo nahoře, mimo kartu)
+  // přepínač s reproduktorem (vpravo nahoře pod přepínačem jazyka, mimo kartu)
   const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>';
   const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   let btn = null;
