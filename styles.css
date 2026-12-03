@@ -304,3 +304,20 @@ body:has(.stage.intro) .hud{opacity:0}
 /* ---------- HUD (hloubka + kyslík) jen ve hře: na úvodu skrytý fade (HUD je fixed, layout se nehýbe) ---------- */
 .hud .pill{transition:opacity .3s ease,visibility 0s}
 body.menu .hud .pill{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+
+/* ---------- jednotný hover/stisk hlavních tlačítek (odpovědi vyšší/nižší, karty režimů, .btn) ----------
+   Animuje se jen transform a opacity (odlesk = ::after posouvaný přes transform). Hover jen pro myš, na dotyku jen stisk. */
+.opt,.mode,.btn{position:relative;overflow:hidden;cursor:pointer;animation-fill-mode:backwards}
+.opt:disabled{cursor:default}
+.opt::after,.mode::after,.btn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;pointer-events:none;opacity:0;
+ background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.28) 50%,transparent 80%);transform:translateX(-120%) skewX(-12deg)}
+.opt:not(:disabled):active,.mode:active,.btn:active{transform:scale(.97);transition-duration:.1s}
+@media(hover:hover) and (pointer:fine){
+ .opt,.mode,.btn{transition:transform .2s cubic-bezier(.25,.8,.3,1),opacity .2s,box-shadow .2s,background .2s}
+ .opt:not(:disabled):hover,.mode:hover,.btn:hover{transform:translateY(-2px) scale(1.035)}
+ .opt:not(:disabled):hover,.mode:hover{box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 0 0 1.5px rgba(255,255,255,.42),0 16px 30px -16px rgba(0,10,30,.75)}
+ .opt:not(:disabled):hover::after,.mode:hover::after,.btn:hover::after{opacity:1;transform:translateX(240%) skewX(-12deg);transition:transform .7s cubic-bezier(.25,.8,.3,1),opacity .2s}
+ .opt:not(:disabled):active,.mode:active,.btn:active{transform:scale(.97)}
+}
+.no-anim .opt::after,.no-anim .mode::after,.no-anim .btn::after{display:none}
+@media(prefers-reduced-motion:reduce){.opt::after,.mode::after,.btn::after{display:none}}
