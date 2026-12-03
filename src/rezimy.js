@@ -4,9 +4,9 @@
 function startHL(){run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:{},lastV:[],streak:0,bestStreak:0};
  launch(`<div class="prog" id="prog"><i id="bar"></i></div><div class="panel hlq" id="pn"></div><div class="duel" id="duel"></div><div class="hint hln" id="h"></div>`,null,askHL)}
 function askHL(){busy=false;advT=null;card.onclick=null;run.n++;const p=pickPair(ms,run);saveM();if(!p){endHL();return}run.p=p;
- const[a,b]=p.side,V=p.q?[p.q]:HLD.V[p.v]||["Čeho je víc?",""],cat=a.c===b.c?a.c:a.c+" × "+b.c;
+ const[a,b]=p.side,V=p.q?[p.q]:HLD.V[p.v]||["Čeho je víc?",""];
  const L=hlLvl(run.n);if(run.n>1&&L!==hlLvl(run.n-1))toast(`Obtížnost: ${LVN[L]} · ×${fmtR(HL_MULT[L])} hloubky`);
- const pn=$("pn");pn.className="panel hlq";pn.innerHTML=`<div style="animation:fade .45s both"><div class="qn">#${run.n} · <span class="lvl l${p.lvl}">${LVN[p.lvl]}</span> · ${esc(cat)}</div><div class="q">${esc(V[0])}</div></div>`;
+ const pn=$("pn");pn.className="panel hlq";pn.innerHTML=`<div style="animation:fade .45s both"><div class="qn"><span class="qp">#${run.n} · <span class="lvl l${p.lvl}">${LVN[p.lvl]}</span></span></div><div class="q">${esc(V[0])}</div></div>`;
  $("duel").innerHTML=[a,b].map((x,i)=>`<button class="opt" type="button" id="o${i}" style="--i:${i}"><b>${esc(x.n)}</b><span class="val" id="v${i}"></span></button>${i?"":'<span class="vs">nebo</span>'}`).join("");
  $("o0").onclick=()=>pickHL(0);$("o1").onclick=()=>pickHL(1);$("h").textContent="";
  tick(HL_T+readT(V[0].length+a.n.length+b.n.length,50,12,3),()=>pickHL(-1))}
@@ -71,7 +71,7 @@ function startEst(){run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1}
    for(const o of card.querySelectorAll("#mu button"))o.classList.toggle("on",+o.dataset.k===run.mul);estPreview();try{a.focus({preventScroll:true})}catch(e){}}}
   return a},askEst)}
 function askEst(){busy=false;advT=null;run.n++;run.mul=1;o2();const q=pickEst(ms,run);saveM();run.q=q;
- const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:fade .45s both"><div class="qn">${run.n} / ${EST_N} · ${esc(q.c)}</div><div class="q">${esc(q.q)}</div></div>`;
+ const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:fade .45s both"><div class="qn"><span class="qp">${run.n} / ${EST_N}</span></div><div class="q">${esc(q.q)}</div></div>`;
  const a=$("a");a.value="";$("f").classList.remove("dim");$("h").textContent="";$("un").textContent=SHORTU.has(q.u)?q.u:"";$("mu").style.visibility="";
  for(const o of card.querySelectorAll("#mu button"))o.classList.remove("on");
  try{a.focus({preventScroll:true})}catch(e){}
