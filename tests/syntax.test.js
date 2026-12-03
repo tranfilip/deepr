@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 // pořadí jako v index.html; dohromady musí jít přeložit jako jeden celek (sdílejí horní const/let)
-const FILES = ["data/higher-lower.js", "data/estimates.js", "data/sonar.js", "src/audio.js", "src/rozpoznavani.js", "src/data.js", "src/vykreslovani.js", "src/ui.js", "src/sonar.js", "src/rezimy.js"];
+const FILES = ["data/higher-lower.js", "data/estimates.js", "src/audio.js", "src/rozpoznavani.js", "src/data.js", "src/vykreslovani.js", "src/ui.js", "src/rezimy.js"];
 const html = readFileSync(root + "index.html", "utf8");
 let fail = 0;
 for (const f of FILES) { try { new Function(readFileSync(root + f, "utf8")); } catch (e) { fail++; console.log(`✗ ${f}: ${e.message}`); } if (!html.includes(`src="${f}"`)) { fail++; console.log(`✗ ${f} chybí v index.html`); } }
