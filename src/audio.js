@@ -1,7 +1,7 @@
 // Zvuky hry: všechno se generuje v kódu přes Web Audio API (žádné soubory ani externí služby).
 // Výchozí stav je vypnuto; zapíná se ikonou reproduktoru vlevo nahoře (nebo v nastavení hry, pokud existuje).
 // Stav se ukládá do localStorage „krillion-nastaveni“ → klíč „snd“ (stejný klíč používá nastavení hry).
-// Hra volá window.KRILLION_SFX.play(název): splash, plop, bubble, ok, rare, bad, streak, record, tick, ping.
+// Hra volá window.KRILLION_SFX.play(název): splash, plop, bubble, ok, rare, bad, streak, record, tick.
 (function () {
   const KEY = "krillion-nastaveni";
   const read = () => { try { const r = JSON.parse(localStorage.getItem(KEY) || "null"); return r && typeof r === "object" ? r : {}; } catch (e) { return {}; } };
@@ -47,8 +47,6 @@
     streak() { [72, 76, 79, 84, 88].forEach((n, i) => tone("triangle", N(n), N(n), i * 0.06, 0.35, 0.22)); for (let i = 0; i < 4; i++) SND.bubble(0.1 + i * 0.07, 0.1); },
     record() { [72, 76, 79, 84, 79, 84, 88].forEach((n, i) => tone("triangle", N(n), N(n), i * 0.11, i === 6 ? 0.8 : 0.3, 0.24)); },
     tick() { tone("sine", 1400, 1400, 0, 0.03, 0.05); },
-    // ping sonaru: dlouhý čistý tón a slabší ozvěna
-    ping() { tone("sine", 1250, 1190, 0, 1.1, 0.2); tone("sine", 625, 600, 0, 0.45, 0.05); tone("sine", 1250, 1190, 0.45, 0.8, 0.06); },
   };
   function play(name, ...a) {
     if (!on || !SND[name]) return;

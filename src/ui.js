@@ -10,9 +10,7 @@ const FLAME='<svg viewBox="0 0 16 20" aria-hidden="true"><path fill="currentColo
 function swap(html,after){clearTimeout(swap.t);card.classList.add("out");swap.t=setTimeout(()=>{swap.t=0;stage.scrollTop=0;card.innerHTML=html;CG.dirty=true;card.classList.remove("out","in");void card.offsetWidth;card.classList.add("in");after&&after()},170)}
 function o2(effect){const e=$("o2"),qc=(n,N)=>`<span class="qc">${Math.max(1,Math.min(n,N))}<small> / ${N}</small></span>`;
  if(run&&run.mode==="est"){e.classList.remove("low");e.innerHTML=qc(run.n,EST_N);return}
- // sonar: pořadí věci a bubliny = zbývající tipy na tuhle věc
- const n=run?run.mode==="sn"?run.tips:run.o2:3;e.innerHTML=[0,1,2].map(i=>`<i class="${i>=n?"off":""}${effect&&effect.i===i?" "+effect.c:""}"></i>`).join("");e.classList.toggle("low",n===1);
- if(run&&run.mode==="sn")e.insertAdjacentHTML("afterbegin",qc(run.n,SN_N));
+ const n=run?run.o2:3;e.innerHTML=[0,1,2].map(i=>`<i class="${i>=n?"off":""}${effect&&effect.i===i?" "+effect.c:""}"></i>`).join("");e.classList.toggle("low",n===1);
  if(run&&run.mode==="hl"){const k=run.streak||0;e.insertAdjacentHTML("beforeend",`<span class="streak${k?"":" off"}${effect&&effect.hot?" hot":""}" aria-label="Série ${k}">${FLAME}<b>${k}</b></span>`)}}
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
 function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm");d.classList.add("bump");setTimeout(()=>d.classList.remove("bump"),350)}target=m;const z=zoneOf(m);if(z!==lastZone&&m>0){lastZone=z;setTimeout(()=>toast(z),1000)}}
@@ -20,8 +18,7 @@ function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm"
 function home(){run=null;document.body.classList.add("menu");o2();setDepth(0,true);stage.classList.remove("play");card.onclick=null;stopT();clearTimeout(advT);advT=null;
  const rec=b=>b?`Rekord <b>${fmt(b)}</b>`:"Bez rekordu",M=[
   ["hl","#8ef0c6","Vyšší, nebo nižší?","Ťukni na to, čeho je víc. Každá chyba stojí bublinu kyslíku.",ms.hl.best],
-  ["est","#63b6ff","Odhad","Deset otázek, odpověď číslem. Čím přesnější tip, tím hlouběji.",ms.est.best],
-  ["sn","#ffd36e","Sonar","Ptej se ano/ne a uhodni, na co hra myslí. Méně otázek = hlouběji.",ms.sn.best]];
+  ["est","#63b6ff","Odhad","Deset otázek, odpověď číslem. Čím přesnější tip, tím hlouběji.",ms.est.best]];
  swap(`<button class="gear" id="gear" type="button" aria-label="Nastavení" title="Nastavení">${SLIDERS}</button><h1>Ponor</h1><p class="lede">Vyber si, jak se dnes ponoříš.</p><div class="modes">${M.map(([k,c,t,d,b],i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mt">${t}</span><span class="mr">${rec(b)}</span><span class="md">${d}</span></button>`).join("")}</div>`,
   ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings})}
 /* společný seskok z lodi pro všechny režimy. Karta se vytvoří hned při tapnutí a input dostane fokus v rámci
@@ -61,11 +58,10 @@ function ouch(){hurt=1;const f=$("flash");f.classList.add("on");setTimeout(()=>f
 function ascendLater(){const r0=run;setTimeout(()=>{if(run===r0&&S.m==="dive")beginAscent()},700)}
 /* ---------- návod při prvním spuštění režimu, nastavení, koncová obrazovka a sdílení ---------- */
 const SLIDERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
-const MODE_START={hl:()=>startHL(),est:()=>startEst(),sn:()=>sonarPick()};
+const MODE_START={hl:()=>startHL(),est:()=>startEst()};
 const HELP={
  hl:["Vyšší, nebo nižší?","#8ef0c6",["Uvidíš dvě věci a otázku. Ťukni na tu, které je víc – je vyšší, starší, rychlejší…","Správně = hlouběji. Těžší otázka dá víc metrů, každých 6 správných v řadě přidá bonus.","Chyba nebo došlý čas stojí bublinu kyslíku. Máš tři."],MOBILE?"Po odpovědi uvidíš obě skutečné hodnoty i zdroj.":"Na počítači můžeš hrát i šipkami ← → (nebo 1 a 2)."],
- est:["Odhad","#63b6ff",["Deset otázek s číselnou odpovědí, na každou máš 30 sekund.","Čím blíž skutečnosti, tím hlouběji: do ±5 % 1 000 m, dvakrát vedle 500 m, desetkrát vedle 50 m.","Velká čísla napiš jako „1,5 mil“ nebo „2 tis.“, nebo ťukni na tis. / mil. / mld."],"Kyslík tu nedochází – vždy odehraješ všech deset otázek."],
- sn:["Sonar","#ffd36e",["Hra si myslí věc – zvíře, jídlo, dopravní prostředek… Ptáš se ťukáním na otázky z nabídky a hned dostaneš odpověď Ano, Ne nebo Částečně.","Kdykoli napiš tip. Na každou věc máš tři tipy; překlepy a chybějící háčky nevadí.","Každá otázka, špatný tip i ping sonaru (první písmeno a délka názvu) ubírají metry. Neuhodnutá věc dá 0 m."],"Jeden ponor = 10 věcí. Před ponorem si vybereš sekci a obtížnost.","Pokračovat"]};
+ est:["Odhad","#63b6ff",["Deset otázek s číselnou odpovědí, na každou máš 30 sekund.","Čím blíž skutečnosti, tím hlouběji: do ±5 % 1 000 m, dvakrát vedle 500 m, desetkrát vedle 50 m.","Velká čísla napiš jako „1,5 mil“ nebo „2 tis.“, nebo ťukni na tis. / mil. / mld."],"Kyslík tu nedochází – vždy odehraješ všech deset otázek."]};
 function openMode(k){if(SET.seen[k])MODE_START[k]();else helpCard(k)}
 // tlačítko „Ponořit se“ spouští hru přímo v tapnutí → iOS otevře klávesnici (viz launch)
 function helpCard(k,back){const[t,c,P,note,go]=HELP[k];
@@ -79,7 +75,7 @@ function settings(){syncSnd();const sfx=window.KRILLION_SFX,row=(k,t,d)=>`<butto
  ${sfx?row("snd","Zvuky","Šplouchnutí, bubliny a krátké znělky po odpovědi."):""}</div>
  ${OSRM.matches?'<p class="hnote">V systému máš zapnuté omezení pohybu – hra se proto hýbe méně i se zapnutými animacemi.</p>':""}
  <div class="hlp"><span>Jak se hraje</span>${Object.keys(HELP).map(k=>`<button type="button" class="chip" data-h="${k}">${HELP[k][0]}</button>`).join("")}</div>
- <p class="sstat">Odehráno her: vyšší/nižší <b>${ms.hl.runs}</b> · odhad <b>${ms.est.runs}</b> · sonar <b>${ms.sn.runs}</b></p>
+ <p class="sstat">Odehráno her: vyšší/nižší <b>${ms.hl.runs}</b> · odhad <b>${ms.est.runs}</b></p>
  <div class="row"><button class="btn" id="bk" type="button">Hotovo</button></div></div>`,()=>{
   for(const b of card.querySelectorAll(".sw"))b.onclick=()=>{const k=b.dataset.k;SET[k]=!SET[k];if(k==="snd"&&sfx&&sfx.set)sfx.set(SET.snd);saveSet();b.setAttribute("aria-checked",String(SET[k]));if(k==="anim")applyMotion();if(k==="vib"&&SET.vib)buzz(25)};
   for(const b of card.querySelectorAll("[data-h]"))b.onclick=()=>helpCard(b.dataset.h,settings);

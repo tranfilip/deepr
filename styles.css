@@ -185,7 +185,7 @@ body:has(.stage.intro) .hud{opacity:0}
 .no-anim *,.no-anim *::before,.no-anim *::after{animation:none!important;transition:none!important}
 .gear{position:absolute;top:12px;right:12px;width:42px;height:42px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .2s cubic-bezier(.2,1.6,.4,1),background .2s;z-index:1}
 .gear svg{width:20px;height:20px}.gear:hover{background:rgba(255,255,255,.2)}.gear:active{transform:scale(.9)}
-.help h2,.setc h2,.snp h2{font-size:clamp(28px,7vw,36px);font-weight:800;letter-spacing:-.035em;margin:0 0 14px;line-height:1.05}
+.help h2,.setc h2{font-size:clamp(28px,7vw,36px);font-weight:800;letter-spacing:-.035em;margin:0 0 14px;line-height:1.05}
 .help ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left}
 .help li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:11px 14px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:15px;line-height:1.38;animation:rise .45s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(.06s + var(--i)*.07s)}
 .help li i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#05304a;background:radial-gradient(circle at 32% 28%,#fff 0 18%,var(--c) 75%);box-shadow:0 0 14px -2px var(--c)}
@@ -207,7 +207,6 @@ body:has(.stage.intro) .hud{opacity:0}
 .stats small{display:block;font-size:11px;color:var(--mut);line-height:1.2;margin-top:2px}
 .hist{margin-top:10px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .tcap .lg{font-style:normal;font-size:11px}
-.sub.s2{font-size:13.5px;color:#ffd99a;margin-top:5px}
 .gauge{position:relative;height:8px;margin:14px 6px 22px;border-radius:8px;background:linear-gradient(90deg,#ff9a8b40 0 33.3%,#c9a8ff55 33.3% 45%,#63b6ff70 45% 48.4%,#8ef0c6b0 48.4% 51.6%,#63b6ff70 51.6% 55%,#c9a8ff55 55% 66.7%,#ff9a8b40 66.7%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);animation:fade .4s .2s both}
 .gauge::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:#fff}
 .gauge span{position:absolute;top:13px;font-size:11px;color:var(--mut);white-space:nowrap}.gauge span:nth-child(1){left:0}.gauge span:nth-child(2){left:50%;transform:translateX(-50%)}.gauge span:nth-child(3){right:0}
@@ -222,52 +221,6 @@ body:has(.stage.intro) .hud{opacity:0}
  .btn.g{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.16)}}
 /* skrytý toast nemá točit odleskem rámečku (zbytečné překreslování v každém snímku) */
 .toast:not(.on)::after{animation-play-state:paused}
-/* ---------- Sonar: výběr sekce, seznam otázek, záložky a mřížka otázek (vnořené prvky bez vlastního backdrop-filter) ---------- */
-[hidden]{display:none!important}
-.pkl{margin:16px 2px 8px;font-size:13px;font-weight:650;color:var(--mut);text-align:left}
-.pkg{display:flex;flex-wrap:wrap;gap:7px}
-.pk{font:inherit;font-size:14.5px;font-weight:650;color:var(--ink);min-height:40px;padding:0 15px;border:0;border-radius:99px;cursor:pointer;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transition:background .2s,color .2s,transform .2s cubic-bezier(.2,1.6,.4,1)}
-.pk:active{transform:scale(.94)}
-.pk[aria-checked="true"],.snb.on{color:#05304a;text-shadow:none;background:radial-gradient(120% 120% at 30% 20%,#fff,#dff8ff 55%,#b4ecfa);box-shadow:0 4px 14px -6px rgba(0,20,40,.6)}
-.snp .hnote{margin-top:14px}
-.play .panel.snh{min-height:0;margin:2px 0 10px}
-.play .snh .q{font-size:clamp(22px,5.6vw,27px)}
-.snm{margin-top:5px;font-size:13.5px;color:var(--mut);font-variant-numeric:tabular-nums}.snm b{color:var(--ink);font-weight:700}
-.snh .sub b{white-space:nowrap}
-.prog.sn i{transition:transform .45s cubic-bezier(.2,.8,.3,1)}
-.snl{list-style:none;margin:0 0 10px;padding:2px 12px;text-align:left;max-height:clamp(70px,19vh,190px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:18px;background:rgba(0,20,45,.24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.snl:empty::before{content:"Zatím žádná otázka – vyber ji dole.";display:block;padding:9px 0;font-size:13.5px;color:var(--mut)}
-.snl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.25;animation:fade .35s both}
-.snl li:last-child{border:0}
-.snl li>b,.sqb b{flex:none;font-size:12.5px;font-weight:750;padding:3px 9px;border-radius:99px;text-shadow:none;white-space:nowrap}
-.snl .y>b,.sqb.y b{color:#04301f;background:#8ef0c6}.snl .n>b,.sqb.n b{color:#3d0b05;background:#ff9a8b}.snl .p>b,.sqb.p b{color:#3a2600;background:#ffd36e}
-.snl li.x span{color:#ffd0c8}.snl li.x>b{color:#ffd0c8;background:rgba(255,154,139,.22)}
-.snl li.ping>b{color:#d8fbff;background:rgba(150,235,255,.2)}
-.pat{display:inline-block;margin-left:6px;font-weight:750;letter-spacing:.06em;white-space:pre;font-variant-numeric:tabular-nums}
-.snt{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:12px -4px 0;padding:2px 28px 8px 4px;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
-.snt::-webkit-scrollbar{display:none}
-.snb{flex:none;font:inherit;font-size:13.5px;font-weight:650;color:var(--ink);min-height:36px;padding:0 13px;border:0;border-radius:99px;cursor:pointer;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
-.snb.done:not(.on){color:var(--mut)}
-.sng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.sqb{font:inherit;font-size:14px;font-weight:600;line-height:1.2;color:var(--ink);text-align:left;min-height:50px;padding:7px 9px 7px 12px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;
- background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.13);transition:transform .2s cubic-bezier(.2,1.6,.4,1);animation:fade .3s both}
-.sqb:not(:disabled):active{transform:scale(.95)}
-.sqb.done{cursor:default;background:rgba(0,20,45,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.sqb.done span{color:var(--mut)}
-.sna{display:flex;gap:8px;justify-content:center;margin-top:10px}
-.sna .chip small{font-weight:600;color:var(--mut);margin-left:3px}
-.sna .chip:disabled{opacity:.5;cursor:default}
-.snx{margin-top:14px}
-.kb .snq{display:none}
-.stage.play:has(#sq){overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} /* velmi nízké displeje: kartu jde posunout */
-.play .field+.snq{margin-top:2px}
-.kb .snl{max-height:clamp(60px,16vh,140px)}
-@media(max-width:380px){.sqb{font-size:13.5px;padding:6px 8px 6px 10px}.snb{padding:0 11px}}
-/* telefony: celá herní karta Sonaru i výběr sekce se vejdou bez posouvání a pod kartou zbude místo pro potápěče */
-@media(max-height:760px){.play .snh .q{display:none}.play .panel.snh{margin-bottom:8px}.snm{margin-top:2px}.play .card:has(#sq){padding:14px 14px 10px}.play .snh .qn{margin-bottom:2px}.snm{font-size:12.5px}.snl{max-height:clamp(50px,11vh,90px);margin-bottom:8px}.snl li{padding:5px 0;font-size:13.5px}
- .play .card:has(#sq) .field input{min-height:42px;padding:8px 14px}.play .card:has(#sq) .go{width:42px;height:42px}
- .snt{margin-top:6px;padding-bottom:6px}.snb{min-height:32px;font-size:13px}.sng{gap:5px}.sqb{min-height:38px;font-size:13px;line-height:1.15;padding:5px 8px 5px 10px;border-radius:14px}.sna{margin-top:6px}.sna .chip{min-height:32px;font-size:13.5px}
- .snp h2{margin-bottom:6px}.pkl{margin:10px 2px 6px}.pkg{gap:6px}.pk{min-height:36px;font-size:14px;padding:0 13px}.snp .hnote{margin-top:10px}.snp .row{margin-top:14px}}
-@media(max-height:600px){.snl{max-height:clamp(46px,10vh,70px)}.snp .hnote{display:none}.snp h2{font-size:26px}}
 
 /* ---------- úvod: čitelnější skleněné karty režimů, stejně vysoké (řádky 1fr, popis max. 2 řádky) ---------- */
 .lede{color:#eef6ff;font-weight:600;text-shadow:0 1px 3px rgba(0,16,40,.55)}

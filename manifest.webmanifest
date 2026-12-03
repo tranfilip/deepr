@@ -1,7 +1,7 @@
 {
   "name": "Ponor – trivia hra do hlubin",
   "short_name": "Ponor",
-  "description": "Česká trivia hra o ponoru do hlubin: Vyšší, nebo nižší?, Odhad a Sonar.",
+  "description": "Česká trivia hra o ponoru do hlubin: Vyšší, nebo nižší? a Odhad.",
   "lang": "cs",
   "start_url": "./",
   "display": "standalone",
