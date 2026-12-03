@@ -19,9 +19,9 @@ function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm"
 /* úvodní obrazovka: výběr režimu (loď, moře i seskok jsou pro všechny režimy stejné) */
 function home(){run=null;o2();setDepth(0,true);stage.classList.remove("play");card.onclick=null;stopT();clearTimeout(advT);advT=null;
  const rec=b=>b?`Rekord <b>${fmt(b)}</b>`:"Bez rekordu",M=[
-  ["hl","#8ef0c6","Vyšší, nebo nižší?","Ťukni na to, čeho je víc. Rozdíly se zmenšují, chyba stojí bublinu kyslíku.",ms.hl.best],
-  ["est","#63b6ff","Odhad","Deset otázek, odpovíš číslem. Čím přesnější odhad, tím hlouběji.",ms.est.best],
-  ["sn","#ffd36e","Sonar","Hra si myslí věc, ty se ptáš ano/ne a hádáš, co to je. Čím méně otázek, tím hlouběji.",ms.sn.best]];
+  ["hl","#8ef0c6","Vyšší, nebo nižší?","Ťukni na to, čeho je víc. Každá chyba stojí bublinu kyslíku.",ms.hl.best],
+  ["est","#63b6ff","Odhad","Deset otázek, odpověď číslem. Čím přesnější tip, tím hlouběji.",ms.est.best],
+  ["sn","#ffd36e","Sonar","Ptej se ano/ne a uhodni, na co hra myslí. Méně otázek = hlouběji.",ms.sn.best]];
  swap(`<button class="gear" id="gear" type="button" aria-label="Nastavení" title="Nastavení">${SLIDERS}</button><h1>Krillion</h1><p class="lede">Vyber si, jak se dnes ponoříš.</p><div class="modes">${M.map(([k,c,t,d,b],i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mt">${t}</span><span class="mr">${rec(b)}</span><span class="md">${d}</span></button>`).join("")}</div>`,
   ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings})}
 /* společný seskok z lodi pro všechny režimy. Karta se vytvoří hned při tapnutí a input dostane fokus v rámci
