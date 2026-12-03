@@ -1,4 +1,4 @@
-# Krillion – nekonečný ponor
+# Ponor – trivia hra do hlubin
 
 Česká trivia hra o ponoru do hlubin. Na úvodní obrazovce si vybereš jeden ze tří režimů – loď, moře, potápěč i seskok do vody jsou pro všechny stejné:
 
@@ -78,7 +78,7 @@ Pak otevři adresu, kterou příkaz vypíše (obvykle http://localhost:3000).
 
 1. Nahraj složku na GitHub (nový repozitář).
 2. Na [vercel.com](https://vercel.com) se přihlas přes GitHub → **Add New → Project** → vyber repozitář → **Deploy**. Nic dalšího nastavovat nemusíš.
-3. Hra běží na adrese typu `krillion.vercel.app` – tu pošli kamarádům.
+3. Hra běží na adrese typu `tvuj-projekt.vercel.app` – tu pošli kamarádům.
 
 ## Ukládání
 

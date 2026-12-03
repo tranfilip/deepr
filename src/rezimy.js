@@ -1,4 +1,4 @@
-// Krillion – Režimy „Vyšší, nebo nižší?“ a „Odhad“ (otázky, odpovědi, konec hry), spuštění hry a napojení zvuků (src/audio.js) všech režimů a přístupnosti.
+// Ponor – Režimy „Vyšší, nebo nižší?“ a „Odhad“ (otázky, odpovědi, konec hry), spuštění hry a napojení zvuků (src/audio.js) všech režimů a přístupnosti.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- režim „Vyšší, nebo nižší?“ ---------- */
 function startHL(){run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:{},lastV:[],streak:0,bestStreak:0};
@@ -38,7 +38,7 @@ function endHL(){stopT();card.onclick=null;stage.classList.remove("play");const 
  endCard({title:"Vyšší, nebo nižší? · došel kyslík",m,prev,runs:h.runs,scores:h.scores,again:startHL,
   stats:[["správně",r0.ok],["úspěšnost",acc+" %"],["nejdelší série",r0.bestStreak],["nejtěsnější rozdíl",tight?pct(tight):"–"]],
   body:`<div class="tcap">Odpovědi podle obtížnosti: ${[1,2,3,4].map(l=>`<i class="lg" style="color:${LVC[l]}">●</i> ${LVN[l].toLowerCase()}`).join(" ")} · ✕ chyba</div><div class="chips">${rs.map((x,i)=>chip(i,x.ok?LVC[x.lv]:"",x.ok?"✓":"✕",LVN[x.lv])).join("")}</div>`,
-  share:(z,rec)=>{const sq={1:"🟩",2:"🟦",3:"🟪",4:"🟨"};return`🤿 Krillion · Vyšší, nebo nižší?\n🌊 ${fmt(m)} · ${z}${rec?" · 🏆 nový rekord":""}\n✅ ${r0.ok} správně · 🔥 nejdelší série ${r0.bestStreak}\n${rs.map(x=>x.ok?sq[x.lv]:"⬛").join("")}`}})}
+  share:(z,rec)=>{const sq={1:"🟩",2:"🟦",3:"🟪",4:"🟨"};return`🤿 Ponor · Vyšší, nebo nižší?\n🌊 ${fmt(m)} · ${z}${rec?" · 🏆 nový rekord":""}\n✅ ${r0.ok} správně · 🔥 nejdelší série ${r0.bestStreak}\n${rs.map(x=>x.ok?sq[x.lv]:"⬛").join("")}`}})}
 addEventListener("keydown",e=>{if(!run||run.mode!=="hl"||!stage.classList.contains("play")||stage.classList.contains("intro")||e.metaKey||e.ctrlKey||e.altKey)return;
  if(advT&&(e.key==="Enter"||e.key===" ")){e.preventDefault();advHL();return}
  const i={ArrowLeft:0,"1":0,ArrowRight:1,"2":1}[e.key];if(i!==undefined&&!busy){e.preventDefault();pickHL(i)}});
@@ -92,7 +92,7 @@ function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.cla
  endCard({title:"Odhad · ponor dokončen",m,prev,runs:e.runs,scores:e.scores,again:startEst,
   stats:[["přesně (±5 %)",ex],["do ±25 %",good],["průměrná odchylka",dev?(dev<1.05?"pod 5 %":pct(dev)):"–"]],
   body:`<div class="elist">${r0.res.map((x,i)=>{const T=ESTT[x.s.k];return`<div class="er" style="--i:${i}"><span class="eq">${i+1}. ${esc(x.q.q)}</span><b class="em" style="color:${T.c}">+${fmt(x.s.m)}</b><span class="ev">tip <b>${x.g>0?esc(fmtNum(x.g)):"—"}</b> · skutečnost <b>${esc(withU(x.q.v,x.q.u))}</b>${x.g>0?" · "+esc(estDiff(x.g,x.q.v)):""}</span></div>`}).join("")}</div>`,
-  share:(z,rec)=>`🤿 Krillion · Odhad\n🌊 ${fmt(m)} · ${z}${rec?" · 🏆 nový rekord":""}\n🎯 přesně ${ex} · do ±25 % ${good}\n${r0.res.map(x=>["🟨","🟩","🟦","🟪","⬛","⬛"][x.s.k]).join("")}`})}
+  share:(z,rec)=>`🤿 Ponor · Odhad\n🌊 ${fmt(m)} · ${z}${rec?" · 🏆 nový rekord":""}\n🎯 přesně ${ex} · do ±25 % ${good}\n${r0.res.map(x=>["🟨","🟩","🟦","🟪","⬛","⬛"][x.s.k]).join("")}`})}
 o2();home();
 /* ---------- zvuky (src/audio.js): napojení na události hry obalem funkcí – herní logika zůstává beze změny ---------- */
 {const A=window.KRILLION_SFX;if(A){const after=(f,g)=>function(...a){const pre={hl:ms.hl.best,est:ms.est.best,sn:ms.sn.best,n:run&&run.res?run.res.length:0,w:run&&run.w,q:run&&run.q};const r=f.apply(this,a);try{g(pre,...a)}catch(e){}return r};

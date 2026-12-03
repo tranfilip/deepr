@@ -1,4 +1,4 @@
-// Krillion – Uživatelské rozhraní: výměna karty, HUD, úvodní obrazovka s výběrem režimu, společný seskok launch,
+// Ponor – Uživatelské rozhraní: výměna karty, HUD, úvodní obrazovka s výběrem režimu, společný seskok launch,
 // nastavení a návody, koncová karta se sdílením, časový pruh tick a společné pomocné funkce režimů.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- hra ---------- */
@@ -22,7 +22,7 @@ function home(){run=null;o2();setDepth(0,true);stage.classList.remove("play");ca
   ["hl","#8ef0c6","Vyšší, nebo nižší?","Ťukni na to, čeho je víc. Každá chyba stojí bublinu kyslíku.",ms.hl.best],
   ["est","#63b6ff","Odhad","Deset otázek, odpověď číslem. Čím přesnější tip, tím hlouběji.",ms.est.best],
   ["sn","#ffd36e","Sonar","Ptej se ano/ne a uhodni, na co hra myslí. Méně otázek = hlouběji.",ms.sn.best]];
- swap(`<button class="gear" id="gear" type="button" aria-label="Nastavení" title="Nastavení">${SLIDERS}</button><h1>Krillion</h1><p class="lede">Vyber si, jak se dnes ponoříš.</p><div class="modes">${M.map(([k,c,t,d,b],i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mt">${t}</span><span class="mr">${rec(b)}</span><span class="md">${d}</span></button>`).join("")}</div>`,
+ swap(`<button class="gear" id="gear" type="button" aria-label="Nastavení" title="Nastavení">${SLIDERS}</button><h1>Ponor</h1><p class="lede">Vyber si, jak se dnes ponoříš.</p><div class="modes">${M.map(([k,c,t,d,b],i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mt">${t}</span><span class="mr">${rec(b)}</span><span class="md">${d}</span></button>`).join("")}</div>`,
   ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings})}
 /* společný seskok z lodi pro všechny režimy. Karta se vytvoří hned při tapnutí a input dostane fokus v rámci
    tapnutí (jinak iOS neotevře klávesnici); do dopadu je karta skrytá třídou .stage.intro. */
@@ -73,7 +73,7 @@ function helpCard(k,back){const[t,c,P,note,go]=HELP[k];
  <div class="row"><button class="btn" id="hgo" type="button">${go||"Ponořit se"}</button></div><button class="skip" id="hbk" type="button">${back?"Zpět do nastavení":"Jiný režim"}</button></div>`,()=>{
   $("hgo").onclick=()=>{SET.seen[k]=1;saveSet();MODE_START[k]()};$("hbk").onclick=back||home;if(!MOBILE)try{$("hgo").focus({preventScroll:true})}catch(e){}})}
 function settings(){syncSnd();const sfx=window.KRILLION_SFX,row=(k,t,d)=>`<button class="sw" type="button" role="switch" aria-checked="${SET[k]}" data-k="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
- swap(`<div class="setc"><div class="qn">Krillion</div><h2>Nastavení</h2><div class="sets">
+ swap(`<div class="setc"><div class="qn">Ponor</div><h2>Nastavení</h2><div class="sets">
  ${row("anim","Animace","Seskok z lodi, jiskry a přechody karet. Vypnuté = klidnější hra.")}
  ${CANBUZZ?row("vib","Vibrace","Jemné zavibrování po odpovědi."):""}
  ${sfx?row("snd","Zvuky","Šplouchnutí, bubliny a krátké znělky po odpovědi."):""}</div>
