@@ -13,15 +13,20 @@ const HLD=window.KRILLION_HL||{V:{},G:[]},ESTD=window.KRILLION_EST||[],MKEY="kri
 // položky „Vyšší, nebo nižší?“: veličina (otázka + jednotka) a kategorie se dědí ze skupiny; u y:1 je hodnota rok vzniku → stáří
 // známost f: 1 = zná každý, 3 = méně známé (skupina f, výjimky v k → 1 a h → 3)
 const famOf=(g,n)=>g.k&&g.k.includes(n)?1:g.h&&g.h.includes(n)?3:g.f||2;
-const HLI=[];for(const g of HLD.G||[])for(const[n,val,note]of g.i)HLI.push({id:g.v+":"+n,v:g.v,c:g.c,n,val:g.y?YNOW-val:val,lv:Math.log(g.y?YNOW-val:val),yr:g.y?val:null,note:note||g.s||"",a:!!g.a,min:Math.max(1.05,g.min||1.05),f:famOf(g,n)});
+// stabilní ID z obsahu (ne z pořadí v datech): hash textu otázky a názvu položky – přidání nebo přeskládání dat paměť nerozbije.
+// Stejná otázka se stejnou položkou má stejné ID i v překvapeních, takže pár „Rakousko × Česko“ je jeden a tentýž v obou seznamech.
+const hid=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0).toString(36)};
+const hlItemId=(q,n)=>hid(q+"\u0001"+n),pairId=(a,b)=>a.id<b.id?a.id+"."+b.id:b.id+"."+a.id;
+const HLI=[];for(const g of HLD.G||[])for(const[n,val,note]of g.i)HLI.push({id:hlItemId((HLD.V[g.v]||[g.v])[0],n),oid:g.v+":"+n,v:g.v,c:g.c,n,val:g.y?YNOW-val:val,lv:Math.log(g.y?YNOW-val:val),yr:g.y?val:null,note:note||g.s||"",a:!!g.a,min:Math.max(1.05,g.min||1.05),f:famOf(g,n)});
 const HLV=new Map();for(const x of HLI){if(!HLV.has(x.v))HLV.set(x.v,[]);HLV.get(x.v).push(x)}
 /* obtížnost otázky 1–4 (Lehká–Expert): podle poměru hodnot (velký rozdíl = lehčí) a známosti méně známé položky */
 const ratioLvl=lr=>lr>=Math.log(3)?1:lr>=Math.log(1.8)?2:lr>=Math.log(1.3)?3:4;
 const pairLevel=(lr,f)=>Math.max(1,Math.min(4,Math.round(ratioLvl(lr)+(f-1)*.75)));
 // překvapivá srovnání: pevné páry se zajímavostí, obtížnost o stupeň vyšší (intuice tu klame), nejméně Střední
-const HLX=(HLD.X||[]).map(([q,u,A,B,fact,o],i)=>{o=o||{};const mk=([n,val])=>{const v=o.y?YNOW-val:val;return{id:"x"+i+":"+n,v:"x"+i,c:"Překvapení",n,val:v,lv:Math.log(v),yr:o.y?val:null,note:"",a:!!o.a,min:1.05,f:1,u}};
- const a=mk(A),b=mk(B),lr=Math.abs(a.lv-b.lv);return{key:q+"|"+A[0]+"|"+B[0],q,a,b,fact,lr,lvl:Math.max(2,Math.min(4,ratioLvl(lr)+1))}});
-const ESTQ=ESTD.map(([c,q,v,u,note])=>({c,q,v,u:u||"",note:note||""}));
+const HLX=(HLD.X||[]).map(([q,u,A,B,fact,o])=>{o=o||{};const mk=([n,val])=>{const v=o.y?YNOW-val:val;return{id:hlItemId(q,n),c:"Překvapení",n,val:v,lv:Math.log(v),yr:o.y?val:null,note:"",a:!!o.a,min:1.05,f:1,u}};
+ const a=mk(A),b=mk(B),lr=Math.abs(a.lv-b.lv),key=pairId(a,b);a.v=b.v="x:"+key;return{key,ok:q+"|"+A[0]+"|"+B[0],q,a,b,fact,lr,lvl:Math.max(2,Math.min(4,ratioLvl(lr)+1))}});
+const HLXK=new Set(HLX.map(x=>x.key));
+const ESTQ=ESTD.map(([c,q,v,u,note])=>({id:hid(q||c+"|"+v+"|"+u),c,q,v,u:u||"",note:note||""}));
 /* číslo od hráče: „1 500“, „1,5 mil“, „2 tis.“, „3k“, „1.500.000“, „2,5 miliardy“, „206 kostí“ */
 const MULTW=[[/^(bilion|bil)/,1e12],[/^(miliard|mld|md)/,1e9],[/^(milion|mil|mio)/,1e6],[/^(tis|k$)/,1e3]];
 function parseNum(s){let t=String(s??"").toLowerCase().replace(/[\s  '’_]/g,"").replace(/^(~|≈|asi|cca|zhruba|přibližně|priblizne)/,"");
@@ -56,50 +61,87 @@ function fmtU(v,u){if(u==="kg"&&v<1)return v<.001?fmtNum(v*1e6)+" mg":fmtNum(v*1
  if(u==="let")u=plLet(v);return fmtNum(v)+(u?" "+u:"")}
 const yrTxt=y=>y<0?`${-y} př. n. l.`:String(y);
 function fmtHL(x,val=x.val){const u=x.u!==undefined?x.u:(HLD.V[x.v]||[])[1]||"";return(x.a?"~":"")+fmtU(val,u)+(x.yr!==null?` (${yrTxt(x.yr)})`:"")}
-/* paměť režimů (rekordy, použité páry, otázky a věci Sonaru) – přežije reload */
-function loadModes(ls){const s={hl:{best:0,runs:0,pairs:[],it:{}},est:{best:0,runs:0,cnt:{},last:{},seq:0},sn:{best:0,runs:0,cnt:{},last:{},seq:0,sec:"mix",lvl:0}},obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+/* paměť režimů (rekordy, kdy naposledy padla která položka, pár, otázka a věc Sonaru) – přežije reload.
+   Vyšší/nižší: hl.seq = počítadlo otázek, hl.il = ID položky → číslo otázky, kdy naposledy padla, hl.pl = ID páru → totéž,
+   hl.xc = začátek kola překvapení. Odhad: est.seq, est.ql = ID otázky → kdy naposledy padla, est.cyc = začátek kola. */
+const num=x=>{x=+x;return x>0&&isFinite(x)?x:0},numMap=(m,keep)=>{const o={};if(m&&typeof m==="object"&&!Array.isArray(m))for(const k in m){const v=num(m[k]);if(v&&(!keep||keep.has(k)))o[k]=v}return o};
+const maxOf=(m,x=0)=>{for(const k in m)if(m[k]>x)x=m[k];return x};
+const HLIDS=new Set([...HLI,...HLX.flatMap(x=>[x.a,x.b])].map(x=>x.id)),ESTIDS=new Set(ESTQ.map(x=>x.id));
+// starý formát (do konce roku 2026): páry „veličina:název|…“, počty položek, počty překvapení a odhad podle textu otázky
+function migrateHL(h,r){const O=new Map(HLI.map(x=>[x.oid,x.id]));
+ if(Array.isArray(r.pairs))for(const p of r.pairs){if(typeof p!=="string")continue;const k=p.split("|");if(k.length!==2)continue;const a=O.get(k[0]),b=O.get(k[1]);if(!a||!b)continue;
+  h.seq++;h.pl[a<b?a+"."+b:b+"."+a]=h.seq;h.il[a]=h.il[b]=h.seq}
+ if(r.sx&&typeof r.sx==="object")for(const x of HLX)if(num(r.sx[x.ok])&&!h.pl[x.key])h.pl[x.key]=1}
+function migrateEst(e,r){const cnt=r.cnt&&typeof r.cnt==="object"?r.cnt:{},last=r.last&&typeof r.last==="object"?r.last:{};let c0=Infinity,cyc=0;
+ for(const x of ESTQ){const l=num(last[x.q]);if(l&&!e.ql[x.id])e.ql[x.id]=l;c0=Math.min(c0,num(cnt[x.q]))}
+ if(c0>0&&c0<Infinity)for(const x of ESTQ)if(num(cnt[x.q])===c0)cyc=Math.max(cyc,num(last[x.q])); // otázky z nedokončeného kola zůstanou nové
+ e.cyc=Math.max(e.cyc,cyc)}
+function loadModes(ls){const s={hl:{best:0,runs:0,seq:0,xc:0,il:{},pl:{}},est:{best:0,runs:0,seq:0,cyc:0,ql:{}},sn:{best:0,runs:0,cnt:{},last:{},seq:0,sec:"mix",lvl:0}},obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
  let r=null;try{r=JSON.parse(ls.getItem(MKEY)||"null")}catch(e){}
  if(obj(r))for(const k of["hl","est","sn"])if(obj(r[k]))Object.assign(s[k],r[k]);
- const h=s.hl,e=s.est;h.best=+h.best||0;h.runs=+h.runs||0;h.pairs=Array.isArray(h.pairs)?h.pairs.filter(x=>typeof x==="string"):[];if(!obj(h.it))h.it={};if(!obj(h.sx))h.sx={};
- e.best=+e.best||0;e.runs=+e.runs||0;e.seq=+e.seq||0;if(!obj(e.cnt))e.cnt={};if(!obj(e.last))e.last={};
+ const h=s.hl,e=s.est,rh=obj(r)&&obj(r.hl)?r.hl:{},re=obj(r)&&obj(r.est)?r.est:{};
+ h.best=num(h.best);h.runs=num(h.runs);h.seq=num(h.seq);h.xc=num(h.xc);h.il=numMap(h.il,HLIDS);h.pl=numMap(h.pl);
+ if(rh.pairs||rh.it||rh.sx){migrateHL(h,rh);delete h.pairs;delete h.it;delete h.sx}
+ h.seq=Math.max(h.seq,maxOf(h.il),maxOf(h.pl));h.xc=Math.min(h.xc,h.seq);
+ e.best=num(e.best);e.runs=num(e.runs);e.seq=num(e.seq);e.cyc=num(e.cyc);e.ql=numMap(e.ql,ESTIDS);
+ if(re.cnt||re.last){migrateEst(e,re);delete e.cnt;delete e.last}
+ e.seq=Math.max(e.seq,maxOf(e.ql));e.cyc=Math.min(e.cyc,e.seq);
  const n=s.sn;n.best=+n.best||0;n.runs=+n.runs||0;n.seq=+n.seq||0;if(!obj(n.cnt))n.cnt={};if(!obj(n.last))n.last={};if(typeof n.sec!=="string")n.sec="mix";n.lvl=[1,2,3].includes(n.lvl)?n.lvl:0; // sonar: naposledy zvolená sekce a obtížnost (0 = Mix)
  for(const o of[h,e,n])o.scores=Array.isArray(o.scores)?o.scores.filter(x=>Number.isFinite(x)).slice(-20):[]; // výsledky posledních her
  return s}
 function saveModes(ls,s){try{ls.setItem(MKEY,JSON.stringify(s));return true}catch(e){return false}}
 /* „Vyšší, nebo nižší?“: cílová obtížnost roste s počtem otázek (1–4 Lehká, 5–9 Střední, 10–15 Těžká, pak Expert).
    Pár: stejná veličina, poměr ≥ 1,05 (a ≥ min skupiny), co nejblíž cílové obtížnosti, žádná položka dvakrát za ponor,
-   pár se mezi hrami neopakuje, méně použité položky mají přednost a veličiny se střídají. Občas padne překvapivé srovnání. */
+   pár se mezi hrami neopakuje (ani jako překvapení), veličiny se střídají. Položka odpočívá, dokud od jejího posledního
+   použití nepadla většina ostatních položek její veličiny se stejnou známostí. Když jiná možnost není, bere se nejdéle
+   nepoužitá položka / pár – nic se nemaže a nevybírá naslepo. Občas padne překvapivé srovnání. */
 const hlLvl=n=>n<=4?1:n<=9?2:n<=15?3:4;
 const LVR={1:4,2:2.2,3:1.5,4:1.15},HL_MULT={1:1,2:1.5,3:2,4:3};
 const hlPoints=l=>100*HL_MULT[l];
 const streakBonus=s=>s>0&&s%6===0?300*s/6:0; // série 6 → +300 m, 12 → +600 m, 18 → +900 m…
-const hlKey=(a,b)=>a.id<b.id?a.id+"|"+b.id:b.id+"|"+a.id;
-function pickSurprise(h,run,L,rnd){if(!HLX.length)return null;const cnt=x=>h.sx[x.key]||0,c0=Math.min(...HLX.map(cnt));
- let pool=HLX.filter(x=>cnt(x)===c0&&!run.items.has(x.a.id));if(!pool.length)return null;
+const HL_REST=.5,HL_PL_MAX=6000; // odpočinek = víc než polovina ostatních; paměť párů nejvýš 6 000 (nejstarší se zapomenou)
+// skupiny pro odpočinek: veličina + známost (slavné položky se střídají se slavnými, ať lehké otázky zůstanou lehké)
+const HLR=new Map();for(const x of HLI){const k=x.v+"/"+x.f;if(!HLR.has(k))HLR.set(k,[]);HLR.get(k).push(x)}
+for(const[,G]of HLR)for(const x of G){x.rg=G;x.rt=Math.min(G.length-1,Math.floor((G.length-1)*HL_REST)+1)}
+// kolik jiných položek skupiny padlo od posledního použití x (nepoužitá = Infinity); rest < x.rt = položka odpočívá
+const HLBY=new Map(HLI.map(x=>[x.id,x]));
+const hlRestOf=(il,x)=>{const t=il[x.id]||0;if(!t)return Infinity;let k=0;for(const y of x.rg)if((il[y.id]||0)>t)k++;return k};
+function hlCommit(h,run,a,b,key){h.seq++;h.pl[key]=h.seq;h.il[a.id]=h.il[b.id]=h.seq;run.items.add(a.id);run.items.add(b.id);
+ const rn=run.names||(run.names=new Set());rn.add(a.n);rn.add(b.n);
+ if(h.seq%100===0){const e=Object.entries(h.pl);if(e.length>HL_PL_MAX){e.sort((x,y)=>y[1]-x[1]);h.pl=Object.fromEntries(e.slice(0,HL_PL_MAX-1000))}}}
+// nejdéle nepoužité: náhodně z nejstarší čtvrtiny (při shodě se berou všechny stejně staré)
+function oldest(pool,age,rnd){const P=pool.map(x=>[age(x),x]).sort((p,q)=>p[0]-q[0]),k=P[Math.max(0,Math.ceil(P.length/4)-1)][0],W=P.filter(p=>p[0]<=k);return W[Math.floor(rnd()*W.length)][1]}
+function pickSurprise(h,run,L,rnd){if(!HLX.length)return null;const last=x=>h.pl[x.key]||0;
+ if(!HLX.some(x=>last(x)<=h.xc))h.xc=h.seq; // všechna překvapení už padla → nové kolo, začíná se nejdéle nepoužitými
+ // jen nová překvapení bez položek z tohoto ponoru a bez odpočívajících položek (jinak teď běžný pár)
+ const rest=y=>{const r=HLBY.get(y.id);return!!r&&hlRestOf(h.il,r)<r.rt};
+ let pool=HLX.filter(x=>last(x)<=h.xc&&!run.items.has(x.a.id)&&!run.items.has(x.b.id)&&!rest(x.a)&&!rest(x.b));if(!pool.length)return null;
  const d0=Math.min(...pool.map(x=>Math.abs(x.lvl-L)));pool=pool.filter(x=>Math.abs(x.lvl-L)===d0);
- const x=pool[Math.floor(rnd()*pool.length)];h.sx[x.key]=c0+1;run.items.add(x.a.id);run.lastXn=run.n;
+ const x=oldest(pool,x=>Math.max(last(x),h.il[x.a.id]||0,h.il[x.b.id]||0),rnd);hlCommit(h,run,x.a,x.b,x.key);run.lastXn=run.n;
  return{v:x.a.v,a:x.a,b:x.b,r:Math.exp(x.lr),lvl:x.lvl,q:x.q,fact:x.fact,side:rnd()<.5?[x.a,x.b]:[x.b,x.a]}}
-function pickPair(ms,run,rnd=Math.random){const h=ms.hl;if(!h.sx)h.sx={};const L=hlLvl(run.n||1),T=Math.log(LVR[L]);
+function pickPair(ms,run,rnd=Math.random){const h=ms.hl,il=h.il,pl=h.pl,L=hlLvl(run.n||1),T=Math.log(LVR[L]),rn=run.names||(run.names=new Set());
  // překvapení: od 3. otázky, asi každá třetí, nikdy dvě hned po sobě
  if(run.n>=3&&(run.n-(run.lastXn||-9))>=2&&rnd()<.34){const x=pickSurprise(h,run,L,rnd);if(x)return x}
- for(let pass=0;pass<2;pass++){const used=new Set(h.pairs);let best=null,bs=Infinity;
-  const order=[...HLV.keys()].map(v=>{const w=Math.sqrt(HLV.get(v).length)/(1+3*(run.vc[v]||0))*(run.lastV.includes(v)?.01:1);return{v,k:Math.pow(rnd(),1/w)}}).sort((a,b)=>b.k-a.k);
-  order.forEach(({v},rank)=>{const P=HLV.get(v).filter(x=>!run.items.has(x.id)),cnt=x=>h.it[x.id]||0,c0=Math.min(...P.map(cnt));
-   const base=rank*.18,ca=P.map(x=>.25*(cnt(x)-c0));if(base>=bs)return;
-   for(let i=0;i<P.length;i++){const a=P[i];if(!(a.val>0))continue;for(let j=i+1;j<P.length;j++){const b=P[j];if(!(b.val>0))continue;const lr=Math.abs(a.lv-b.lv);
-    if(lr<Math.log(Math.max(a.min,b.min))-1e-12)continue;const d=pairLevel(lr,Math.max(a.f,b.f));
-    const s=2.5*Math.abs(d-L)+.6*Math.abs(lr-T)+ca[i]+ca[j]+(a.c!==b.c?.12:0)+base+rnd()*.15;if(s<bs&&!used.has(hlKey(a,b))){bs=s;best={v,a,b,r:Math.exp(lr),lvl:d}}}}});
-  if(best){const{v,a,b}=best;h.pairs.push(hlKey(a,b));if(h.pairs.length>4000)h.pairs=h.pairs.slice(-4000);h.it[a.id]=(h.it[a.id]||0)+1;h.it[b.id]=(h.it[b.id]||0)+1;
-   run.items.add(a.id);run.items.add(b.id);run.vc[v]=(run.vc[v]||0)+1;run.lastV=[v,...run.lastV].slice(0,2);best.side=rnd()<.5?[a,b]:[b,a];return best}
-  h.pairs=[]} // všechny páry už padly → paměť párů od začátku
- return null}
-/* „Odhad“: otázka se zopakuje až po vystřídání všech ostatních (i mezi hrami), obory se v ponoru střídají */
-function pickEst(ms,run,rnd=Math.random){const e=ms.est,cnt=x=>e.cnt[x.q]||0,last=x=>e.last[x.q]||0;
- let pool=ESTQ.filter(x=>!run.qs.has(x.q));if(!pool.length)pool=ESTQ.slice();
- const c0=Math.min(...pool.map(cnt));pool=pool.filter(x=>cnt(x)===c0);
+ let best=null,bs=Infinity;
+ const order=[...HLV.keys()].map(v=>{const w=Math.sqrt(HLV.get(v).length)/(1+3*(run.vc[v]||0))*(run.lastV.includes(v)?.01:1);return{v,k:Math.pow(rnd(),1/w)}}).sort((a,b)=>b.k-a.k);
+ order.forEach(({v},rank)=>{const base=rank*.18;if(base>=bs)return;const P=HLV.get(v).filter(x=>!run.items.has(x.id));
+  // penalizace položek: odpočívající (čím čerstvěji použitá, tím víc) ≫ jiné použité > nikdy nepoužité; jméno už v tomto ponoru (Kůň: váha i dožití) mírně
+  const ca=P.map(x=>{const r=hlRestOf(il,x);return(r<x.rt?40+10*(1-r/x.rt):r<Infinity?.3*x.rt/Math.max(r,x.rt):0)+(rn.has(x.n)?3:0)});
+  for(let i=0;i<P.length;i++){const a=P[i];if(!(a.val>0))continue;for(let j=i+1;j<P.length;j++){const b=P[j];if(!(b.val>0))continue;const lr=Math.abs(a.lv-b.lv);
+   if(lr<Math.log(Math.max(a.min,b.min))-1e-12)continue;const d=pairLevel(lr,Math.max(a.f,b.f));
+   let s=2.5*Math.abs(d-L)+.6*Math.abs(lr-T)+ca[i]+ca[j]+(a.c!==b.c?.12:0)+base+rnd()*.15;if(s>=bs)continue;
+   const key=pairId(a,b),t=pl[key]; // použitý pár až úplně nakonec (nejdéle nepoužitý první), pár z překvapení si nech pro překvapení
+   if(t)s+=1e6+200*t;else if(HLXK.has(key))s+=500;
+   if(s<bs){bs=s;best={v,a,b,r:Math.exp(lr),lvl:d,key}}}}});
+ if(!best)return null;const{v,a,b,key}=best;delete best.key;hlCommit(h,run,a,b,key);
+ run.vc[v]=(run.vc[v]||0)+1;run.lastV=[v,...run.lastV].slice(0,2);best.side=rnd()<.5?[a,b]:[b,a];return best}
+/* „Odhad“: v kole padne každá otázka jednou (i přes reloady a mezi hrami); když padly všechny, začne nové kolo
+   a berou se nejdéle nepoužité. Obory se v ponoru střídají. */
+function pickEst(ms,run,rnd=Math.random){const e=ms.est,last=x=>e.ql[x.id]||0;
+ if(!ESTQ.some(x=>last(x)<=e.cyc))e.cyc=e.seq; // všechny už padly → nové kolo
+ let pool=ESTQ.filter(x=>last(x)<=e.cyc&&!run.qs.has(x.id));if(!pool.length)pool=ESTQ.filter(x=>!run.qs.has(x.id));if(!pool.length)pool=ESTQ.slice();
  const recent=run.cats.slice(-3),fresh=pool.filter(x=>!recent.includes(x.c));if(fresh.length)pool=fresh;
- const l0=Math.min(...pool.map(last));pool=pool.filter(x=>last(x)===l0);
- const p=pool[Math.floor(rnd()*pool.length)];e.seq++;e.cnt[p.q]=c0+1;e.last[p.q]=e.seq;run.qs.add(p.q);run.cats.push(p.c);return p}
+ const p=oldest(pool,last,rnd);e.seq++;e.ql[p.id]=e.seq;run.qs.add(p.id);run.cats.push(p.c);return p}
 /* ---------- konec režimů ---------- */
 
 /* ---------- sonar: data, body a výběr věcí (testuje tests/sonar.test.js) ---------- */
