@@ -4,7 +4,8 @@
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- nastavení: animace, vibrace, zvuk (localStorage „krillion-nastaveni“, odděleně od rekordů) ---------- */
 const SKEY="krillion-nastaveni";
-const SET=(()=>{const s={anim:true,vib:true,snd:false,seen:{},lang:LANG};try{const r=JSON.parse(localStorage.getItem(SKEY)||"null");if(r&&typeof r==="object"){for(const k of["anim","vib","snd"])if(typeof r[k]==="boolean")s[k]=r[k];if(r.seen&&typeof r.seen==="object"&&!Array.isArray(r.seen)){s.seen=r.seen;if("sn" in s.seen){delete s.seen.sn;localStorage.setItem(SKEY,JSON.stringify(s))}}}}catch(e){}return s})();
+const SET=(()=>{const s={anim:true,vib:true,snd:false,seen:{},lang:LANG,nick:""};try{const r=JSON.parse(localStorage.getItem(SKEY)||"null");if(r&&typeof r==="object"){if(typeof r.nick==="string")s.nick=r.nick.slice(0,40); // přezdívka pro výzvy (src/vyzva.js)
+ for(const k of["anim","vib","snd"])if(typeof r[k]==="boolean")s[k]=r[k];if(r.seen&&typeof r.seen==="object"&&!Array.isArray(r.seen)){s.seen=r.seen;if("sn" in s.seen){delete s.seen.sn;localStorage.setItem(SKEY,JSON.stringify(s))}}}}catch(e){}return s})();
 // zvuk jde přepnout i reproduktorem z src/audio.js – stav „snd“ se bere odtud, ať ho uložení nastavení nepřepíše starou hodnotou
 const syncSnd=()=>{const x=window.KRILLION_SFX;if(x&&typeof x.on==="boolean")SET.snd=x.on};
 const saveSet=()=>{syncSnd();try{localStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){}};
