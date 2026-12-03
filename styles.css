@@ -296,3 +296,11 @@ body.menu .hud .pill{opacity:0;visibility:hidden;transition:opacity .3s ease,vis
 body.menu .sndb{top:calc(max(14px,env(safe-area-inset-top)) + 46px)}
 body:not(.menu) .lsw,body:has(.stage.intro) .lsw{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
 body.menu .stage:not(.play){padding-top:calc(max(14px,env(safe-area-inset-top)) + 104px)}
+/* ovládání vpravo nahoře: tmavší sklo (čitelné na světlé obloze i v hloubce), výraznější okraj, stín, bílý tučný text */
+.lsw,.sndb{background:linear-gradient(180deg,rgba(10,40,75,.62),rgba(3,18,40,.74));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.42),0 4px 14px -4px rgba(0,8,25,.6),0 1px 3px rgba(0,8,25,.35)}
+.lsw::before,.sndb::before{opacity:.35}
+.sndb,.sndb[aria-pressed="false"]{color:#fff}.sndb svg{filter:drop-shadow(0 1px 1px rgba(0,10,30,.6))}.sndb[aria-pressed="false"] svg{opacity:.82}
+.lsw button{color:rgba(255,255,255,.88);font-weight:800;text-shadow:0 1px 2px rgba(0,10,30,.6)}
+.lsw button[aria-checked="true"]{color:#03243a;background:#eaf8ff;text-shadow:none;box-shadow:0 1px 6px -1px rgba(0,10,30,.55)}
+.lsw button:not([aria-checked="true"]):hover{color:#fff;background:rgba(255,255,255,.16)}
+@media(pointer:coarse){.lsw,.sndb{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(10,40,75,.7),rgba(3,18,40,.8))}}

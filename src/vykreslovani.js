@@ -454,7 +454,7 @@ const GLOWY=new Set(["jelly","siph","lantern","hatchet","eel","vampire"]);
 const LIVE=LIFE.map(([k,d,xf,s])=>({k,d,xf,s,x:0,y:0,on:false,dir:s<0?-1:1}));
 const MLB=new Map();const mLabel=m=>{let s=MLB.get(m);if(!s){s=nf(m)+" m";MLB.set(m,s)}return s};
 // při změně jazyka: nové popisky hloubky a zón (čísla podle jazyka)
-LANG_HOOKS.push(()=>{MLB.clear();zbBuild()});
+LANG_HOOKS.push(()=>{MLB.clear();zbBuild();hudD=-1});
 draw.good=0;draw.ups=0;
 requestAnimationFrame(draw);
 function burst(c,n){if(RM)return;const x=card.offsetLeft+card.offsetWidth/2,y=vTop+card.offsetTop+60;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=Math.random()*4+1.5;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,r:Math.random()*2.6+1,l:1,c})}}
