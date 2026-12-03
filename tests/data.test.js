@@ -56,7 +56,7 @@ else {
   });
   if (X.length < 200) errs.push(`HL: jen ${X.length} překvapivých srovnání, cíl je aspoň 200`);
   for (const k of Object.keys(HL.V)) if ((perV.get(k) || 0) < 3) errs.push(`HL veličina ${k}: méně než 3 položky`);
-  if (hlN < 800) errs.push(`HL: jen ${hlN} položek, cíl je aspoň 800`);
+  if (hlN < 2500) errs.push(`HL: jen ${hlN} položek, cíl je aspoň 2500`);
 }
 
 // ---------- Odhad (data/estimates.js) ----------
@@ -76,7 +76,7 @@ else {
     if (seenQ.has(norm(q))) errs.push(`${q}: otázka je dvakrát`);
     seenQ.add(norm(q));
   });
-  if (E.length < 600) errs.push(`Odhad: jen ${E.length} otázek, cíl je aspoň 600`);
+  if (E.length < 1600) errs.push(`Odhad: jen ${E.length} otázek, cíl je aspoň 1600`);
 }
 
 // ---------- Sonar (data/sonar.js) ----------
