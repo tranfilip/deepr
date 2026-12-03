@@ -1,4 +1,4 @@
-// Krillion – Nastavení hry (SET, localStorage „krillion-nastaveni“), čísla, hodnocení a výběr otázek režimů vyšší/nižší a odhad,
+// Ponor – Nastavení hry (SET, localStorage „krillion-nastaveni“), čísla, hodnocení a výběr otázek režimů vyšší/nižší a odhad,
 // data, body a výběr věcí režimu Sonar, paměť režimů (loadModes, localStorage „krillion-rezimy1“) a odložené ukládání later.
 // Bloky mezi značkami testují tests/modes.test.js a tests/sonar.test.js – značky nepřejmenovávej.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
@@ -175,7 +175,7 @@ function pickSonar(ms,run,rnd=Math.random){const s=ms.sn,cnt=x=>s.cnt[x.id]||0,l
 /* ---------- konec sonaru ---------- */
 /* zápis do localStorage neběží uprostřed animace nové otázky, ale chvíli po ní; při odchodu ze stránky nebo přepnutí aplikace se uloží hned */
 const later=(fn,ms)=>{let t=0;const run=()=>{if(t){clearTimeout(t);t=0;fn()}},f=()=>{if(!t)t=setTimeout(run,ms)};f.flush=run;return f};
-// paměť zrušeného režimu Krillion (stovky kB v localStorage) už hra nepotřebuje
+// paměť zrušeného starého režimu (stovky kB v localStorage) už hra nepotřebuje
 try{localStorage.removeItem("krillion5")}catch(e){}
 // Safari po 7 dnech bez návštěvy maže localStorage; požádej o trvalé úložiště, kde to jde
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}

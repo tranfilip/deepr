@@ -1,4 +1,4 @@
-// Krillion – Režim „Sonar“: hra si myslí věc, hráč se ptá otázkami z nabídky (Ano / Ne / Částečně) a hádá, co to je.
+// Ponor – Režim „Sonar“: hra si myslí věc, hráč se ptá otázkami z nabídky (Ano / Ne / Částečně) a hádá, co to je.
 // Výběr sekce a obtížnosti, ponor = 10 věcí, výsledek po každé věci a koncová karta. Data, body a výběr věcí jsou v src/data.js
 // (blok „sonar“), rozpoznávání tipu snMatch v src/rozpoznavani.js. Zvuky napojuje obalem funkcí konec src/rezimy.js.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
@@ -88,4 +88,4 @@ function endSn(){card.onclick=null;stage.classList.remove("play");const s=ms.sn,
  endCard({title:`Sonar · ${where}`,m,prev,runs:s.runs,scores:s.scores,again:startSonar,
   stats:[["uhodnuto",`${ok.length} / ${r0.res.length}`],["průměrně otázek",avgQ?fmtR(avgQ):"–"],["bez chyby a pingu",clean]],
   body:`<div class="elist">${r0.res.map((x,i)=>`<div class="er" style="--i:${i}"><span class="eq">${i+1}. ${esc(x.it.n)}</span><b class="em" style="color:${x.ok?SNC[x.L]:"#ffb0a5"}">${x.ok?"+"+fmt(x.m):"0 m"}</b><span class="ev">${LVN[x.L]} · ${x.q} ${plQ(x.q)}${x.w?" · "+plW(x.w):""}${x.p?" · ping":""}${x.ok?"":" · <b>neuhodnuto</b>"}</span></div>`).join("")}</div>`,
-  share:(z,rec)=>`🤿 Krillion · Sonar (${where})\n🌊 ${fmt(m)} · ${z}${rec?" · 🏆 nový rekord":""}\n🔊 uhodnuto ${ok.length}/${r0.res.length}${avgQ?` · průměrně ${fmtR(avgQ)} ${Number.isInteger(Math.round(avgQ*10)/10)?plQ(Math.round(avgQ)):"otázky"}`:""}\n${r0.res.map(x=>!x.ok?"⬛":x.w||x.p?"🟨":"🟩").join("")}`})}
+  share:(z,rec)=>`🤿 Ponor · Sonar (${where})\n🌊 ${fmt(m)} · ${z}${rec?" · 🏆 nový rekord":""}\n🔊 uhodnuto ${ok.length}/${r0.res.length}${avgQ?` · průměrně ${fmtR(avgQ)} ${Number.isInteger(Math.round(avgQ*10)/10)?plQ(Math.round(avgQ)):"otázky"}`:""}\n${r0.res.map(x=>!x.ok?"⬛":x.w||x.p?"🟨":"🟩").join("")}`})}

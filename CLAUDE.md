@@ -1,4 +1,6 @@
-# Krillion – poznámky pro Claude Code
+# Ponor – poznámky pro Claude Code
+
+Hra se dřív jmenovala Krillion. Interní názvy zůstávají: klíče v localStorage (`krillion-rezimy1`, `krillion-nastaveni`, starý `krillion5`) a globální objekty dat `window.KRILLION_*` se NEPŘEJMENOVÁVAJÍ – hráčům by zmizely rekordy, nastavení a historie otázek. Všude, kde to hráč vidí, je název „Ponor“.
 
 Česká trivia hra bez frameworku a bez build kroku: čisté HTML/CSS/JS, nasazení na Vercel (statické soubory, žádný server ani API klíč).
 Tři herní režimy se společnou grafikou (oceán, potápěč, loď, seskok): „Vyšší, nebo nižší?“ (`hl`), „Odhad“ (`est`) a „Sonar“ (`sn`, hádání věci otázkami ano/ne). Úvodní obrazovka (`home`) je výběr režimu se třemi kartami a rekordem každého režimu.
@@ -8,7 +10,7 @@ Tři herní režimy se společnou grafikou (oceán, potápěč, loď, seskok): �
 - Kód hry je bez build kroku rozdělený do klasických skriptů, které sdílejí horní `const`/`let`/`function` (globální lexikální prostor). Pořadí v `index.html` je důležité: při načtení smí skript volat jen to, co je v něm nebo v dřívějších souborech (uvnitř funkcí volaných později může používat cokoli). Horní jména nesmí kolidovat s nepřepsatelnými vlastnostmi `window` (`top`, `window`, `document`, `location`…). Nový soubor přidej do `index.html` i do `tests/syntax.test.js`.
 - `styles.css` – vzhled (tekuté sklo, HUD, karty). Na dotykových zařízeních `@media(pointer:coarse)` vypíná `backdrop-filter`.
 - `src/rozpoznavani.js` – společné konstanty (`ZONES`, `zoneOf`, `$`, `card`, `esc`, `fmt`) a tolerantní rozpoznávání tipů v Sonaru (`norm`, `lev`, `close`, `stem`, `strong`, `snMatch`). Blok od `const norm=` po `/* ---------- konec rozpoznávání` testuje `tests/sonar.test.js` – značky nepřejmenovávej.
-- `src/data.js` – nastavení `SET`, blok režimů vyšší/nižší a odhad (čísla, hodnocení, výběr, paměť `loadModes`/`saveModes`), blok Sonaru (data, body, výběr věcí) a odložené ukládání `later`. Při startu smaže z localStorage paměť zrušeného režimu Krillion (`krillion5`).
+- `src/data.js` – nastavení `SET`, blok režimů vyšší/nižší a odhad (čísla, hodnocení, výběr, paměť `loadModes`/`saveModes`), blok Sonaru (data, body, výběr věcí) a odložené ukládání `later`. Při startu smaže z localStorage paměť zrušeného starého režimu (`krillion5`).
 - `src/vykreslovani.js` – rozvržení (`fit`, visualViewport, odlesk skla), omezení pohybu `applyMotion`, vibrace `buzz` a vykreslování oceánu na canvas (`draw`, `creature`, `diver` – kostra s klouby, parametr P posadí/schoulí potápěče, krajina `scenery`, `afterDark`), scéna u hladiny a seskok z lodi (`sceneStep`, `boat`, `rollStep`, `surfStep`), jiskry `burst`.
 - `src/ui.js` – výměna karty `swap`, HUD (`o2`, `toast`, `setDepth`), úvodní obrazovka `home`, nastavení `settings`, návody `helpCard`, `openMode`, společný seskok všech režimů `launch(html, setup, first)`, koncová karta `endCard`/`shareBtn`, časový pruh `tick`/`stopT` a společné pomocné funkce režimů.
 - `src/sonar.js` – režim Sonar: výběr sekce a obtížnosti `sonarPick`, ponor `startSonar`, věc `askSn`, otázka `snAsk`, záložky a mřížka otázek `snTabs`, tip `snGuess`, ping `snPing`, prozrazení `snGive`, konec věci `snEnd`, `advSn`, konec ponoru `endSn`.

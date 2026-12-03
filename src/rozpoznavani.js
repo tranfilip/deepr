@@ -1,4 +1,4 @@
-// Krillion – Společné konstanty (zóny hloubky, $, esc, fmt) a tolerantní rozpoznávání tipů v Sonaru: norm, lev, close, stem, strong, snMatch.
+// Ponor – Společné konstanty (zóny hloubky, $, esc, fmt) a tolerantní rozpoznávání tipů v Sonaru: norm, lev, close, stem, strong, snMatch.
 // Blok rozpoznávání (od definice norm po značku „konec rozpoznávání“) testuje tests/sonar.test.js – hranice bloku nepřesouvej.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 const ZONES=[[0,"Sluneční zóna"],[200,"Soumraková zóna"],[1000,"Půlnoční zóna"],[4000,"Propastná zóna"],[6000,"Hadalská zóna"],[11000,"Hlouběji než Mariánský příkop"]];
