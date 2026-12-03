@@ -10,7 +10,9 @@ const src = readFileSync(root + "src/data.js", "utf8");
 const a0 = src.indexOf("/* ---------- režimy: čísla"), b0 = src.indexOf("/* ---------- konec režimů");
 if (a0 < 0 || b0 < 0) throw new Error("V src/data.js chybí blok režimů");
 const BLOCK = src.slice(a0, b0);
-const load = (win) => new Function("window", BLOCK + "\nreturn{loadModes,saveModes,pickPair,pickEst,HLI,HLX,ESTQ,HLD};")(win);
+// slovníky a funkce jazyka (src/i18n.js) jdou před blok režimů jako ve hře; lang = jazyk hry (výchozí čeština)
+const I18N_SRC = readFileSync(root + "src/i18n.js", "utf8");
+const load = (win, lang = "cs") => new Function("window", "localStorage", "navigator", I18N_SRC + "\n" + BLOCK + `\nsetLang(${JSON.stringify(lang)});return{loadModes,saveModes,pickPair,pickEst,HLI,HLX,HLXK,ESTQ,HLD,setLang,L10N};`)(win);
 const realData = () => { const w = {}; for (const f of ["data/higher-lower.js", "data/estimates.js"]) new Function("window", readFileSync(root + f, "utf8"))(w); return w; };
 
 let fail = 0;
@@ -20,7 +22,7 @@ const mkRnd = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 const M = load(realData());
 
 // otázka a dvojice podle obsahu (nezávisle na ID ze hry): text otázky + seřazené názvy
-const qOf = (D, p) => p.q || D.HLD.V[p.v][0];
+const qOf = (D, p) => p.q || D.L10N(D.HLD.V[p.v][0]);
 const pairText = (D, p) => qOf(D, p) + " | " + p.side.map((x) => x.n).sort().join(" × ");
 const itemText = (D, p, x) => qOf(D, p) + " | " + x.n;
 const hlRun = () => ({ n: 0, items: new Set(), vc: {}, lastV: [] });
@@ -33,7 +35,7 @@ const estRun = () => ({ qs: new Set(), cats: [] });
   const eids = new Set(M.ESTQ.map((x) => x.id)); check(eids.size === M.ESTQ.length, "ID otázek odhadu nejsou jedinečná");
   check(M.HLI.every((x) => /^[0-9a-z]+$/.test(x.id)) && M.ESTQ.every((x) => /^[0-9a-z]+$/.test(x.id)), "ID mají být krátké hashe");
   // stejná otázka se stejnou položkou = stejné ID v běžných párech i v překvapeních
-  const byText = new Map(M.HLI.map((x) => [M.HLD.V[x.v][0] + "|" + x.n, x.id])); let shared = 0;
+  const byText = new Map(M.HLI.map((x) => [M.L10N(M.HLD.V[x.v][0]) + "|" + x.n, x.id])); let shared = 0;
   for (const x of M.HLX) for (const y of [x.a, x.b]) { const id = byText.get(x.q + "|" + y.n); if (id) { shared++; check(id === y.id, `překvapení „${x.q}“ ${y.n}: jiné ID než stejná položka v běžných párech`); } }
   check(shared > 50, `překvapení sdílí ID s běžnými položkami jen ${shared}×`);
   // nová data na začátku polí + přeházené pořadí → ID původních položek, párů a otázek se nesmí změnit
@@ -41,7 +43,7 @@ const estRun = () => ({ qs: new Set(), cats: [] });
   H.V.novy = ["Co je novější?", "let"];
   H.G = [{ f: 1, v: "obyv", c: "Nové", s: "test", i: [["Nové Město A", 12345], ["Nové Město B", 98765]] }, { f: 1, v: "novy", c: "Nové", s: "", i: [["A", 5], ["B", 50]] }, ...H.G.slice().reverse()];
   H.X = [["Co je novější?", "let", ["X", 1], ["Y", 9], "Zajímavost."], ...H.X.slice().reverse()];
-  w.KRILLION_EST = [["Nové", "Úplně nová otázka?", 5, "kusů"], ...w.KRILLION_EST.slice().reverse()];
+  w.KRILLION_EST = [["Nové", "cs en de", "Úplně nová otázka?", 5, "kusů"], ...w.KRILLION_EST.slice().reverse()];
   const N = load(w), byOid = new Map(N.HLI.map((x) => [x.oid, x.id])), byQ = new Map(N.ESTQ.map((x) => [x.q, x.id])), xk = new Set(N.HLX.map((x) => x.key));
   check(M.HLI.every((x) => byOid.get(x.oid) === x.id), "ID položek se po přidání dat změnila");
   check(M.ESTQ.every((x) => byQ.get(x.q) === x.id), "ID otázek odhadu se po přidání dat změnila");
@@ -62,7 +64,7 @@ function playHL(D, ls, games, rnd, log) {
   }
 }
 function hlLog(D) {
-  const group = new Map(); for (const x of D.HLI) group.set(D.HLD.V[x.v][0] + " | " + x.n, x.v + "/" + x.f);
+  const group = new Map(); for (const x of D.HLI) group.set(D.L10N(D.HLD.V[x.v][0]) + " | " + x.n, x.v + "/" + x.f);
   const gsize = new Map(); for (const k of group.values()) gsize.set(k, (gsize.get(k) || 0) + 1);
   const L = { none: 0, q: 0, pairs: new Map(), pairRepeat: [], sx: new Map(), sxBad: [], uses: [], last: new Map(), restBad: [], itemCnt: new Map(), surprises: 0 };
   L.add = (g, p) => {
@@ -136,7 +138,7 @@ function playEst(D, ls, games, rnd, L, g0 = 0) {
   playHL(M, ls, 20, rnd, L); playEst(M, ls, 20, rnd, E);
   const w = realData(), H = w.KRILLION_HL;
   H.G = [{ f: 1, v: "obyv", c: "Nové", s: "test", i: [["Testov", 1234], ["Testovice", 765432]] }, ...H.G.slice().reverse()];
-  w.KRILLION_EST = [["Nové", "Kolik je testů?", 7, "testů"], ["Nové", "Kolik je dalších testů?", 70, "testů"], ...w.KRILLION_EST.slice(0, 100).reverse(), ...w.KRILLION_EST.slice(100)];
+  w.KRILLION_EST = [["Nové", "cs en de", "Kolik je testů?", 7, "testů"], ["Nové", "cs en de", "Kolik je dalších testů?", 70, "testů"], ...w.KRILLION_EST.slice(0, 100).reverse(), ...w.KRILLION_EST.slice(100)];
   const N = load(w), L2 = hlLog(N), E2 = estLog(N);
   for (const [k, g] of L.pairs) L2.pairs.set(k, g); for (const [k, c] of E.cnt) if (E2.cnt.has(k)) E2.cnt.set(k, c);
   playHL(N, ls, 30, rnd, L2); playEst(N, ls, 30, rnd, E2, 20);
@@ -181,6 +183,41 @@ function playEst(D, ls, games, rnd, L, g0 = 0) {
   }
   check(firstRepeat === 16, `malá data: dvojice se zopakovala dřív, než padlo všech 15 (u ${firstRepeat}. otázky)`);
   check(!notLRU, "malá data: po vyčerpání se nebere nejdéle nepoužitá dvojice: " + notLRU);
+}
+
+// ---------- 7) jazyky: stejná ID ve všech jazycích, paměť i rekordy přežijí přepnutí jazyka ----------
+{
+  const D = { cs: load(realData(), "cs"), en: load(realData(), "en"), de: load(realData(), "de") };
+  for (const l of ["en", "de"]) {
+    const byOid = new Map(D.cs.HLI.map((x) => [x.oid, x.id])); let shared = 0, diff = 0;
+    for (const x of D[l].HLI) if (byOid.has(x.oid)) { shared++; if (byOid.get(x.oid) !== x.id) diff++; }
+    check(shared > 2000 && !diff, `${l}: ${shared} společných položek, ${diff} má jiné ID než česky`);
+    const cq = new Set(D.cs.ESTQ.map((x) => x.id)); const sq = D[l].ESTQ.filter((x) => cq.has(x.id)).length;
+    check(sq > 1400, `${l}: jen ${sq} otázek odhadu má stejné ID jako česky`);
+    const ck = new Set(D.cs.HLXK); check(D[l].HLX.filter((x) => ck.has(x.key)).length > 190, `${l}: překvapení nemají stejná ID jako česky`);
+    check(D[l].HLI.every((x) => x.L.has(l)) && D[l].ESTQ.every((x) => x.L.has(l)), `${l}: obsah z jiného jazyka`);
+  }
+  // hraje se střídavě česky, anglicky a německy nad jedním uložením (jako po přepnutí jazyka v nastavení)
+  const ls = fakeLS(), rnd = mkRnd(77); const pairs = new Map(), qs = new Map(); let rep = null, erep = null;
+  const ms0 = D.cs.loadModes(ls); ms0.hl.best = 4321; ms0.est.best = 8765; D.cs.saveModes(ls, ms0);
+  for (let g = 1; g <= 45; g++) {
+    const L = ["cs", "en", "de"][g % 3], M2 = D[L]; const ms = M2.loadModes(ls);
+    const run = hlRun();
+    for (let i = 1; i <= 15; i++) {
+      run.n = i; const p = M2.pickPair(ms, run, rnd); if (!p) break;
+      const k = p.side.map((x) => x.id).sort().join("."); if (pairs.has(k)) rep = rep || `hra ${g} (${L}): dvojice z hry ${pairs.get(k)} znovu`; pairs.set(k, g);
+      M2.saveModes(ls, ms);
+    }
+    const er = estRun();
+    for (let i = 0; i < 10; i++) { const p = M2.pickEst(ms, er, rnd); if (qs.has(p.id)) erep = erep || `hra ${g} (${L}): otázka odhadu z hry ${qs.get(p.id)} znovu`; qs.set(p.id, g); M2.saveModes(ls, ms); }
+  }
+  check(!rep, "jazyky – vyšší/nižší: " + rep); check(!erep, "jazyky – odhad: " + erep);
+  const ms1 = D.de.loadModes(ls); check(ms1.hl.best === 4321 && ms1.est.best === 8765, "rekordy se po přepnutí jazyka ztratily");
+  // jeden běžící modul: setLang přepne obsah na místě (bez reloadu) a paměť zůstane
+  const one = load(realData(), "cs"), n0 = one.ESTQ.length; one.setLang("de");
+  check(one.ESTQ.length !== n0 && one.ESTQ.every((x) => x.L.has("de")), "setLang nepřepnul obsah bez reloadu");
+  one.setLang("cs"); check(one.ESTQ.length === n0, "návrat do češtiny nevrátil obsah");
+  console.log(`Jazyky: 45 her střídavě cs/en/de, ${pairs.size} dvojic a ${qs.size} otázek odhadu bez opakování`);
 }
 
 console.log(fail ? `\n${fail} testů střídání selhalo` : "Testy střídání otázek prošly");

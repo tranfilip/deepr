@@ -1,52 +1,67 @@
 # Ponor – trivia hra do hlubin
 
-Česká trivia hra o ponoru do hlubin. Na úvodní obrazovce si vybereš jeden ze dvou režimů – loď, moře, potápěč i seskok do vody jsou pro všechny stejné:
+Trivia hra o ponoru do hlubin v češtině, angličtině a němčině. Na úvodní obrazovce si vybereš jeden ze dvou režimů – loď, moře, potápěč i seskok do vody jsou pro všechny stejné:
 
 - **Vyšší, nebo nižší?** – dvě věci a otázka („Co má víc obyvatel – Brno, nebo Ostrava?“, „Co váží víc – plejtvák, nebo 10 slonů?“). Ťukneš na jednu z karet. Správně = hlouběji, chyba = −1 bublina kyslíku (máš 3). Hra je nekonečná a postupně přitvrzuje – od lehkých (velký rozdíl, známé věci) přes střední a těžké po expertní; za těžší otázku je víc metrů (×1 / ×1,5 / ×2 / ×3). Každých 6 správných v řadě dá bonusový ponor (série 6, 12, 18…). Občas padne překvapivé srovnání se zajímavostí. Po odpovědi uvidíš obě skutečné hodnoty i zdroj.
 - **Odhad** – 10 otázek s číselnou odpovědí („Kolik kostí má dospělý člověk?“). Čím přesnější odhad, tím víc metrů: do ±5 % maximum (1 000 m), 2× vedle asi polovina, 10× vedle kolem 50 m, 100× kolem 20 m, 1 000× pár metrů, dál nic. Číslo můžeš psát i jako „1,5 mil“, „2 tis.“ nebo „3k“.
 
 Každý režim má vlastní rekord a otázky se neopakují ani mezi hrami (dokud se nevystřídají všechny).
 
-Při prvním spuštění každého režimu se ukáže krátký návod. Na konci hry uvidíš přehled (úspěšnost, série, průměrná odchylka…), jestli padl rekord a výsledek můžeš poslat kamarádům jako text s emoji. V nastavení (ikona na úvodní kartě) jde vypnout animace a vibrace.
+Při prvním spuštění každého režimu se ukáže krátký návod. Na konci hry uvidíš přehled (úspěšnost, série, průměrná odchylka…), jestli padl rekord a výsledek můžeš poslat kamarádům jako text s emoji. V nastavení (ikona na úvodní kartě) jde přepnout jazyk (CZ / EN / DE) a vypnout animace a vibrace.
+
+## Jazyky
+
+Hra je česky, anglicky a německy. Při první návštěvě se jazyk zvolí podle prohlížeče (jinak čeština) a uloží se; v nastavení jde přepnout hned, bez načtení stránky. Rekordy ani paměť odehraných otázek se při změně jazyka neztratí – otázky mají stejné ID ve všech jazycích.
+
+Otázky o českých reáliích (české seriály, osobnosti, firmy, místní zvyklosti) se v angličtině a němčině nezobrazují; místo nich mají tyto jazyky zhruba stejný počet otázek o věcech, které znají Angličané a Němci. Čísla se píšou i čtou podle jazyka (1 500,5 / 1,500.5 / 1.500,5), metry zůstávají všude.
+
+| | čeština | angličtina | němčina |
+|---|---:|---:|---:|
+| Vyšší, nebo nižší? – položky | 2 847 | 2 864 | 2 868 |
+| Vyšší, nebo nižší? – překvapivá srovnání | 224 | 222 | 222 |
+| Odhad – otázky | 1 704 | 1 705 | 1 705 |
 
 ## Struktura
 
 ```
 index.html          stránka hry
 styles.css          vzhled (tekuté sklo, HUD, karty)
+src/i18n.js         slovníky textů rozhraní (cs/en/de), výběr a přepnutí jazyka, formát čísel
 src/rozpoznavani.js společné konstanty (zóny hloubky, pomocné funkce)
 src/data.js         paměť a výběr otázek obou režimů, hodnocení odhadu, ukládání
 src/vykreslovani.js oceán na canvasu, živočichové, potápěč, loď a seskok
 src/ui.js           karta, HUD, úvodní obrazovka, nastavení, koncová karta, časový pruh
 src/rezimy.js       režimy Vyšší, nebo nižší? a Odhad, zvuky a přístupnost
 src/audio.js        zvuky generované v prohlížeči (Web Audio), ve výchozím stavu vypnuté
-data/higher-lower.js položky režimu Vyšší, nebo nižší? (1 073 položek, 224 překvapivých srovnání)
-data/estimates.js   otázky režimu Odhad (841 otázek)
+data/higher-lower.js položky režimu Vyšší, nebo nižší? ve třech jazycích
+data/estimates.js   otázky režimu Odhad ve třech jazycích
 tests/              kontrola dat, testy režimů a střídání otázek (npm test)
 ```
 
 ### Formát dat „Vyšší, nebo nižší?“ (`data/higher-lower.js`)
 
 ```js
-V: { obyv: ["Co má víc obyvatel?", "obyvatel"], ... },          // veličina: otázka a jednotka
-G: [ { v: "obyv", c: "Česko", s: "ČSÚ, 2024", a: 1, min: 1.1,   // skupina položek
+V: { obyv: ["Co má víc obyvatel?|Which has more people?|Wo leben mehr Menschen?", "obyvatel|people|Einwohner"], ... },
+G: [ { v: "obyv", c: "Česko", s: "ČSÚ, 2024|…|…", a: 1, min: 1.1, l: "cs",          // skupina položek
        i: [["Brno", 402000], ["Ostrava", 283000], ...] }, ... ]
 ```
 
-- hra sama skládá páry ze všech položek **stejné veličiny** (i z různých skupin), takže z 1 044 položek vzniknou desítky tisíc otázek,
+- texty jsou ve tvaru `"česky|anglicky|německy"`; bez svislítka je text stejný ve všech jazycích, prázdná část znamená, že v tom jazyce položka není,
+- `l` = jazyky skupiny: `"cs en de"`, `"cs"` (české reálie) nebo `"en de"` (náhrada za ně v angličtině a němčině),
+- hra sama skládá páry ze všech položek **stejné veličiny** (i z různých skupin), takže z necelých 3 000 položek vzniknou desítky tisíc otázek,
 - `c` = kategorie, `s` = zdroj nebo poznámka (položka může mít vlastní jako třetí prvek), `a: 1` = přibližné hodnoty (ukáže se „~“),
 - `min` = nejmenší poměr hodnot, při kterém se dvojice smí zeptat – vždy aspoň 1,05 (rozdíl 5 %), u odhadů víc, aby nevznikaly sporné otázky,
 - `y: 1` = hodnota je rok vzniku a porovnává se stáří („Co je starší – iPhone, nebo YouTube?“),
 - `f` = známost položek 1–3 (1 = zná každý), `k` / `h` = seznamy výjimek (známější / méně známé). Z poměru hodnot a známosti hra počítá obtížnost otázky,
-- `X` = překvapivá srovnání: `["Co je starší?", "let", ["Oxfordská univerzita", 1096], ["Říše Aztéků", 1325], "Zajímavost v jedné větě.", {y: 1}]`.
+- `X` = překvapivá srovnání: `["Co je starší?|Which is older?|Was ist älter?", "let|years|Jahre", ["Oxfordská univerzita|University of Oxford|Universität Oxford", 1096], [...], "Zajímavost.|Fact.|Fakt.", {y: 1, l: "cs en de"}]`.
 
 ### Formát otázek „Odhad“ (`data/estimates.js`)
 
 ```js
-["Zvířata", "Kolik žiraf žije v Africe?", 117000, "žiraf", "odhad GCF, 2020"]
+["Zvířata", "cs en de", "Kolik žiraf žije v Africe?|How many giraffes live in Africa?|Wie viele Giraffen leben in Afrika?", 117000, "žiraf|giraffes|Giraffen", "odhad GCF, 2020|GCF estimate, 2020|GCF-Schätzung, 2020"]
 ```
 
-kategorie, otázka, skutečná hodnota (kladné číslo), jednotka ve správném tvaru pro tu hodnotu a nepovinná poznámka nebo zdroj, kterou hra ukáže po odpovědi. U odhadovaných čísel zdroj vždy uveď; když si hodnotou nejsi jistý, otázku nepřidávej.
+kategorie (interní), jazyky (`"cs en de"`, `"cs"`, `"en de"`), otázka, skutečná hodnota (kladné číslo), jednotka ve správném tvaru pro tu hodnotu a nepovinná poznámka nebo zdroj, kterou hra ukáže po odpovědi. Čísla v poznámkách piš podle jazyka (1 500 / 1,500 / 1.500). U odhadovaných čísel zdroj vždy uveď; když si hodnotou nejsi jistý, otázku nepřidávej.
 
 ## Spuštění na počítači
 
@@ -65,4 +80,4 @@ Pak otevři adresu, kterou příkaz vypíše (obvykle http://localhost:3000).
 
 ## Ukládání
 
-Rekordy (zvlášť pro každý režim), paměť odehraných otázek a nastavení se ukládají v prohlížeči každého hráče (localStorage), ne k účtu. Safari maže data webů, které týden neotevřeš – hra proto žádá o trvalé úložiště, ale zaručené to není. Hra je čistě statická: nepotřebuje server ani API klíč.
+Rekordy (zvlášť pro každý režim), paměť odehraných otázek a nastavení včetně jazyka se ukládají v prohlížeči každého hráče (localStorage), ne k účtu. Safari maže data webů, které týden neotevřeš – hra proto žádá o trvalé úložiště, ale zaručené to není. Hra je čistě statická: nepotřebuje server ani API klíč.

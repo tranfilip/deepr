@@ -140,7 +140,7 @@ body:has(.stage.intro) .hud{opacity:0}
 .opt{font:inherit;color:var(--ink);border:0;border-radius:24px;padding:16px 10px 14px;min-height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;
  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.16),0 14px 30px -16px rgba(0,10,30,.75);
  transition:transform .25s cubic-bezier(.2,1.6,.4,1),box-shadow .35s,opacity .35s;animation:rise .45s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(var(--i)*.07s)}
-.opt b{font-size:clamp(16px,4.4vw,20px);font-weight:750;line-height:1.18;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:break-word}
+.opt b{font-size:clamp(16px,4.4vw,20px);font-weight:750;line-height:1.18;letter-spacing:-.015em;text-wrap:balance;max-width:100%;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto} /* dlouhé názvy („Svatoštěpánský“, „NortonLifeLock“) se zalomí místo přetečení */
 .opt .val{font-size:15px;font-weight:700;min-height:20px;color:var(--mut);font-variant-numeric:tabular-nums;line-height:1.25}
 .opt:not(:disabled):active{transform:scale(.95)}
 .opt:disabled{cursor:default}
@@ -191,6 +191,17 @@ body:has(.stage.intro) .hud{opacity:0}
 .help li i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#05304a;background:radial-gradient(circle at 32% 28%,#fff 0 18%,var(--c) 75%);box-shadow:0 0 14px -2px var(--c)}
 .hnote{color:var(--mut);font-size:14px;margin:12px 0 0;text-wrap:balance}
 .sets{display:grid;gap:8px;text-align:left}
+/* výběr jazyka v nastavení: segmentový přepínač CZ / EN / DE */
+.lng{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:5px 5px 5px 16px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);text-align:left}
+.lng span{font-size:16px;font-weight:700}.lng>div{display:flex;gap:4px;padding:3px;border-radius:99px;background:rgba(0,20,45,.28)}
+.lng>span{min-width:0;overflow-wrap:normal}.lng>div{flex:none}
+@media(max-width:360px){.lng{gap:4px 6px;flex-wrap:wrap;padding-left:12px}.lng button{min-width:38px;padding:0 6px;font-size:13px}}
+.lng button{font:inherit;font-size:14px;font-weight:750;letter-spacing:.04em;min-width:44px;min-height:34px;padding:0 8px;border:0;border-radius:99px;cursor:pointer;color:var(--mut);background:transparent;transition:background .2s,color .2s}
+.lng button[aria-checked="true"]{color:#05304a;background:#cfefff;box-shadow:0 2px 8px -2px rgba(0,10,30,.5)}
+.lng button:not([aria-checked="true"]):hover{color:var(--ink);background:rgba(255,255,255,.12)}
+/* němčina má dlouhá slova: dělení slov a zalomení i uprostřed slova, ať nic nepřeteče z karty */
+.stage{overflow-wrap:break-word}:lang(de) .stage{-webkit-hyphens:auto;hyphens:auto}
+:lang(de) .stage :is(.btn,.chip,.lng,.skip,h1,h2){-webkit-hyphens:manual;hyphens:manual} /* tlačítka a nadpisy nedělit („Tei-len“) */
 .sw{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 14px 12px 16px;border:0;border-radius:18px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .sw b{display:block;font-size:16px;font-weight:700}.sw small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:2px}
 .sw i{flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);transition:background .25s}
@@ -274,3 +285,5 @@ body.menu .hud .pill{opacity:0;visibility:hidden;transition:opacity .3s ease,vis
 }
 .no-anim .opt::after,.no-anim .mode::after,.no-anim .btn::after{display:none}
 @media(prefers-reduced-motion:reduce){.opt::after,.mode::after,.btn::after{display:none}}
+
+@media(max-height:720px){.setc .qn{display:none}.setc h2{margin-bottom:10px}.setc .hlp{margin-top:10px}.setc .row{margin-top:16px}}
