@@ -300,3 +300,7 @@ body:has(.stage.intro) .hud{opacity:0}
 @keyframes qpop{from{opacity:0;transform:translateY(4px) scale(.85)}to{opacity:1;transform:none}}
 .no-anim .qn .qp{animation:none}
 @media(prefers-reduced-motion:reduce){.qn .qp{animation:none}}
+
+/* ---------- HUD (hloubka + kyslík) jen ve hře: na úvodu skrytý fade (HUD je fixed, layout se nehýbe) ---------- */
+.hud .pill{transition:opacity .3s ease,visibility 0s}
+body.menu .hud .pill{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}

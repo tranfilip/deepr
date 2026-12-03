@@ -17,7 +17,7 @@ function o2(effect){const e=$("o2"),qc=(n,N)=>`<span class="qc">${Math.max(1,Mat
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
 function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm");d.classList.add("bump");setTimeout(()=>d.classList.remove("bump"),350)}target=m;const z=zoneOf(m);if(z!==lastZone&&m>0){lastZone=z;setTimeout(()=>toast(z),1000)}}
 /* úvodní obrazovka: výběr režimu (loď, moře i seskok jsou pro všechny režimy stejné) */
-function home(){run=null;o2();setDepth(0,true);stage.classList.remove("play");card.onclick=null;stopT();clearTimeout(advT);advT=null;
+function home(){run=null;document.body.classList.add("menu");o2();setDepth(0,true);stage.classList.remove("play");card.onclick=null;stopT();clearTimeout(advT);advT=null;
  const rec=b=>b?`Rekord <b>${fmt(b)}</b>`:"Bez rekordu",M=[
   ["hl","#8ef0c6","Vyšší, nebo nižší?","Ťukni na to, čeho je víc. Každá chyba stojí bublinu kyslíku.",ms.hl.best],
   ["est","#63b6ff","Odhad","Deset otázek, odpověď číslem. Čím přesnější tip, tím hlouběji.",ms.est.best],
@@ -26,7 +26,7 @@ function home(){run=null;o2();setDepth(0,true);stage.classList.remove("play");ca
   ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings})}
 /* společný seskok z lodi pro všechny režimy. Karta se vytvoří hned při tapnutí a input dostane fokus v rámci
    tapnutí (jinak iOS neotevře klávesnici); do dopadu je karta skrytá třídou .stage.intro. */
-function launch(html,setup,first){lastZone="Sluneční zóna";target=0;o2();card.onclick=null;stopT();clearTimeout(advT);advT=null;busy=false;
+function launch(html,setup,first){document.body.classList.remove("menu");lastZone="Sluneční zóna";target=0;o2();card.onclick=null;stopT();clearTimeout(advT);advT=null;busy=false;
  // poloha lodi a hladiny se změří ještě s úvodní kartou, pak se karta přepne do herního rozložení
  const done=()=>{document.removeEventListener("pointerdown",skip,true);stage.classList.remove("intro");card.classList.remove("in");void card.offsetWidth;card.classList.add("in");first()};
  if(RM){S.m="dive";S.co=0;S.dv=null;depth=0}else{beginRoll(done);stage.classList.add("intro")}
