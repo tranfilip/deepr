@@ -268,3 +268,7 @@ body:has(.stage.intro) .hud{opacity:0}
  .snt{margin-top:6px;padding-bottom:6px}.snb{min-height:32px;font-size:13px}.sng{gap:5px}.sqb{min-height:38px;font-size:13px;line-height:1.15;padding:5px 8px 5px 10px;border-radius:14px}.sna{margin-top:6px}.sna .chip{min-height:32px;font-size:13.5px}
  .snp h2{margin-bottom:6px}.pkl{margin:10px 2px 6px}.pkg{gap:6px}.pk{min-height:36px;font-size:14px;padding:0 13px}.snp .hnote{margin-top:10px}.snp .row{margin-top:14px}}
 @media(max-height:600px){.snl{max-height:clamp(46px,10vh,70px)}.snp .hnote{display:none}.snp h2{font-size:26px}}
+
+/* hlavička otázky: pilulka čitelná v každé hloubce (bez backdrop-filter) */
+.qn .qp{display:inline-block;max-width:100%;white-space:nowrap;font-size:14.5px;font-weight:800;color:#f2f8ff;background:rgba(4,22,44,.55);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);border-radius:999px;padding:3px 11px;text-shadow:0 1px 2px rgba(0,0,0,.45);letter-spacing:.02em}
+.qn .qp .lvl{font-weight:900}.qp .lvl.l1{color:#5cf0b0}.qp .lvl.l2{color:#6cc0ff}.qp .lvl.l3{color:#d0a8ff}.qp .lvl.l4{color:#ffcf4a}
