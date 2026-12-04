@@ -7,7 +7,7 @@ const stage=$("stage"),hud=$("hud"),vv=window.visualViewport;let vTop=0,vH=inner
 const CG={top:150,h:0,play:false,dirty:true};
 function geo(){if(CG.dirty){CG.dirty=!window.ResizeObserver;CG.top=card.offsetTop;CG.h=card.offsetHeight;CG.play=stage.classList.contains("play")}return CG}
 if(window.ResizeObserver){const dirty=()=>{CG.dirty=true};const ro=new ResizeObserver(dirty);ro.observe(card);ro.observe(stage);const mo=new MutationObserver(dirty);mo.observe(stage,{attributes:true,attributeFilter:["class","style"]});mo.observe(document.body,{attributes:true,attributeFilter:["class"]})}
-function fit(){CG.dirty=true;vH=vv?vv.height:innerHeight;vTop=vv?vv.offsetTop:0;stage.style.top=vTop+"px";stage.style.height=vH+"px";hud.style.transform=`translateY(${vTop}px)`;document.body.classList.toggle("kb",!!vv&&innerHeight-vH>140)}
+function fit(){CG.dirty=true;vH=vv?vv.height:innerHeight;vTop=vv?vv.offsetTop:0;stage.style.top=vTop+"px";stage.style.height=vH+"px";hud.style.transform=`translateY(${vTop}px)`;document.body.classList.toggle("kb",!!vv&&innerHeight-vH>140);document.body.style.setProperty("--vb",vTop+vH+"px")}
 if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}addEventListener("resize",fit);fit();
 addEventListener("scroll",()=>{if(!document.body.classList.contains("kb"))scrollTo(0,0)});
 // odlesk skla za myší: nejvýš jednou za snímek a nejdřív všechna měření, pak zápisy (střídání čtení a zápisu nutí prohlížeč přepočítávat layout)
@@ -15,7 +15,7 @@ if(!matchMedia("(pointer: coarse)").matches){let pe=null,praf=0;addEventListener
  gs.forEach((g,i)=>{const r=rs[i];if(!r.width||!r.height)return;g.style.setProperty("--mx",((pe.clientX-r.left)/r.width*100).toFixed(1)+"%");g.style.setProperty("--my",((pe.clientY-r.top)/r.height*100).toFixed(1)+"%")})})},{passive:true})}
 
 /* ---------- oceán ---------- */
-const cv=$("sea"),cx=cv.getContext("2d");let W=0,H=0;
+const cv=$("sea");let cx=cv.getContext("2d"),W=0,H=0; // cx se dočasně přepne jen při kreslení spritů duchů (ghostSpr)
 const dk=document.createElement("canvas"),dx=dk.getContext("2d");
 // méně pohybu: systémové omezení pohybu (prefers-reduced-motion) nebo vypnuté animace v nastavení hry
 const OSRM=matchMedia("(prefers-reduced-motion: reduce)");let RM=false;
@@ -30,7 +30,7 @@ const CANBUZZ=MOBILE&&!!navigator.vibrate||!!HAPT;
 function buzz(p){if(!SET.vib||!CANBUZZ)return;try{if(navigator.vibrate){navigator.vibrate(p);return}const a=document.activeElement;if(!(a&&a.tagName==="INPUT"))HAPT.click()}catch(e){}}
 function coolQ(){draw.cool=1;setTimeout(()=>draw.cool=0,3000);rs()}
 // gradienty se vytvoří jednou a pak se jen posouvají přes translate (na iPhonu je vytváření gradientů v každém snímku drahé)
-let WG=null,WGK="";const GC=new Map();const gcache=(k,f)=>{let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g};
+let WG=null,WGK="";const GC=new Map();let GCX=GC;const gcache=(k,f)=>{let g=GCX.get(k);if(!g){g=f();GCX.set(k,g)}return g};
 {const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,"shadowBlur");Object.defineProperty(cx,"shadowBlur",{get(){return d.get.call(this)},set(v){d.set.call(this,v*SBK)}})}
 const BUB=document.createElement("canvas");BUB.width=BUB.height=48;{const b=BUB.getContext("2d"),gg=b.createRadialGradient(17,17,0,24,24,24);gg.addColorStop(0,"rgba(255,255,255,.85)");gg.addColorStop(.7,"rgba(255,255,255,.08)");gg.addColorStop(.92,"rgba(255,255,255,.55)");gg.addColorStop(1,"rgba(255,255,255,0)");b.fillStyle=gg;b.fillRect(0,0,48,48)}
 let VIG=null;function vignette(){VIG=document.createElement("canvas");VIG.width=Math.ceil(W/2);VIG.height=Math.ceil(H/2);const v=VIG.getContext("2d"),gg=v.createRadialGradient(W/4,H/5,Math.min(W,H)*.17,W/4,H/4,Math.max(W,H)*.4);gg.addColorStop(0,"rgba(0,6,18,0)");gg.addColorStop(1,"rgba(0,6,18,1)");v.fillStyle=gg;v.fillRect(0,0,W,H)}
@@ -246,6 +246,25 @@ function diver(x,y,t,tilt,P){const sp=230-kick*90,ka=P?P.kk:1,k=Math.sin(t/sp)*(
  // okrajové světlo
  cx.strokeStyle=rim;cx.lineWidth=1;cx.beginPath();cx.moveTo(-18,-8.4);cx.quadraticCurveTo(4,-14.4,20,-9.4);cx.stroke();cx.beginPath();cx.arc(30,-6,9,-2.6,-1.4);cx.stroke();
  cx.restore()}
+/* ---------- duchové soupeřů ve výzvě (RIV plní src/vyzva.js: {id, n, c barva, d cílová hloubka, y vyhlazená, st}) ----------
+   Poloprůhledný potápěč v barvě hráče se jmenovkou. Kreslí se z předpřipravených spritů (6 fází kopu na barvu, jmenovka
+   jako obrázek), takže ve snímku je jen pár drawImage – žádné gradienty, stíny ani text. */
+const RIV=[],GSP=new Map(),GTAG=new Map(),G_F=6,G_W=176,G_H=84,G_OX=112,G_OY=44,G_SC=.8,G_LANE=[-.27,.27,-.17,.17,-.36,.36];
+function ghostSpr(c){let a=GSP.get(c);if(a)return a;a=[];const d=Math.min(devicePixelRatio||1,MOBILE?1.25:2)*G_SC,k0=kick,c0=cx,g0=GCX;
+ try{kick=0;GCX=new Map();for(let i=0;i<G_F;i++){const s=document.createElement("canvas");s.width=Math.ceil(G_W*d);s.height=Math.ceil(G_H*d);const b=s.getContext("2d");cx=b;
+  b.setTransform(d,0,0,d,G_OX*d,G_OY*d);diver(0,0,i*1445/G_F,.12);b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation="source-atop";b.globalAlpha=.62;b.fillStyle=c;b.fillRect(0,0,s.width,s.height);a.push(s)}}
+ finally{kick=k0;cx=c0;GCX=g0}GSP.set(c,a);return a}
+function ghostTag(n,c){const k=n+"|"+c;let s=GTAG.get(k);if(s)return s;if(GTAG.size>60)GTAG.clear();const d=Math.min(devicePixelRatio||1,2),f="700 12px -apple-system,Inter,sans-serif";
+ const m=document.createElement("canvas").getContext("2d");m.font=f;const w=Math.ceil(m.measureText(n).width)+26,h=20;s=document.createElement("canvas");s.width=w*d;s.height=h*d;const b=s.getContext("2d");b.scale(d,d);
+ b.fillStyle="rgba(3,18,40,.66)";b.beginPath();b.roundRect(0,0,w,h,10);b.fill();b.fillStyle=c;b.beginPath();b.arc(10,10,3.6,0,7);b.fill();b.font=f;b.textBaseline="middle";b.fillStyle="#fff";b.fillText(n,18,10.5);s._w=w;s._h=h;GTAG.set(k,s);return s}
+function rivals(t,dt,dxp,dyp){const sc=H/900,k=Math.min(1,dt/1400);for(const r of RIV)r.y+=(r.d-r.y)*k; // plynulé klesání do aktuální hloubky
+ const L=RIV.map((r,i)=>[Math.abs(r.y-depth),r,i]).sort((a,b)=>a[0]-b[0]).slice(0,6);
+ for(const[,r,i]of L){const x=Math.max(70,Math.min(W-70,dxp+G_LANE[i%6]*W))+Math.sin(t/2600+i*1.9)*10,y=dyp+(r.y-depth)*sc+Math.sin(t/1100+i)*5,tag=ghostTag(r.n,r.c);
+  if(y<-60)continue;
+  if(y>H+40){cx.globalAlpha=.85;cx.drawImage(tag,x-tag._w/2,H-34,tag._w,tag._h);cx.fillStyle=r.c;cx.beginPath();cx.moveTo(x-5,H-10);cx.lineTo(x+5,H-10);cx.lineTo(x,H-4);cx.fill();continue} // hlouběji než obrazovka: jmenovka dole
+  const fin=r.st!=="play",F=ghostSpr(r.c);cx.globalAlpha=fin?.28:.52;cx.drawImage(F[Math.floor((t+i*370)/1445*G_F)%G_F],x-G_OX*G_SC,y-G_OY*G_SC,G_W*G_SC,G_H*G_SC);
+  cx.globalAlpha=fin?.5:.9;cx.drawImage(tag,x-tag._w/2,y-G_OY*G_SC-12,tag._w,tag._h)}
+ cx.globalAlpha=1}
 function head(x,y,tilt){const c=Math.cos(tilt),s=Math.sin(tilt),lx=31.6*1.18,ly=-14.3*1.18;return[x+c*lx-s*ly,y+s*lx+c*ly]}
 function mouth(x,y,tilt){const c=Math.cos(tilt),s=Math.sin(tilt),lx=38*1.18,ly=1*1.18;return[x+c*lx-s*ly,y+s*lx+c*ly]}
 
@@ -433,6 +452,7 @@ function draw(t){const dt=Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;la
  if(swim&&v>1&&bub.length<90&&Math.random()<.5)bub.push({x:dxp-40+(Math.random()-.5)*16,y:dyp,r:Math.random()*2.5+1.2,vy:Math.random()*1.2+1.4,d:0,w:Math.random()*6});
  for(let i=bub.length-1;i>=0;i--){const b=bub[i];if(b.d>0){b.d-=dt;continue}b.y-=b.vy*dt/16;b.x+=Math.sin(b.y/18+b.w)*.5;if(b.y<sY+3||b.y<-10){bub.splice(i,1);continue}cx.drawImage(BUB,b.x-b.r,b.y-b.r,b.r*2,b.r*2)}
  if(sY>-90)surfaceLayer(t,sY);
+ if(RIV.length&&S.m==="dive"&&g0.play)rivals(t,dt,dxp,dyp); // duchové soupeřů ve výzvě (za hráčem)
  if(dv){cx.save();cx.translate(dv.x,dv.y);cx.scale(dv.sc,dv.sc);diver(0,0,t,dv.rot,dv.P);cx.restore()}else diver(dxp,dyp,t,tilt);
  if(sY>-120)splashFx(t,dt,sY);
  afterDark(t,deep,swim,hx,hy,yOf,sY); // popisky zón, záře čelovky, světélkování za Mariánským příkopem

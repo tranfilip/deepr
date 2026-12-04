@@ -1,11 +1,11 @@
 // Ponor – Režimy „Vyšší, nebo nižší?“ a „Odhad“ (otázky, odpovědi, konec hry), spuštění hry a napojení zvuků (src/audio.js) všech režimů a přístupnosti.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- režim „Vyšší, nebo nižší?“ ---------- */
-// ch = výzva z odkazu (src/vyzva.js): stejné otázky jako vyzyvatel, bez zápisu do paměti a rekordů
-function startHL(ch){ch=chRun(ch,"hl");run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:{},lastV:[],streak:0,bestStreak:0,ch,seed:ch?ch.s:chSeed(),lang:LANG,log:[]};
+// ch = výzva (src/vyzva.js): stejné otázky jako ostatní hráči, bez zápisu do paměti a rekordů, průběh se posílá na server
+function startHL(ch){ch=chRun(ch,"hl");run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:{},lastV:[],streak:0,bestStreak:0,ch};
  launch(`<div class="prog" id="prog"><i id="bar"></i></div><div class="panel hlq" id="pn"></div><div class="duel" id="duel"></div><div class="hint hln" id="h"></div>`,null,askHL)}
-function askHL(){busy=false;advT=null;card.onclick=null;run.n++;const p=run.ch?chPickHL(run):pickPair(ms,run);if(!run.ch)saveM();if(!p){endHL();return}run.p=p;run.log.push(chTokHL(p));
- if(run.n===1&&run.ch)toast(tt("ch.goal",{m:fmt(run.ch.p)}));
+function askHL(){busy=false;advT=null;card.onclick=null;run.n++;const p=run.ch?chPickHL(run):pickPair(ms,run);if(!run.ch)saveM();if(!p){endHL();return}run.p=p;
+ if(run.n===1&&run.ch)chStarted(); // čas výzvy běží od první otázky
  const[a,b]=p.side,V=p.q?[p.q]:HLVQ[p.v]||[p.v,""];
  const L=hlLvl(run.n);if(run.n>1&&L!==hlLvl(run.n-1))toast(tt("hl.toastLvl",{l:LVN(L),m:fmtR(HL_MULT[L])}));
  run.paint=re=>{const V=p.q?[p.q]:HLVQ[p.v]||[p.v,""],pn=$("pn");pn.className="panel hlq";pn.innerHTML=`<div style="animation:${re===true?"none":"fade .45s both"}"><div class="qn"><span class="qp l${p.lvl}"><b class="qnum">#${run.n}</b><span class="lvl">${LVN(p.lvl)}</span><span class="bb" aria-hidden="true">${"<i></i>".repeat(p.lvl)}</span></span></div><div class="q">${esc(V[0])}</div></div>`};
@@ -29,7 +29,7 @@ function pickHL(i){if(busy||!run||run.mode!=="hl")return;busy=true;stopT();
    head=()=>`<div class="tier" style="color:#8ef0c6;text-shadow:0 0 34px #8ef0c688">${tt("hl.ok")}</div><div class="sub">${line()}</div>${k>=2?`<div class="sub s2">${tt("hl.toBonus",{k,n:left})}</div>`:""}`}}
  else{const lost=run.streak;run.streak=0;run.o2--;o2({i:run.o2,c:"pop"});ouch();const d=$("duel");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");const o2n=run.o2;
   head=()=>`<div class="tier" style="color:#ffb0a5;text-shadow:0 0 30px #ff7a6a77">${tt(o2n<=0?"hl.out":i<0?"hl.time":"hl.lost")}</div><div class="sub">${i<0?tt(o2n>0?"hl.lostS":"hl.timeS"):""}${tt("hl.more",{n:esc(W.n),r:pct(r)})}${lost>=3?tt("hl.ended",{n:lost}):""}</div>`}
- run.res.push({ok,r,lv});
+ run.res.push({ok,r,lv});if(run.ch)chAnswer(ok,run.pts,run.o2);
  const P=run.p;run.paint=()=>{const pn=$("pn");pn.className="panel hlq res";pn.innerHTML=`<div>${head()}</div>`;
   const notes=P.fact?[]:a.note===b.note?[a.note]:[a.note&&`${a.n}: ${a.note}`,b.note&&`${b.n}: ${b.note}`];
   $("h").innerHTML=(P.fact?`<div class="fact"><b>${tt("hl.fact")}</b> ${esc(P.fact)}</div>`:"")+notes.filter(Boolean).map(n=>`<div class="src">${esc(n)}</div>`).join("")};run.paint();
@@ -38,10 +38,10 @@ function pickHL(i){if(busy||!run||run.mode!=="hl")return;busy=true;stopT();
 function streakFx(){const f=$("flash");f.classList.add("gold","on");setTimeout(()=>f.classList.remove("on"),90);setTimeout(()=>f.classList.remove("gold"),900);
  burst("#ffd36e",MOBILE?50:80);ease=450;let k=0;const t=setInterval(()=>{kick=1;if(++k>8)clearInterval(t)},150);buzz([30,40,30,40,60])}
 function advHL(){if(!advT)return;clearTimeout(advT);advT=null;card.onclick=null;if(run.o2<=0)endHL();else askHL()}
-function endHL(){stopT();card.onclick=null;stage.classList.remove("play");const h=ms.hl,m=run.pts,prev=h.best;if(!run.ch){if(m>h.best)h.best=m;h.runs++;pushScore(h,m);saveM()}
+function endHL(){stopT();card.onclick=null;stage.classList.remove("play");const h=ms.hl,m=run.pts,prev=h.best;if(!run.ch){if(m>h.best)h.best=m;h.runs++;pushScore(h,m);saveM();accDirty()}else chFinish();
  const r0=run,okR=r0.res.filter(x=>x.ok).map(x=>x.r),tight=okR.length?Math.min(...okR):0,rs=r0.res.slice(-40),acc=r0.res.length?Math.round(r0.ok/r0.res.length*100):0;
  const mk=()=>({title:r0.ch?tt("ch.endTitle",{mode:tt("mode.hl")}):tt("hl.endTitle"),m,prev,runs:h.runs,scores:h.scores,again:()=>startHL(),
-  ch:r0.ch,chal:{m:"hl",l:r0.lang,seed:r0.seed,log:r0.log},
+  ch:r0.ch,
   stats:[[tt("hl.st.ok"),r0.ok],[tt("hl.st.acc"),tt("pct",{n:acc})],[tt("hl.st.streak"),r0.bestStreak],[tt("hl.st.tight"),tight?pct(tight):"–"]],
   body:`<div class="tcap">${tt("hl.legend")} ${[1,2,3,4].map(l=>`<i class="lg" style="color:${LVC[l]}">●</i> ${LANG==="de"?LVN(l):LVN(l).toLocaleLowerCase(LOCALE[LANG])}`).join(" ")} · ✕ ${tt("hl.wrong")}</div><div class="chips">${rs.map((x,i)=>chip(i,x.ok?LVC[x.lv]:"",x.ok?"✓":"✕",LVN(x.lv))).join("")}</div>`,
   share:(z,rec)=>{const sq={1:"🟩",2:"🟦",3:"🟪",4:"🟨"};return tt("hl.share",{m:fmt(m),z,rec:rec?tt("share.rec"):"",ok:r0.ok,s:r0.bestStreak})+"\n"+rs.map(x=>x.ok?sq[x.lv]:"⬛").join("")}});
@@ -66,7 +66,7 @@ const withU=(v,u)=>fmtNum(v)+(u?" "+u:"");
 // tip = číslo z inputu × násobitel z tlačítek tis./mil./mld. (na mobilu numerická klávesnice písmena nemá); napsaný násobitel má přednost
 const estVal=()=>{const s=$("a").value,v=parseNum(s);return v>0?v*(numHasMul(s)?1:run.mul||1):NaN};
 function estPreview(){const g=estVal(),h=$("h");if(!h||advT)return;h.textContent=g>0&&(g>=1e4||run.mul>1)?"= "+(g>=1e15?fmtNum(g):nf(Math.round(g)))+(run.q&&SHORTU.has(run.q.u)?" "+run.q.u:""):""}
-function startEst(ch){ch=chRun(ch,"est");run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1,ch,seed:ch?ch.s:chSeed(),lang:LANG,log:[]};
+function startEst(ch){ch=chRun(ch,"est");run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1,ch};
  // po změně jazyka: texty pevné části karty (pole, tlačítka násobitelů, jednotka, náhled čísla)
  run.statics=()=>{const a=$("a"),sb=$("sb"),un=$("un"),M=tt("est.mul");if(a){a.placeholder=tt("est.ph");a.setAttribute("aria-label",tt("est.ph"))}if(sb)sb.setAttribute("aria-label",tt("est.send"));
   card.querySelectorAll("#mu button").forEach((b,i)=>{b.textContent=M[i]});if(run.q&&un)un.textContent=SHORTU.has(run.q.u)?run.q.u:"";if(a)estPreview()};
@@ -80,8 +80,8 @@ function startEst(ch){ch=chRun(ch,"est");run={mode:"est",n:0,pts:0,res:[],qs:new
   for(const b of card.querySelectorAll("#mu button")){b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(advT||busy)return;const k=+b.dataset.k;run.mul=run.mul===k?1:k;if(numHasMul(a.value))a.value=a.value.replace(/\s*[^\d\s.,][^\d]*$/,"");
    for(const o of card.querySelectorAll("#mu button"))o.classList.toggle("on",+o.dataset.k===run.mul);estPreview();try{a.focus({preventScroll:true})}catch(e){}}}
   return a},askEst)}
-function askEst(){busy=false;advT=null;run.n++;run.mul=1;o2();const q=run.ch?chPickEst(run):pickEst(ms,run);if(!run.ch)saveM();run.q=q;run.log.push(chTokEst(q));
- if(run.n===1&&run.ch)toast(tt("ch.goal",{m:fmt(run.ch.p)}));
+function askEst(){busy=false;advT=null;run.n++;run.mul=1;o2();const q=run.ch?chPickEst(run):pickEst(ms,run);if(!run.ch)saveM();run.q=q;
+ if(run.n===1&&run.ch)chStarted();
  run.paint=re=>{const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:${re===true?"none":"fade .45s both"}"><div class="qn"><span class="qp"><b class="qnum">${run.n}</b><span class="lvl">${tt("est.of",{n:EST_N})}</span></span></div><div class="q">${esc(q.q)}</div></div>`};run.paint();
  const a=$("a");a.value="";$("f").classList.remove("dim");$("h").textContent="";$("un").textContent=SHORTU.has(q.u)?q.u:"";$("mu").style.visibility="";
  for(const o of card.querySelectorAll("#mu button"))o.classList.remove("on");
@@ -89,7 +89,7 @@ function askEst(){busy=false;advT=null;run.n++;run.mul=1;o2();const q=run.ch?chP
  tick(EST_T+readT(q.q.length,80,10,5),()=>submitEst(true))}
 function submitEst(timeout){const a=$("a");if(!a||busy||!run||run.mode!=="est")return;const g=estVal();
  if(!timeout&&!(g>0)){$("h").textContent=tt("est.bad");const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");try{a.focus({preventScroll:true})}catch(e){}return}
- busy=true;stopT();const q=run.q,s=estScore(g,q.v),T=ESTT[s.k];run.pts+=s.m;run.res.push({q,g,s});
+ busy=true;stopT();const q=run.q,s=estScore(g,q.v),T=ESTT[s.k];run.pts+=s.m;run.res.push({q,g,s});if(run.ch)chAnswer(s.k<=1,run.pts,0);
  if(s.m){setDepth(run.pts);burst(T.c,Math.max(4,6+(3-s.k)*12));buzz(s.k<=1?[15,30,15]:12)}else{ouch();const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")}
  run.paint=()=>{const pn=$("pn");pn.className="panel res";pn.onclick=advEst;pn.innerHTML=`<div><div class="tier" style="color:${T.c};text-shadow:0 0 30px ${T.c}77">${T.n}</div>
  <div class="sub">${tt("est.actual",{v:esc(withU(q.v,q.u))})}</div>
@@ -98,15 +98,15 @@ function submitEst(timeout){const a=$("a");if(!a||busy||!run||run.mode!=="est")r
  try{a.focus({preventScroll:true})}catch(e){}
  clearTimeout(advT);advT=setTimeout(advEst,5500)}
 function advEst(){if(!advT)return;clearTimeout(advT);advT=null;if(run.n>=EST_N)endEst();else askEst()}
-function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.classList.remove("play");const e=ms.est,m=run.pts,prev=e.best;if(!run.ch){if(m>e.best)e.best=m;e.runs++;pushScore(e,m);saveM()}
+function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.classList.remove("play");const e=ms.est,m=run.pts,prev=e.best;if(!run.ch){if(m>e.best)e.best=m;e.runs++;pushScore(e,m);saveM();accDirty()}else chFinish();
  const r0=run,ex=r0.res.filter(x=>x.s.k===0).length,good=r0.res.filter(x=>x.s.k<=1).length,ans=r0.res.filter(x=>x.g>0),dev=ans.length?Math.exp(ans.reduce((s,x)=>s+Math.log(x.s.q),0)/ans.length):0;
  const mk=()=>({title:r0.ch?tt("ch.endTitle",{mode:tt("mode.est")}):tt("est.endTitle"),m,prev,runs:e.runs,scores:e.scores,again:()=>startEst(),
-  ch:r0.ch,chal:{m:"est",l:r0.lang,seed:r0.seed,log:r0.log},
+  ch:r0.ch,
   stats:[[tt("est.st.ex"),ex],[tt("est.st.good"),good],[tt("est.st.dev"),dev?(dev<1.05?tt("est.under5"):pct(dev)):"–"]],
   body:`<div class="elist">${r0.res.map((x,i)=>{const T=ESTT[x.s.k];return`<div class="er" style="--i:${i}"><span class="eq">${i+1}. ${esc(x.q.q)}</span><b class="em" style="color:${T.c}">+${fmt(x.s.m)}</b><span class="ev">${tt("est.row",{g:x.g>0?esc(fmtNum(x.g)):"—",v:esc(withU(x.q.v,x.q.u))})}${x.g>0?" · "+esc(estDiff(x.g,x.q.v)):""}</span></div>`}).join("")}</div>`,
   share:(z,rec)=>tt("est.share",{m:fmt(m),z,rec:rec?tt("share.rec"):"",ex,good})+"\n"+r0.res.map(x=>["🟨","🟩","🟦","🟪","⬛","⬛"][x.s.k]).join("")});
  endCard(Object.assign(mk(),{mk}))}
-o2();chalStart()||home(); // odkaz s výzvou (src/vyzva.js) otevře její úvodní kartu, jinak úvodní obrazovka
+o2();accInit();chalStart()||home(); // účet: stáhnout data (src/ucet.js); odkaz s kódem výzvy (src/vyzva.js) otevře „Mám kód“, jinak úvodní obrazovka
 /* ---------- zvuky (src/audio.js): napojení na události hry obalem funkcí – herní logika zůstává beze změny ---------- */
 {const A=window.KRILLION_SFX;if(A){const after=(f,g)=>function(...a){const pre={hl:ms.hl.best,est:ms.est.best,n:run&&run.res?run.res.length:0};const r=f.apply(this,a);try{g(pre,...a)}catch(e){}return r};
  splash=after(splash,(p,x,big)=>A.play(big?"splash":"plop"));
