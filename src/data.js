@@ -116,7 +116,7 @@ function saveModes(ls,s){try{ls.setItem(MKEY,JSON.stringify(s));return true}catc
 const hlLvl=n=>n<=4?1:n<=9?2:n<=15?3:4;
 const LVR={1:4,2:2.2,3:1.5,4:1.15},HL_MULT={1:1,2:1.5,3:2,4:3};
 const hlPoints=l=>100*HL_MULT[l];
-const streakBonus=s=>s>0&&s%6===0?300*s/6:0; // série 6 → +300 m, 12 → +600 m, 18 → +900 m…
+const STREAK_N=5,streakBonus=s=>s>0&&s%STREAK_N===0?s*100:0; // série 5 → +500 m, 10 → +1 000 m, 15 → +1 500 m… (délka série × 100 m)
 const HL_REST=.5,HL_PL_MAX=6000; // odpočinek = víc než polovina ostatních; paměť párů nejvýš 6 000 (nejstarší se zapomenou)
 // skupiny pro odpočinek: veličina + známost (slavné položky se střídají se slavnými, ať lehké otázky zůstanou lehké)
 const HLR=new Map(); // naplní applyContentLang (skupiny jen z položek aktuálního jazyka)

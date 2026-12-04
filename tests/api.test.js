@@ -158,8 +158,9 @@ const SYNC = globalThis.PONOR_SYNC;
 {
   const ok = [[1, 100, 3, 3000], [1, 250, 3, 8000], [0, 250, 2, 12000], [1, 450, 2, 15000], [0, 450, 1, 20000], [0, 450, 0, 25000]];
   check(checkLog("hl", ok, 1, 30000) === null, "platný průběh vyšší/nižší");
-  let s = [], d = 0; for (let i = 1; i <= 6; i++) { d += 100 + (i === 6 ? 300 : 0); s.push([1, d, 3, i * 2000]); }
-  check(checkLog("hl", s, 0, 20000) === null, "bonus za sérii 6");
+  let s = [], d = 0; for (let i = 1; i <= 20; i++) { d += 300 + (i % 5 ? 0 : i * 100); s.push([1, d, 3, i * 2000]); }
+  check(checkLog("hl", s, 0, 50000) === null, "bonus za sérii 5/10/15/20 (+500/1 000/1 500/2 000 m)");
+  check(checkLog("hl", [[1, 100, 3, 2000], [1, 200, 3, 4000], [1, 300, 3, 6000], [1, 400, 3, 8000], [1, 500, 3, 10000], [1, 900, 3, 12000]], 0, 20000) === "log.points" && checkLog("hl", s.slice(0, 6).map((x, i) => i === 5 ? [1, x[1] + 300, 3, x[3]] : x), 0, 50000) === "log.points", "starý bonus za 6 a chybějící bonus za 5 neplatí");
   check(checkLog("hl", [[1, 5000, 3, 3000]], 0, 9000) === "log.points", "nemožné body");
   check(checkLog("hl", [[0, 0, 3, 3000]], 0, 9000) === "log.points", "chyba musí vzít život");
   check(checkLog("hl", [[1, 100, 3, 3000], [1, 200, 3, 2000]], 0, 9000) === "log.time", "čas jde jen dopředu");
@@ -270,7 +271,7 @@ const gid = (n) => "g".repeat(16) + n;
   // 20 otázek po ~6 s (chyba každá 5., dokud zbývají 2 životy), po každé odpovědi průběh a mezi tím polling po 2 s
   const n = 20, L = []; let d = 0, o = 3, k6 = 0;
   for (let i = 1; i <= n; i++) {
-    skew += 6000; const ok = i % 5 !== 0 || o <= 1; if (ok) { k6++; d += 100 + (k6 % 6 ? 0 : 300 * k6 / 6); } else { o--; k6 = 0; }
+    skew += 6000; const ok = i % 5 !== 0 || o <= 1; if (ok) { k6++; d += 100 + (k6 % 5 ? 0 : k6 * 100); } else { o--; k6 = 0; }
     L.push([ok ? 1 : 0, d, o, i * 6000]);
     const r1 = await H.ch({ action: "prog", tok: t1, L, e: 0 }), r2 = await G.ch({ action: "prog", tok: t2, L, e: 0 });
     if (r1.status !== 200 || r2.status !== 200) check(false, "průběh v měření: " + r1.text);

@@ -24,8 +24,8 @@ function pickHL(i){if(busy||!run||run.mode!=="hl")return;busy=true;stopT();
  // texty výsledku jsou ve funkci head(): po změně jazyka je run.paint vykreslí znovu
  if(ok){const m=hlPoints(lv);run.pts+=m;run.ok++;run.streak++;run.bestStreak=Math.max(run.bestStreak,run.streak);const bonus=streakBonus(run.streak);run.pts+=bonus;setDepth(run.pts);
   const line=()=>tt("hl.line",{l:LVN(lv),m:fmtR(mult),p:fmt(m),r:pct(r)}),k=run.streak;
-  if(bonus){streakFx();o2({hot:1});head=()=>`<div class="tier" style="color:#ffd36e;text-shadow:0 0 40px #ffd36e">${tt("hl.streak",{n:k,m:fmt(bonus)})}</div><div class="sub">${tt("hl.ok")} · ${line()}</div>`}
-  else{o2();burst("#8ef0c6",10+lv*6);buzz(12);const left=6-k%6;
+  if(bonus){streakFx(k,bonus);o2({hot:1});head=()=>`<div class="tier" style="color:#ffd36e;text-shadow:0 0 40px #ffd36e">${tt("hl.streak",{n:k,m:fmt(bonus)})}</div><div class="sub">${tt("hl.ok")} · ${line()}</div>`}
+  else{o2();burst("#8ef0c6",10+lv*6);buzz(12);const left=STREAK_N-k%STREAK_N;
    head=()=>`<div class="tier" style="color:#8ef0c6;text-shadow:0 0 34px #8ef0c688">${tt("hl.ok")}</div><div class="sub">${line()}</div>${k>=2?`<div class="sub s2">${tt("hl.toBonus",{k,n:left})}</div>`:""}`}}
  else{const lost=run.streak;run.streak=0;run.o2--;o2({i:run.o2,c:"pop"});ouch();const d=$("duel");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");const o2n=run.o2;
   head=()=>`<div class="tier" style="color:#ffb0a5;text-shadow:0 0 30px #ff7a6a77">${tt(o2n<=0?"hl.out":i<0?"hl.time":"hl.lost")}</div><div class="sub">${i<0?tt(o2n>0?"hl.lostS":"hl.timeS"):""}${tt("hl.more",{n:esc(W.n),r:pct(r)})}${lost>=3?tt("hl.ended",{n:lost}):""}</div>`}
@@ -35,8 +35,10 @@ function pickHL(i){if(busy||!run||run.mode!=="hl")return;busy=true;stopT();
   $("h").innerHTML=(P.fact?`<div class="fact"><b>${tt("hl.fact")}</b> ${esc(P.fact)}</div>`:"")+notes.filter(Boolean).map(n=>`<div class="src">${esc(n)}</div>`).join("")};run.paint();
  run.tapAt=performance.now()+450;card.onclick=()=>{if(advT&&performance.now()>run.tapAt)advHL()};
  clearTimeout(advT);advT=setTimeout(advHL,(ok?2500:3000)+(run.p.fact?1800:0))}
-function streakFx(){const f=$("flash");f.classList.add("gold","on");setTimeout(()=>f.classList.remove("on"),90);setTimeout(()=>f.classList.remove("gold"),900);
- burst("#ffd36e",MOBILE?50:80);ease=450;let k=0;const t=setInterval(()=>{kick=1;if(++k>8)clearInterval(t)},150);buzz([30,40,30,40,60])}
+// bonus za sérii: velký nápis „+500 m / Série 5!“, záblesk, jiskry a bubliny, zrychlený ponor; vyšší série = výraznější (lv 1–4)
+function streakFx(k,bonus){const lv=Math.min(4,Math.max(1,Math.round((k||5)/5))),f=$("flash");f.classList.add("gold","on");setTimeout(()=>f.classList.remove("on"),90+lv*30);setTimeout(()=>f.classList.remove("gold"),900);
+ burst("#ffd36e",(MOBILE?40:60)+lv*(MOBILE?10:20));burst("#bfefff",(MOBILE?16:24)+lv*(MOBILE?6:10));ease=450;let n=0;const t=setInterval(()=>{kick=1;if(++n>6+lv*3)clearInterval(t)},130);buzz(lv>2?[30,40,30,40,30,40,80]:[30,40,30,40,60]);
+ if(bonus){const o=document.createElement("div");o.className="sbig l"+lv;o.setAttribute("aria-hidden","true");o.innerHTML=`<b>+${esc(fmt(bonus))}</b><span>${esc(tt("hl.streakBig",{n:k}))}</span>`;document.body.appendChild(o);setTimeout(()=>o.remove(),RM?1200:1500)}}
 function advHL(){if(!advT)return;clearTimeout(advT);advT=null;card.onclick=null;if(run.o2<=0)endHL();else askHL()}
 function endHL(){stopT();card.onclick=null;stage.classList.remove("play");const h=ms.hl,m=run.pts,prev=h.best;if(!run.ch){if(m>h.best)h.best=m;h.runs++;pushScore(h,m);saveM();accDirty()}else chFinish();
  const r0=run,okR=r0.res.filter(x=>x.ok).map(x=>x.r),tight=okR.length?Math.min(...okR):0,rs=r0.res.slice(-40),acc=r0.res.length?Math.round(r0.ok/r0.res.length*100):0;
