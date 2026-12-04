@@ -1,0 +1,28 @@
+// Ponor – lokální server pro vývoj: statické soubory hry + endpointy api/*.js jako na Vercelu.
+// Bez proměnných KV_REST_API_URL / KV_REST_API_TOKEN běží Redis v paměti (data zmizí po ukončení).
+// Spuštění: npm run dev (port 3000, jiný přes PORT=8080 npm run dev)
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".json": "application/json" };
+const API = {};
+for (const n of ["auth", "sync", "challenge"]) API["/api/" + n] = (await import(new URL(`../api/${n}.js`, import.meta.url))).default;
+
+export function devServer() {
+  return http.createServer(async (req, res) => {
+    const path = decodeURIComponent((req.url || "/").split("?")[0]);
+    if (API[path]) return API[path](req, res);
+    if (path.startsWith("/api/") || /^\/(node_modules|tests|scripts|\.)/.test(path)) { res.statusCode = 404; return res.end(); }
+    const f = normalize(join(root, path.endsWith("/") ? path + "index.html" : path));
+    if (!f.startsWith(root)) { res.statusCode = 403; return res.end(); }
+    try { const d = await readFile(f); res.setHeader("Content-Type", TYPES[extname(f)] || "application/octet-stream"); res.setHeader("Cache-Control", "no-cache"); res.end(d); }
+    catch (e) { res.statusCode = 404; res.end("Not found"); }
+  });
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const port = +process.env.PORT || 3000;
+  devServer().listen(port, () => console.log(`Ponor běží na http://localhost:${port} (Redis: ${process.env.KV_REST_API_URL ? "Upstash" : "v paměti"})`));
+}

@@ -1,0 +1,34 @@
+// Ponor – Redis v paměti pro testy a lokální vývoj (npm run dev bez proměnných KV_REST_API_URL/TOKEN).
+// Umí jen příkazy, které backend používá, se stejnými návratovými hodnotami jako @upstash/redis
+// (automaticDeserialization: false: hgetall dává pole [pole, hodnota, …]) a počítá příkazy (cmds) – testy podle toho odhadují spotřebu.
+export function memRedis(clock = () => Date.now()) {
+  const kv = new Map(); // klíč → {v: string | Map, x: expirace v ms nebo 0}
+  const st = { cmds: 0, byCmd: {} };
+  const live = (k) => { const e = kv.get(k); if (!e) return null; if (e.x && e.x <= clock()) { kv.delete(k); return null; } return e; };
+  const c = (name) => { st.cmds++; st.byCmd[name] = (st.byCmd[name] || 0) + 1; };
+  const str = (k) => { const e = live(k); if (e && typeof e.v !== "string") throw new Error("WRONGTYPE"); return e; };
+  const hash = (k, make) => { let e = live(k); if (e && !(e.v instanceof Map)) throw new Error("WRONGTYPE"); if (!e && make) { e = { v: new Map(), x: 0 }; kv.set(k, e); } return e; };
+  return {
+    stats: st,
+    reset() { st.cmds = 0; st.byCmd = {}; },
+    dump: () => kv,
+    async get(k) { c("get"); const e = str(k); return e ? e.v : null; },
+    async mget(...ks) { c("mget"); ks = ks.flat(); return ks.map((k) => { const e = live(k); return e && typeof e.v === "string" ? e.v : null; }); },
+    async set(k, v, o = {}) {
+      c("set"); const e = live(k); if (o.nx && e) return null; if (o.xx && !e) return null;
+      const x = o.ex ? clock() + o.ex * 1000 : o.px ? clock() + o.px : o.keepTtl && e ? e.x : 0; kv.set(k, { v: String(v), x }); return "OK";
+    },
+    async del(...ks) { c("del"); let n = 0; for (const k of ks.flat()) if (live(k)) { kv.delete(k); n++; } return n; },
+    async incr(k) { c("incr"); const e = str(k); const n = (e ? parseInt(e.v, 10) || 0 : 0) + 1; kv.set(k, { v: String(n), x: e ? e.x : 0 }); return n; },
+    async expire(k, s) { c("expire"); const e = live(k); if (!e) return 0; e.x = clock() + s * 1000; return 1; },
+    async expireat(k, s) { c("expireat"); const e = live(k); if (!e) return 0; e.x = s * 1000; return 1; },
+    async pttl(k) { c("pttl"); const e = live(k); return !e ? -2 : e.x ? e.x - clock() : -1; },
+    async exists(...ks) { c("exists"); return ks.flat().filter((k) => live(k)).length; },
+    async hgetall(k) { c("hgetall"); const e = hash(k); return e ? [...e.v].flat() : []; },
+    async hget(k, f) { c("hget"); const e = hash(k); return e && e.v.has(f) ? e.v.get(f) : null; },
+    async hmget(k, ...fs) { c("hmget"); fs = fs.flat(); const e = hash(k); return fs.map((f) => (e && e.v.has(f) ? e.v.get(f) : null)); },
+    async hset(k, o) { c("hset"); const e = hash(k, true); let n = 0; for (const [f, v] of Object.entries(o)) { if (!e.v.has(f)) n++; e.v.set(f, String(v)); } return n; },
+    async hsetnx(k, f, v) { c("hsetnx"); const e = hash(k, true); if (e.v.has(f)) return 0; e.v.set(f, String(v)); return 1; },
+    async hdel(k, ...fs) { c("hdel"); const e = hash(k); if (!e) return 0; let n = 0; for (const f of fs.flat()) if (e.v.delete(f)) n++; if (!e.v.size) kv.delete(k); return n; },
+  };
+}

@@ -9,6 +9,11 @@ Každý režim má vlastní rekord a otázky se neopakují ani mezi hrami (dokud
 
 Při prvním spuštění každého režimu se ukáže krátký návod. Na konci hry uvidíš přehled (úspěšnost, série, průměrná odchylka…), jestli padl rekord a výsledek můžeš poslat kamarádům jako text s emoji. V nastavení (ikona na úvodní kartě) jde přepnout jazyk (CZ / EN / DE) a vypnout animace a vibrace.
 
+## Účty a výzvy
+
+- **Účet je nepovinný.** Tlačítko „Přihlásit se“ vlevo nahoře: registrace (jméno 3–20 znaků, heslo aspoň 6 znaků) ukáže jednorázový záchranný kód `XXXX-XXXX-XXXX` – bez něj zapomenuté heslo obnovit nejde. Přihlášený hráč má rekordy, počty her, paměť odehraných otázek a jazyk na všech zařízeních; po přihlášení se data zařízení s účtem sloučí (rekordy = maximum, historie = sjednocení), nic se neztratí. Hraje se i offline, synchronizace proběhne po připojení. V nastavení: změna hesla, odhlášení, smazání účtu.
+- **Vyzvat kamaráda** (úvodní obrazovka): vybereš režim a dostaneš kód o 6 znacích (a odkaz `…/?kod=K7M4Q2`). Kamarádi zadají kód přes **Mám kód** (stačí přezdívka, účet není potřeba). V lobby zakladatel stiskne Start, všichni dostanou odpočet 3-2-1 a hrají naráz se stejnými otázkami – soupeře vidíš jako průhledného potápěče s cedulkou a v panelu vlevo dole. Kdo přijde později (výzva platí 7 dní), hraje proti „duchům“ těch, kdo už dohráli, ve stejném tempu. Nakonec tabulka a tlačítko **Odveta**. Výzvy se nepočítají do rekordů ani paměti otázek; každý hraje výzvu jen jednou, nejvýš 20 hráčů.
+
 ## Jazyky
 
 Hra je česky, anglicky a německy. Při první návštěvě se jazyk zvolí podle prohlížeče (jinak čeština) a uloží se; v nastavení jde přepnout hned, bez načtení stránky. Rekordy ani paměť odehraných otázek se při změně jazyka neztratí – otázky mají stejné ID ve všech jazycích.
@@ -31,11 +36,17 @@ src/rozpoznavani.js společné konstanty (zóny hloubky, pomocné funkce)
 src/data.js         paměť a výběr otázek obou režimů, hodnocení odhadu, ukládání
 src/vykreslovani.js oceán na canvasu, živočichové, potápěč, loď a seskok
 src/ui.js           karta, HUD, úvodní obrazovka, nastavení, koncová karta, časový pruh
+src/slouceni.js     sloučení herních dat zařízení a účtu (sdílí ho prohlížeč i server)
+src/ucet.js         účet: přihlášení, registrace, obnova hesla, synchronizace
+src/vyzva.js        výzvy kamarádům: lobby, živé sledování soupeřů, duchové, tabulka
 src/rezimy.js       režimy Vyšší, nebo nižší? a Odhad, zvuky a přístupnost
 src/audio.js        zvuky generované v prohlížeči (Web Audio), ve výchozím stavu vypnuté
 data/higher-lower.js položky režimu Vyšší, nebo nižší? ve třech jazycích
 data/estimates.js   otázky režimu Odhad ve třech jazycích
-tests/              kontrola dat, testy režimů a střídání otázek (npm test)
+api/                serverové funkce Vercelu: auth.js (účty), sync.js (synchronizace), challenge.js (výzvy)
+api/_lib/           společný kód backendu (Redis, hesla, sezení, limity, filtr jmen) a Redis v paměti pro testy
+scripts/dev-server.js lokální server: statické soubory + /api, bez proměnných běží s Redisem v paměti
+tests/              kontrola dat, testy režimů, střídání otázek, výzev a endpointů (npm test), e2e v prohlížeči (npm run test:e2e)
 ```
 
 ### Formát dat „Vyšší, nebo nižší?“ (`data/higher-lower.js`)
@@ -66,18 +77,25 @@ kategorie (interní), jazyky (`"cs en de"`, `"cs"`, `"en de"`), otázka, skuteč
 ## Spuštění na počítači
 
 ```bash
-npm run dev          # spustí hru na lokálním serveru
-npm test             # syntaxe skriptů, kontrola dat, testy režimů a střídání otázek
+npm install
+npm run dev          # spustí hru i /api na lokálním serveru (bez proměnných s Redisem v paměti)
+npm test             # syntaxe skriptů, data, režimy, střídání otázek, výzvy, endpointy
+npm run test:e2e     # celý průběh v prohlížeči (Playwright): účty na dvou zařízeních, živá výzva, duch, prošlý kód
 ```
 
-Pak otevři adresu, kterou příkaz vypíše (obvykle http://localhost:3000).
+Pak otevři adresu, kterou příkaz vypíše (obvykle http://localhost:3000). Účty i výzvy fungují lokálně taky, data se ale po vypnutí serveru ztratí.
 
 ## Nasazení na web (Vercel, zdarma)
 
 1. Nahraj složku na GitHub (nový repozitář).
-2. Na [vercel.com](https://vercel.com) se přihlas přes GitHub → **Add New → Project** → vyber repozitář → **Deploy**. Nic dalšího nastavovat nemusíš.
-3. Hra běží na adrese typu `tvuj-projekt.vercel.app` – tu pošli kamarádům.
+2. Na [vercel.com](https://vercel.com) se přihlas přes GitHub → **Add New → Project** → vyber repozitář → **Deploy**.
+3. Pro účty a výzvy připoj v projektu **Storage → Upstash Redis** (free tier stačí). Vercel nastaví proměnné `KV_REST_API_URL` a `KV_REST_API_TOKEN`. Nepovinně přidej `CHALLENGE_SECRET` (náhodný řetězec na podepisování tokenů výzev; jinak se odvodí z tokenu Redisu). Funkce běží ve Frankfurtu (`vercel.json` → `fra1`).
+4. Hra běží na adrese typu `tvuj-projekt.vercel.app` – tu pošli kamarádům.
 
 ## Ukládání
 
-Rekordy (zvlášť pro každý režim), paměť odehraných otázek a nastavení včetně jazyka se ukládají v prohlížeči každého hráče (localStorage), ne k účtu. Safari maže data webů, které týden neotevřeš – hra proto žádá o trvalé úložiště, ale zaručené to není. Hra je čistě statická: nepotřebuje server ani API klíč.
+Rekordy (zvlášť pro každý režim), paměť odehraných otázek a nastavení včetně jazyka se ukládají v prohlížeči každého hráče (localStorage). Safari maže data webů, které týden neotevřeš – hra proto žádá o trvalé úložiště, ale zaručené to není. Přihlášenému hráči se data navíc ukládají k účtu (Upstash Redis), takže o ně nepřijde.
+
+Hesla a záchranné kódy jsou v databázi jen jako hash (scrypt se solí), přihlášení drží náhodný token v cookie `HttpOnly; Secure; SameSite=Lax` na 90 dní (v databázi jen jeho hash). Pokusy o přihlášení jsou omezené podle IP i jména.
+
+Spotřeba Redisu (free tier 500 000 příkazů měsíčně): běžná hra přihlášeného hráče ~3 příkazy (synchronizace), přihlášení/registrace ~3–5, jeden hráč v živé výzvě ~100 (polling každé 2 s = 1 příkaz na celou výzvu, průběh = 1 příkaz na odpověď).
