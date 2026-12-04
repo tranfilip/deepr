@@ -75,7 +75,7 @@ export default handler(async (req, res) => {
     if (a === "password" && !passOk(b.pass)) fail(400, "pass.len");
     await guard(r, req);
     if (!(await verifySecret(String(b.old ?? "").slice(0, PASS_MAX), me.u.ph))) fail(401, "pass.wrong");
-    if (a === "delete") { await forgetUser(r, me.key); await r.del("u:" + me.key, "d:" + me.key, "lf:" + me.key); return send(res, 200, { ok: true }, { "Set-Cookie": clearCookie() }); }
+    if (a === "delete") { await forgetUser(r, me.key); await r.del("u:" + me.key, "d:" + me.key, "lf:" + me.key, "vs:" + me.key); return send(res, 200, { ok: true }, { "Set-Cookie": clearCookie() }); }
     me.u.ph = await hashSecret(b.pass);
     const keep = me.u.ss[me.th]; me.u.ss = { [me.th]: keep }; // ostatní zařízení se odhlásí
     await r.set("u:" + me.key, JSON.stringify(me.u));

@@ -69,13 +69,14 @@ async function chShare(){const c=CHS;if(!c)return;const url=chUrl()+"?kod="+c.co
 async function chCopy(){const c=CHS.code;try{await navigator.clipboard.writeText(c);toast(tt("ch.copied"))}catch(e){toast(tt(copyText(c)?"ch.copied":"share.fail"))}}
 const chDate=x=>new Date(x).toLocaleString(LOCALE[LANG],{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
 function chLobby(){const c=CHS;if(!c)return;view=chLobby;menuBase();document.body.classList.add("chal");
- swap(`<div class="lob" style="--c:${HELPC[c.m]}"><div class="qn">${tt("ch.label")} · ${tt("mode."+c.m)}</div>
+ swap(`<div class="lob" style="--c:${HELPC[c.m]}"><div class="qn">${tt("ch.label")} · ${tt("mode."+c.m)}</div><div id="ser"></div>
  <div class="ccode" aria-label="${esc(tt("ch.code"))}: ${c.code.split("").join(" ")}">${c.code}</div><div class="cval">${tt("ch.until",{d:chDate(c.st.x)})}${c.l!==SET.lang?" · "+tt("ch.inLang",{l:LANG_LABEL[c.l][1]}):""}</div>
  <div class="row crow"><button class="btn g sm" id="lcp" type="button">${tt("ch.copy")}</button><button class="btn g sm" id="lsh" type="button">${tt("ch.share")}</button></div>
  <div class="plist" id="pl" aria-live="polite"></div><div class="lact" id="lact"></div><button class="skip out" id="lbk" type="button">${tt("ch.leave")}</button></div>`,()=>{
   $("lcp").onclick=chCopy;$("lsh").onclick=chShare;$("lbk").onclick=home;c.lact="";chLobbyUpd()})}
 // lobby se překresluje na místě (seznam hráčů a akce), bez výměny karty
 function chLobbyUpd(){const c=CHS;if(!c||view!==chLobby)return;const pl=$("pl"),la=$("lact");if(!pl||!la)return;const now=chNow(),P=c.st.P;
+ const se=$("ser"),sh=chSerHtml();if(se&&se._h!==sh){se._h=sh;se.innerHTML=sh}
  const host=P.find(p=>p.id===c.st.h),rows=P.map(p=>{const a=chAt(p,1e12,c.m,now);return`<div class="pr${p.id===c.me?" me":""}"><b>${esc(p.n)}</b>${p.id===c.me?`<span class="tag">${tt("ch.you")}</span>`:""}${p.id===c.st.h?`<span class="tag h">${tt("ch.hostTag")}</span>`:""}<span class="ps s-${a.st}">${p.s?(a.st==="play"?tt("ch.st.play"):fmt(a.d)):tt("ch.st.wait")}</span></div>`}).join("");
  const h=`<div class="pcap">${tt("ch.players",{n:P.length})}</div>${rows}${P.length<2?`<p class="anote">${tt("ch.alone")}</p>`:""}`;if(pl.innerHTML!==h)pl.innerHTML=h;
  const t0=c.st.t0,isHost=c.st.h===c.me;let k,html;
@@ -131,8 +132,8 @@ function chState(st){const c=CHS;for(const p of st.P)if(!c.seen.has(p.id)){c.see
 let chQ=[],chQT=0;
 function chNote(s){chQ.push(s);if(!chQT)chNext()}
 function chNext(){const s=chQ.shift();if(!s){chQT=0;return}toast(s);chQT=setTimeout(chNext,2700)}
-function chTick(){const c=CHS;if(!c||c.phase!=="play"||!c.start||!run)return;const tau=performance.now()-c.start,now=chNow(),my=run.pts||0,R=[];
- for(const p of c.st.P){if(p.id===c.me||!p.s)continue;const a=chAt(p,tau,c.m,now);R.push({id:p.id,n:p.n,d:a.d,st:a.st,t:a.k?p.L[a.k-1][3]:0,j:p.j,s:1,c:chCol(p.id)})}
+function chTick(){const c=CHS;if(!c||c.phase!=="play"||!c.start||!run)return;const tau=performance.now()-c.start,now=chNow(),my=run.pts||0,R=[],sw=c.st.sr&&c.st.sr.g?c.st.sr.w||{}:null,wo=id=>sw?sw[id]|0:-1;
+ for(const p of c.st.P){if(p.id===c.me||!p.s)continue;const a=chAt(p,tau,c.m,now);R.push({id:p.id,n:p.n,d:a.d,st:a.st,t:a.k?p.L[a.k-1][3]:0,j:p.j,s:1,c:chCol(p.id),w:wo(p.id)})}
  // hlášky: předjetí (oběma směry) a konec soupeře
  for(const r of R){const v=c.rv[r.id];if(v){
   if(v.d<=c.my&&r.d>my&&r.d>0)chNote(tt("ch.n.pass",{n:r.n}));else if(v.d>c.my&&r.d<my)chNote(tt("ch.n.youPass",{n:r.n}));
@@ -142,18 +143,35 @@ function chTick(){const c=CHS;if(!c||c.phase!=="play"||!c.start||!run)return;con
  // duchové: plynule klesají do své hloubky (vyhlazení v kreslení)
  const keep=new Set(R.map(r=>r.id));for(let i=RIV.length-1;i>=0;i--)if(!keep.has(RIV[i].id))RIV.splice(i,1);
  for(const r of R){let g=RIV.find(x=>x.id===r.id);if(!g){g={id:r.id,n:r.n,c:r.c,d:r.d,y:r.d,st:r.st};RIV.push(g)}g.d=r.d;g.st=r.st;g.c=r.c}
- rvPanel(R.length?R.concat({id:c.me,n:accIn()?ACC.name:SET.nick||tt("ch.you"),d:my,st:"play",me:1,t:tau,s:1,j:0,c:"#fff"}):null)}
+ rvPanel(R.length?R.concat({id:c.me,n:accIn()?ACC.name:SET.nick||tt("ch.you"),d:my,st:"play",me:1,t:tau,s:1,j:0,c:"#fff",w:wo(c.me)}):null)}
 // panel v HUD: jména, hloubka a stav, seřazeno podle hloubky; řádky se posouvají přes transform (animace předjetí)
 const RV_H=24,RVI={play:"▸",out:"✕",done:"✓",left:"✕",wait:"…"};
 function rvPanel(list){let p=$("rv");if(!list){if(p)p.classList.remove("on");return}
  if(!p){p=document.createElement("div");p.id="rv";p.className="rv glass";p.setAttribute("role","list");document.body.appendChild(p);p._r=new Map()}
  p.setAttribute("aria-label",tt("ch.panel"));const max=document.body.classList.contains("kb")?3:MOBILE?5:7,S=chRank(list);let show=S.slice(0,max);
  if(!show.some(x=>x.me)){show=S.slice(0,max-1).concat(S.find(x=>x.me))}
- const seen=new Set();show.forEach((x,i)=>{let r=p._r.get(x.id);if(!r){r=document.createElement("div");r.className="rvr"+(x.me?" me":"");r.setAttribute("role","listitem");r.innerHTML=`<i></i><b></b><span class="rvd"></span><span class="rvs"></span>`;r.style.transform=`translateY(${i*RV_H}px)`;p.appendChild(r);p._r.set(x.id,r)}
+ const seen=new Set();show.forEach((x,i)=>{let r=p._r.get(x.id);if(!r){r=document.createElement("div");r.className="rvr"+(x.me?" me":"");r.setAttribute("role","listitem");r.innerHTML=`<i></i><b></b><em class="rvw"></em><span class="rvd"></span><span class="rvs"></span>`;r.style.transform=`translateY(${i*RV_H}px)`;p.appendChild(r);p._r.set(x.id,r)}
   seen.add(x.id);const y=`translateY(${i*RV_H}px)`;if(r.style.transform!==y)r.style.transform=y;r.style.opacity="1";
-  const k=x.n+"|"+x.d+"|"+x.st+"|"+x.c;if(r._k!==k){r._k=k;r.children[0].style.background=x.c;r.children[1].textContent=x.n;r.children[2].textContent=fmt(x.d);r.children[3].textContent=RVI[x.st]||"";r.dataset.st=x.st;r.setAttribute("aria-label",`${x.n}: ${fmt(x.d)}, ${tt("ch.st."+(x.st==="left"?"out":x.st))}`)}});
+  const w=x.w>=0?x.w:-1,k=x.n+"|"+x.d+"|"+x.st+"|"+x.c+"|"+w;if(r._k!==k){r._k=k;r.children[0].style.background=x.c;r.children[1].textContent=x.n;r.children[2].textContent=w<0?"":nf(w);r.children[2].hidden=w<0;r.children[3].textContent=fmt(x.d);r.children[4].textContent=RVI[x.st]||"";r.dataset.st=x.st;r.setAttribute("aria-label",`${x.n}: ${fmt(x.d)}, ${tt("ch.st."+(x.st==="left"?"out":x.st))}${w<0?"":", "+tt("ser.wins",{k:tt("ser.title"),n:w})}`)}});
  for(const[id,r]of p._r)if(!seen.has(id)){r.style.opacity="0"}
  p.style.height=show.length*RV_H+10+"px";p.classList.add("on")}
+/* ---------- série odvet: skóre výher (počítá a ukládá server, přichází v každém stavu výzvy jako st.srr, výsledek výzvy st.dn) ---------- */
+const CROWN='<svg class="crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M5 15 3.5 7l5 3.5L12 5l3.5 5.5 5-3.5L19 15z"/></svg>';
+// hráči série podle výher; vedoucí = jediný s nejvíc výhrami
+function chSer(sr){if(!sr||!sr.g)return null;const N=sr.n||{},S=Object.keys(sr.w||{}).map(id=>({id,n:String(N[id]||"?"),w:sr.w[id]|0})).sort((a,b)=>b.w-a.w||a.n.localeCompare(b.n));
+ return{S,lead:S.length>1&&S[0].w>S[1].w?S[0].id:"",g:sr.g|0,d:sr.d|0}}
+// skóre série: dva hráči „filip 3 : 2 petr“ (já vlevo), víc hráčů = tabulka; add = komu se právě přičetla výhra (animace)
+function chSerHtml(add,big){const c=CHS,s=c&&chSer(c.st.sr);if(!s)return"";
+ const nm=x=>`<span class="srn">${x.id===s.lead?CROWN:""}<b>${esc(x.n)}</b></span>`,num=x=>`<span class="srv${x.id===add?" add":""}">${nf(x.w)}</span>`;
+ let body;if(s.S.length===2){let[a,b]=s.S;if(b.id===c.me)[a,b]=[b,a];body=`<div class="sduo" role="img" aria-label="${esc(a.n)} ${a.w} : ${b.w} ${esc(b.n)}">${nm(a)}${num(a)}<span class="srs">:</span>${num(b)}${nm(b)}</div>`}
+ else body=`<div class="stab">${s.S.map((x,i)=>`<div class="srr${x.id===c.me?" me":""}" style="--i:${i}">${nm(x)}${num(x)}</div>`).join("")}</div>`;
+ return`<div class="ser${big?" big":""}"><div class="srh">${tt("ser.title")} · ${tt("ser.games",{n:s.g})}</div>${body}<div class="srl">${s.lead?tt("ser.lead",{n:esc(s.S[0].n)}):tt("ser.tie")}${s.d?" · "+tt("riv.draws",{n:s.d}):""}</div></div>`}
+// konec výzvy: skóre série výrazně, po výsledku animace přičtení výhry vítězi (jednou)
+function chSerEnd(){const c=CHS;if(!c||c.st.P.length<2)return"";const dn=c.st.dn;
+ if(dn===null||dn===undefined)return chSerHtml("",1)+`<p class="anote spend">${tt("ser.pend")}</p>`;
+ if(!c.serAnim){c.serAnim=dn||"-";if(dn){buzz([20,40,20]);const x=window.KRILLION_SFX;if(x&&x.on)x.play("streak")}}
+ const w=dn&&chSer(c.st.sr)?.S.find(x=>x.id===dn);
+ return chSerHtml(dn,1)+`<p class="anote sres${dn?" win":""}">${dn?tt("ser.win",{n:esc(w?w.n:"")}):tt("ser.draw")}</p>`}
 /* ---------- výsledky: tabulka výzvy (obnovuje se, dokud ostatní nedohrají) a odveta ---------- */
 // řádky tabulky: můj průběh je místní (může být napřed před serverem), ostatní podle serveru
 function chRows(){const c=CHS,now=chNow();return c.st.P.map(p=>{const mine=p.id===c.me,L=mine&&c.L.length?c.L:p.L||[],a=chAt(Object.assign({},p,{L,e:mine&&c.done?1:p.e}),1e12,c.m,now);
@@ -163,12 +181,12 @@ function chTable(){const c=CHS;if(!c)return"";const R=chRank(chRows()),st=x=>x.s
  return`<div class="ctab" role="table">${R.map((x,i)=>`<div class="ctr${x.me?" me":""}" role="row" style="--i:${i}"><span class="ck" role="cell">${x.s?i+1+".":"–"}</span><b class="cn" role="cell">${esc(x.n)}${x.me?` <span class="tag">${tt("ch.you")}</span>`:""}</b><span class="cd" role="cell">${x.s?fmt(x.d):""}</span><span class="cs s-${x.st}" role="cell">${st(x)}</span></div>`).join("")}</div>
  <p class="anote ctn">${tt(live?"ch.tableWait":"ch.tableDone")}</p>`}
 const chPlace=()=>{const R=chRank(chRows()).filter(x=>x.s),i=R.findIndex(x=>x.me);return i<0||R.length<2?"":tt("ch.place",{k:i+1,n:R.length})};
-function chResUpd(){const c=CHS;if(!c)return;const t=$("ctab"),p=$("cpl"),b=$("cr");if(t){const h=chTable();if(t._h!==h){t._h=h;t.innerHTML=h}}if(p)p.textContent=chPlace();if(b)b.textContent=tt(c.st.rm&&!c.myRm?"ch.rmJoin":"ch.rematch")}
+function chResUpd(){const c=CHS;if(!c)return;const se=$("cser");if(se){const h=chSerEnd();if(se._h!==h){se._h=h;se.innerHTML=h}}const t=$("ctab"),p=$("cpl"),b=$("cr");if(t){const h=chTable();if(t._h!==h){t._h=h;t.innerHTML=h}}if(p)p.textContent=chPlace();if(b)b.textContent=tt(c.st.rm&&!c.myRm?"ch.rmJoin":"ch.rematch")}
 // výsledky bez odehrané hry v tomto zařízení (znovu otevřený kód, už odehraná výzva)
 function chResults(){const c=CHS;if(!c)return;view=chResults;menuBase();document.body.classList.add("chal");
  const me=chRows().find(x=>x.me)||{d:0};
  swap(`<div class="end chend"><div class="qn">${esc(tt("ch.endTitle",{mode:tt("mode."+c.m)}))}</div><div class="big">${fmt(me.d)}</div><div class="zone" id="cpl">${chPlace()}</div>${chEndBody()}${chEndBtns()}</div>`,()=>{chEndWire();chPoll()})}
-const chEndBody=()=>`<div id="ctab">${chTable()}</div>`;
+const chEndBody=()=>`<div id="cser">${chSerEnd()}</div><div id="ctab">${chTable()}</div>`;
 const chEndBtns=()=>`<div class="row"><button class="btn gold" id="cr" type="button">${tt(CHS.st.rm&&!CHS.myRm?"ch.rmJoin":"ch.rematch")}</button><button class="btn g" id="chm" type="button">${tt("ch.home")}</button></div>`;
 function chEndWire(){$("cr").onclick=chRematch;$("chm").onclick=home}
 // odveta: nová výzva se stejným režimem; kdo ji založí, je zakladatel, ostatní se k ní přidají ze své tabulky
