@@ -22,7 +22,7 @@ export const normCode = (s) => { const c = String(s ?? "").toUpperCase().replace
 const parse = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
 
 /* kontrola průběhu: pořadí, čas a body odpovídají pravidlům režimu (správná odpověď ve vyšší/nižší = 100 / 150 / 200 / 300 m
-   + bonus za každou 6. v řadě, chyba = −1 život a 0 m; odhad = 0–1 000 m za otázku, 10 otázek).
+   + bonus za každou 5. v řadě (délka série × 100 m), chyba = −1 život a 0 m; odhad = 0–1 000 m za otázku, 10 otázek).
    elapsed = ms od začátku hráče podle serveru (odpověď nesmí být „z budoucnosti“). Vrací kód chyby nebo null. */
 export function checkLog(m, L, e, elapsed) {
   if (!Array.isArray(L) || L.length > (m === "hl" ? HL_MAX : EST_N)) return "log.len";
@@ -35,7 +35,7 @@ export function checkLog(m, L, e, elapsed) {
     t = tt;
     if (m === "hl") {
       if (o <= 0) return "log.after";
-      if (ok) { streak++; const bonus = streak % 6 === 0 ? 300 * streak / 6 : 0; if (oo !== o || !HL_PTS.includes(dd - d - bonus)) return "log.points"; }
+      if (ok) { streak++; const bonus = streak % 5 === 0 ? streak * 100 : 0; /* série 5 → +500 m, 10 → +1 000 m… */ if (oo !== o || !HL_PTS.includes(dd - d - bonus)) return "log.points"; }
       else { streak = 0; if (oo !== o - 1 || dd !== d) return "log.points"; }
       o = oo;
     } else if (dd - d < 0 || dd - d > 1000 || oo !== 0) return "log.points";

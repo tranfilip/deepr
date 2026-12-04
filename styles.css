@@ -406,3 +406,14 @@ body.menu .rv,body:has(.stage.intro) .rv{opacity:0;visibility:hidden}
 .rvl b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
 .rvl .rsc{flex:none;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}.rvl .rsc.up{color:#8ef0c6}.rvl .rsc.dn{color:#ffb0a5}
 .rvl small{flex:none;font-size:12px;color:var(--mut);font-weight:650}
+
+/* bonus za sérii vyšší/nižší: velký krátký nápis „+500 m / Série 5!“ (jen transform a opacity), ukazatel do dalšího bonusu u plamínku */
+.sbig{position:fixed;left:50%;top:38%;padding:14px 26px;border-radius:28px;background:radial-gradient(closest-side,rgba(40,20,0,.45),transparent);z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);color:#ffd36e;text-shadow:0 0 30px rgba(255,190,60,.85),0 2px 4px rgba(60,30,0,.6);animation:sbig 1.4s cubic-bezier(.2,1.4,.4,1) both}
+.sbig b{white-space:nowrap;font-size:clamp(40px,11vw,76px);font-weight:850;line-height:1;font-variant-numeric:tabular-nums}
+.sbig span{font-size:clamp(19px,5vw,28px);font-weight:800;color:#fff3cf;margin-top:4px}
+.sbig.l3 b,.sbig.l4 b{font-size:clamp(46px,13vw,92px)}.sbig.l4{color:#ffe9a8;text-shadow:0 0 40px rgba(255,170,40,1),0 0 80px rgba(255,120,40,.6),0 2px 4px rgba(60,30,0,.6)}
+@keyframes sbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.no-anim .sbig{animation:sfade 1.2s both}@media(prefers-reduced-motion:reduce){.sbig{animation:sfade 1.2s both}}
+@keyframes sfade{0%,80%{opacity:1}100%{opacity:0}}
+.streak{position:relative}.streak .snext{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:750;line-height:1;color:rgba(255,220,160,.85);font-variant-numeric:tabular-nums;white-space:nowrap}
+.streak.off .snext{color:var(--mut)}

@@ -14,7 +14,7 @@ function swap(html,after){clearTimeout(swap.t);
 function o2(effect){const e=$("o2"),qc=(n,N)=>`<span class="qc">${Math.max(1,Math.min(n,N))}<small> / ${N}</small></span>`;
  if(run&&run.mode==="est"){e.classList.remove("low");e.innerHTML=qc(run.n,EST_N);return}
  const n=run?run.o2:3;e.innerHTML=[0,1,2].map(i=>`<i class="${i>=n?"off":""}${effect&&effect.i===i?" "+effect.c:""}"></i>`).join("");e.classList.toggle("low",n===1);
- if(run&&run.mode==="hl"){const k=run.streak||0;e.insertAdjacentHTML("beforeend",`<span class="streak${k?"":" off"}${effect&&effect.hot?" hot":""}" aria-label="${esc(tt("hud.streak",{n:k}))}">${FLAME}<b>${k}</b></span>`)}}
+ if(run&&run.mode==="hl"){const k=run.streak||0;e.insertAdjacentHTML("beforeend",`<span class="streak${k?"":" off"}${effect&&effect.hot?" hot":""}" aria-label="${esc(tt("hud.streak",{n:k}))}">${FLAME}<b>${k}</b><small class="snext" aria-hidden="true">${k%STREAK_N}/${STREAK_N}</small></span>`)}}
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
 function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm");d.classList.add("bump");setTimeout(()=>d.classList.remove("bump"),350)}target=m;
  const z=zoneIdx(m);if(z!==lastZone&&m>0){lastZone=z;setTimeout(()=>toast(zoneOf(m)),1000)}}

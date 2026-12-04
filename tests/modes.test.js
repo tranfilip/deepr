@@ -101,7 +101,7 @@ check(M.fmtU(0.171, "kg").replace(/\s/g, " ") === "171 g" && M.fmtU(8850000, "m"
 
 // 5b) body podle obtížnosti a série
 check([1, 2, 3, 4].map(M.hlPoints).join() === "100,150,200,300", "body: lehká ×1, střední ×1,5, těžká ×2, expert ×3 = " + [1, 2, 3, 4].map(M.hlPoints).join());
-check(M.streakBonus(5) === 0 && M.streakBonus(6) === 300 && M.streakBonus(12) === 600 && M.streakBonus(18) === 900 && M.streakBonus(7) === 0, "bonus série 6/12/18 = 300/600/900 m");
+check(M.streakBonus(4) === 0 && M.streakBonus(5) === 500 && M.streakBonus(10) === 1000 && M.streakBonus(15) === 1500 && M.streakBonus(20) === 2000 && M.streakBonus(6) === 0 && M.streakBonus(0) === 0, "bonus série 5/10/15/20 = 500/1 000/1 500/2 000 m");
 check(M.hlLvl(1) === 1 && M.hlLvl(4) === 1 && M.hlLvl(5) === 2 && M.hlLvl(10) === 3 && M.hlLvl(16) === 4, "cílová obtížnost: 1–4, 5–9, 10–15, 16+");
 check(M.pairLevel(Math.log(4), 1) === 1 && M.pairLevel(Math.log(1.1), 1) === 4 && M.pairLevel(Math.log(4), 3) === 3, "obtížnost páru z poměru a známosti");
 check(M.HLX.length >= 150, `překvapivých srovnání je jen ${M.HLX.length}`);
