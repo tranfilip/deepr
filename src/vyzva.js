@@ -41,7 +41,7 @@ function chWho(){if(accIn())return{};const e=$("nk"),n=(e?e.value:SET.nick||"").
 function chNew(){menuBase();view=chNew;
  swap(`<div class="chn"><div class="qn">${tt("ch.label")}</div><h2>${tt("ch.btn")}</h2><p class="anote">${tt("ch.new.d")}</p><form class="af" id="af" novalidate>${nickField()}
  <div class="modes chm">${["hl","est"].map((k,i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${HELPC[k]};--i:${i}"><span class="mt">${tt("mode."+k)}</span><span class="md">${tt("mode."+k+".d")}</span></button>`).join("")}</div>
- <p class="aerr" role="alert"></p><button type="submit" hidden></button></form><button class="skip" id="cbk" type="button">${tt("ch.back")}</button></div>`,()=>{
+ <p class="aerr" role="alert"></p><button type="submit" hidden></button></form><button class="skip back" id="cbk" type="button">${tt("ch.back")}</button></div>`,()=>{
   const er=card.querySelector(".aerr");$("cbk").onclick=home;$("af").onsubmit=e=>e.preventDefault();
   for(const b of card.querySelectorAll(".mode"))b.onclick=async()=>{if(chNew.busy)return;er.textContent="";
    try{const w=chWho();chNew.busy=1;b.classList.add("busy");chEnter(await api("/api/challenge",Object.assign({action:"create",m:b.dataset.m,l:LANG},w)))}
@@ -50,7 +50,7 @@ function chNew(){menuBase();view=chNew;
 function chCode(pre){menuBase();view=()=>chCode(($("cc")||{}).value||pre);
  swap(`<div class="chn"><div class="qn">${tt("ch.label")}</div><h2>${tt("ch.have")}</h2><p class="anote">${tt("ch.code.d")}</p>
  <form class="af" id="af" method="post" action="#" novalidate><input class="inp ccin" id="cc" name="code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="K7M4Q2" aria-label="${esc(tt("ch.code.ph"))}" value="${esc(pre||"")}">${nickField()}
- <p class="aerr" role="alert"></p><div class="row"><button class="btn" type="submit">${tt("ch.join")}</button></div></form><button class="skip" id="cbk" type="button">${tt("ch.back")}</button></div>`,()=>{
+ <p class="aerr" role="alert"></p><div class="row"><button class="btn" type="submit">${tt("ch.join")}</button></div></form><button class="skip back" id="cbk" type="button">${tt("ch.back")}</button></div>`,()=>{
   $("cbk").onclick=home;const c=$("cc");c.oninput=()=>{const v=c.value.toUpperCase();if(v!==c.value)c.value=v};
   if(!MOBILE)try{(pre&&$("nk")||c).focus({preventScroll:true})}catch(e){}
   formGo($("af"),async()=>{const code=c.value.toUpperCase().replace(/\s+/g,"");if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))throw bad(tt("err.code.bad"));
@@ -72,7 +72,7 @@ function chLobby(){const c=CHS;if(!c)return;view=chLobby;menuBase();document.bod
  swap(`<div class="lob" style="--c:${HELPC[c.m]}"><div class="qn">${tt("ch.label")} · ${tt("mode."+c.m)}</div>
  <div class="ccode" aria-label="${esc(tt("ch.code"))}: ${c.code.split("").join(" ")}">${c.code}</div><div class="cval">${tt("ch.until",{d:chDate(c.st.x)})}${c.l!==SET.lang?" · "+tt("ch.inLang",{l:LANG_LABEL[c.l][1]}):""}</div>
  <div class="row crow"><button class="btn g sm" id="lcp" type="button">${tt("ch.copy")}</button><button class="btn g sm" id="lsh" type="button">${tt("ch.share")}</button></div>
- <div class="plist" id="pl" aria-live="polite"></div><div class="lact" id="lact"></div><button class="skip" id="lbk" type="button">${tt("ch.leave")}</button></div>`,()=>{
+ <div class="plist" id="pl" aria-live="polite"></div><div class="lact" id="lact"></div><button class="skip out" id="lbk" type="button">${tt("ch.leave")}</button></div>`,()=>{
   $("lcp").onclick=chCopy;$("lsh").onclick=chShare;$("lbk").onclick=home;c.lact="";chLobbyUpd()})}
 // lobby se překresluje na místě (seznam hráčů a akce), bez výměny karty
 function chLobbyUpd(){const c=CHS;if(!c||view!==chLobby)return;const pl=$("pl"),la=$("lact");if(!pl||!la)return;const now=chNow(),P=c.st.P;

@@ -79,7 +79,7 @@ function authCard(tab,back){back=back||home;view=()=>authCard(tab,back);
   recover:[fld("an","text","username",tt("acc.name"),NAMEX)+fld("ac","text","off",tt("acc.code"),' maxlength="20" required autocapitalize="characters"')+fld("ap","password","new-password",tt("acc.newpass"),PASSX)+fld("ap2","password","new-password",tt("acc.newpass2"),PASSX),tt("acc.recover")]}[tab];
  swap(`<div class="acct"><div class="qn">${tt("brand")}</div><h2>${tt("acc.t."+tab)}</h2><p class="anote">${tab==="recover"?tt("acc.recover.d"):tt("acc.why")}</p>
  <form class="af" id="af" method="post" action="#" novalidate>${T[0]}<p class="aerr" role="alert"></p><div class="row"><button class="btn" type="submit">${T[1]}</button></div></form>
- <div class="alinks">${tab==="login"?`<button class="skip" id="al1" type="button">${tt("acc.forgot")}</button><button class="skip" id="al2" type="button">${tt("acc.toReg")}</button>`:`<button class="skip" id="al2" type="button">${tt("acc.toLogin")}</button>`}<button class="skip" id="al3" type="button">${tt("acc.back")}</button></div></div>`,()=>{
+ <div class="alinks">${tab==="login"?`<button class="skip" id="al1" type="button">${tt("acc.forgot")}</button><button class="skip" id="al2" type="button">${tt("acc.toReg")}</button>`:`<button class="skip" id="al2" type="button">${tt("acc.toLogin")}</button>`}<button class="skip back" id="al3" type="button">${tt("acc.back")}</button></div></div>`,()=>{
   const f=$("af"),a1=$("al1");if(a1)a1.onclick=()=>authCard("recover",back);$("al2").onclick=()=>authCard(tab==="login"?"register":"login",back);$("al3").onclick=back;
   if(!MOBILE)try{$("an").focus({preventScroll:true})}catch(e){}
   formGo(f,async()=>{const name=val("an").trim(),pass=val("ap");
@@ -105,14 +105,14 @@ async function accLogout(back){await accPush().catch(()=>{});try{await api("/api
 function passCard(back){view=()=>passCard(back);
  swap(`<div class="acct"><div class="qn">${esc(ACC.name)}</div><h2>${tt("acc.t.pass")}</h2>
  <form class="af" id="af" method="post" action="#" novalidate><input type="text" name="username" autocomplete="username" value="${esc(ACC.name)}" hidden>${fld("ao","password","current-password",tt("acc.oldpass"),PASSX)+fld("ap","password","new-password",tt("acc.newpass"),PASSX)+fld("ap2","password","new-password",tt("acc.newpass2"),PASSX)}
- <p class="aerr" role="alert"></p><div class="row"><button class="btn" type="submit">${tt("acc.save")}</button></div></form><button class="skip" id="al3" type="button">${tt("acc.back")}</button></div>`,()=>{
+ <p class="aerr" role="alert"></p><div class="row"><button class="btn" type="submit">${tt("acc.save")}</button></div></form><button class="skip back" id="al3" type="button">${tt("acc.back")}</button></div>`,()=>{
   $("al3").onclick=back;formGo($("af"),async()=>{const pass=val("ap");if(pass.length<6)throw bad(tt("err.pass.len"));if(pass!==val("ap2"))throw bad(tt("acc.mismatch"));
    try{await api("/api/auth",{action:"password",old:val("ao"),pass})}catch(e){if(e.status===401&&e.code==="auth.none")accGone(true);throw e}
    toast(tt("acc.changed"));back()})})}
 function deleteCard(back){view=()=>deleteCard(back);
  swap(`<div class="acct"><div class="qn">${esc(ACC.name)}</div><h2>${tt("acc.t.delete")}</h2><p class="anote warn">${tt("acc.del.d")}</p>
  <form class="af" id="af" method="post" action="#" novalidate><input type="text" name="username" autocomplete="username" value="${esc(ACC.name)}" hidden>${fld("ao","password","current-password",tt("acc.oldpass"),PASSX)}
- <p class="aerr" role="alert"></p><div class="row"><button class="btn red" type="submit">${tt("acc.del.go")}</button></div></form><button class="skip" id="al3" type="button">${tt("acc.back")}</button></div>`,()=>{
+ <p class="aerr" role="alert"></p><div class="row"><button class="btn red" type="submit">${tt("acc.del.go")}</button></div></form><button class="skip back" id="al3" type="button">${tt("acc.back")}</button></div>`,()=>{
   $("al3").onclick=back;formGo($("af"),async()=>{await api("/api/auth",{action:"delete",old:val("ao")});ACC.name="";ACC.link="";ACC.dirty=0;accSave();accPill();toast(tt("acc.deleted"));home()})})}
 // sekce „Účet“ v nastavení
 const accSection=()=>`<div class="accs"><div class="acch">${tt("acc.section")}</div>${accIn()
