@@ -96,12 +96,19 @@ function codeCard(code,back){view=()=>codeCard(code,back);
 function accountCard(){if(!accIn()){authCard("login",home);return}view=accountCard;
  swap(`<div class="acct"><div class="qn">${tt("acc.signed")}</div><h2 class="aname">${esc(ACC.name)}</h2><p class="anote">${tt(accOff?"acc.syncOff":"acc.sync")}</p>
  <p class="sstat">${tt("set.stat",{a:nf(ms.hl.runs),b:nf(ms.est.runs)})}</p>${accBtns()}<div class="row"><button class="btn" id="bk" type="button">${tt("set.done")}</button></div></div>`,()=>{accWire(accountCard);$("bk").onclick=home})}
-const accBtns=()=>`<div class="hlp accb2"><button type="button" class="chip" data-a="pass">${tt("acc.chpass")}</button><button type="button" class="chip" data-a="out">${tt("acc.logout")}</button><button type="button" class="chip red" data-a="del">${tt("acc.delete")}</button></div>`;
+const accBtns=()=>`<div class="hlp accb2"><button type="button" class="chip" data-a="riv">${tt("riv.btn")}</button><button type="button" class="chip" data-a="pass">${tt("acc.chpass")}</button><button type="button" class="chip" data-a="out">${tt("acc.logout")}</button><button type="button" class="chip red" data-a="del">${tt("acc.delete")}</button></div>`;
 // tlačítka účtu (v přehledu i v nastavení); back = obrazovka, kam se vrátit
 function accWire(back){for(const b of card.querySelectorAll("[data-a]"))b.onclick=()=>{const a=b.dataset.a;
- if(a==="pass")passCard(back);else if(a==="del")deleteCard(back);else if(a==="out")accLogout(back);else if(a==="in")authCard("login",back);else if(a==="reg")authCard("register",back)}}
+ if(a==="riv")rivCard(back);else if(a==="pass")passCard(back);else if(a==="del")deleteCard(back);else if(a==="out")accLogout(back);else if(a==="in")authCard("login",back);else if(a==="reg")authCard("register",back)}}
 async function accLogout(back){await accPush().catch(()=>{});try{await api("/api/auth",{action:"logout"})}catch(e){}
  ACC.name="";ACC.dirty=0;accSave();accPill();toast(tt("acc.out"));(back===accountCard?home:back)()}
+// „Soupeři“: bilance proti každému soupeři napříč všemi sériemi výzev (počítá server, GET /api/challenge?vs=1)
+function rivCard(back){view=()=>rivCard(back);
+ swap(`<div class="acct"><div class="qn">${esc(ACC.name)}</div><h2>${tt("riv.btn")}</h2><p class="anote">${tt("riv.d")}</p><div class="rivl" id="rivl" aria-live="polite"></div><button class="skip back" id="al3" type="button">${tt("acc.back")}</button></div>`,()=>{
+  $("al3").onclick=back;const mine=view;
+  api("/api/challenge?vs=1").then(j=>{const e=$("rivl");if(!e||view!==mine)return;const V=j.V||[];
+   e.innerHTML=V.length?V.map((v,i)=>`<div class="rvl" style="--i:${i}"><b>${esc(v.n)}</b><span class="rsc${v.w>v.l?" up":v.w<v.l?" dn":""}">${nf(v.w)} : ${nf(v.l)}</span>${v.d?`<small>${tt("riv.draws",{n:v.d})}</small>`:""}</div>`).join(""):`<p class="anote">${tt("riv.none")}</p>`})
+  .catch(e=>{if(e.status===401&&e.code==="auth.none")accGone(true);const x=$("rivl");if(x)x.innerHTML=`<p class="aerr">${esc(errText(e))}</p>`})})}
 function passCard(back){view=()=>passCard(back);
  swap(`<div class="acct"><div class="qn">${esc(ACC.name)}</div><h2>${tt("acc.t.pass")}</h2>
  <form class="af" id="af" method="post" action="#" novalidate><input type="text" name="username" autocomplete="username" value="${esc(ACC.name)}" hidden>${fld("ao","password","current-password",tt("acc.oldpass"),PASSX)+fld("ap","password","new-password",tt("acc.newpass"),PASSX)+fld("ap2","password","new-password",tt("acc.newpass2"),PASSX)}

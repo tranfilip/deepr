@@ -208,7 +208,7 @@ const gid = (n) => "g".repeat(16) + n;
     const before = R.stats.cmds;
     if (i <= 6) check((await P1.ch({ action: "prog", tok: T1, L: L1.slice(0, i), e: i === 6 ? 1 : 0 })).status === 200, "průběh Petra " + i);
     check((await P2.ch({ action: "prog", tok: T2, L: L2.slice(0, i), e: i === 7 ? 1 : 0 })).status === 200, "průběh Jany " + i);
-    progCmds = R.stats.cmds - before;
+    if (i === 5) progCmds = R.stats.cmds - before; // konec hry navíc jednou započítá výsledek (decide)
     const v = (await P1.poll(code)).json, me = v.P.find((p) => p.n === "Jana");
     check(me.L.length === i, "živé sledování: Petr vidí Janin průběh po odpovědi " + i);
   }
@@ -280,6 +280,74 @@ const gid = (n) => "g".repeat(16) + n;
   const per = Math.round(R.stats.cmds / 2);
   console.log(`Redis: výzva 2 hráčů, ${n} otázek (~2 min hry + 20 s lobby): ${R.stats.cmds} příkazů = ~${per} na hráče ${JSON.stringify(R.stats.byCmd)}`);
   check(per < 200, "spotřeba na hráče a hru pod 200 příkazů");
+}
+
+
+// 9) série odvet: skóre výher, remíza, nedohraná výzva, bilance přihlášeného hráče
+{
+  skew += 1000;
+  const Ru = device("10.4.0.1"), Ka = device("10.4.0.2"), Ev = device("10.4.0.3");
+  await Ru.auth({ action: "register", name: "Ruzena", pass: "ruzena-heslo" });
+  const LO = [[1, 100, 3, 3000], [0, 100, 2, 6000], [0, 100, 1, 9000], [0, 100, 0, 12000]];
+  const HI = [[1, 100, 3, 3000], [1, 200, 3, 6000], [0, 200, 2, 9000], [0, 200, 1, 10000], [0, 200, 0, 12000]];
+  // jedna výzva: oba začnou, pak pošlou průběh (e = dohráno)
+  async function play(t1, t2, L1, L2, e2 = 1) {
+    const b1 = (await Ru.ch({ action: "begin", tok: t1 })).json.tok, b2 = (await Ka.ch({ action: "begin", tok: t2 })).json.tok;
+    skew += 30000;
+    const r1 = await Ru.ch({ action: "prog", tok: b1, L: L1, e: 1 }), r2 = await Ka.ch({ action: "prog", tok: b2, L: L2, e: e2 });
+    check(r1.status === 200 && r2.status === 200, "série: průběh " + r1.text + r2.text);
+    return [b1, b2];
+  }
+  const c = await Ru.ch({ action: "create", m: "hl", l: "cs" }), code1 = c.json.code;
+  const j = await Ka.ch({ action: "join", c: code1, name: "Karel", gid: gid(600) });
+  check(c.json.st.sr === null && c.json.st.sid === code1, "nová výzva: série bez skóre, ID série = kód");
+  let [b1, b2] = await play(c.json.tok, j.json.tok, HI, LO);
+  let st = (await Ka.poll(code1)).json;
+  check(st.dn === "u:ruzena" && st.sr.g === 1 && st.sr.w["u:ruzena"] === 1 && st.sr.w[j.json.me] === 0, "výzva 1: vyhrála Růžena, skóre ve stejném dotazu jako stav: " + JSON.stringify(st.sr));
+  // odveta 1 (Karel vyhraje), založená až po výsledku → kopie skóre
+  const rm1 = await Ka.ch({ action: "rematch", tok: b2 });
+  check(rm1.json.st.sid === code1 && rm1.json.st.sr.g === 1, "odveta převezme skóre série");
+  const rj1 = await Ru.ch({ action: "join", c: rm1.json.code });
+  [b2, b1] = await (async () => { const [x1, x2] = await play(rj1.json.tok, rm1.json.tok, LO, HI); return [x2, x1]; })();
+  st = (await Ru.poll(rm1.json.code)).json;
+  check(st.dn === j.json.me && st.sr.g === 2 && st.sr.w["u:ruzena"] === 1 && st.sr.w[j.json.me] === 1, "výzva 2: vyhrál Karel, 1 : 1");
+  // odveta 2: založená dřív, než výsledek padne → skóre se do ní dopíše
+  const rm2 = await Ru.ch({ action: "rematch", tok: b1 });
+  const rj2 = await Ka.ch({ action: "join", c: rm2.json.code, name: "Karel", gid: gid(600) });
+  const [b1c, b2c] = await play(rm2.json.tok, rj2.json.tok, HI, LO);
+  const rm3 = await Ka.ch({ action: "rematch", tok: b2c });
+  check(rm3.json.st.sr.g === 3, "odveta 3 má skóre po třech výzvách");
+  st = (await Ka.poll(rm2.json.code)).json;
+  check(st.sr.w["u:ruzena"] === 2 && st.sr.w[j.json.me] === 1 && st.sr.d === 0, "série tří výzev: 2 : 1");
+  // remíza: stejná hloubka i čas
+  const rj3 = await Ru.ch({ action: "join", c: rm3.json.code });
+  const [b1d, b2d] = await play(rj3.json.tok, rm3.json.tok, HI, HI);
+  st = (await Ru.poll(rm3.json.code)).json;
+  check(st.dn === "" && st.sr.g === 4 && st.sr.d === 1 && st.sr.w["u:ruzena"] === 2 && st.sr.w[j.json.me] === 1, "remíza: nikdo nedostane výhru: " + JSON.stringify(st.sr));
+  check(R.dump().get("s:" + code1) && R.dump().get("s:" + code1).x - Date.now() > 7 * 864e5 - 120000, "série platí 7 dní od poslední odvety");
+  // nedohraná výzva (Karel nepošle konec) a výzva s hráčem, který se nezapojil, se nepočítají
+  const rm4 = await Ru.ch({ action: "rematch", tok: b1d }), rj4 = await Ka.ch({ action: "join", c: rm4.json.code, name: "Karel", gid: gid(600) });
+  const [b1e] = await play(rm4.json.tok, rj4.json.tok, HI, LO.slice(0, 2), 0);
+  st = (await Ru.poll(rm4.json.code)).json;
+  check(st.dn === null && st.sr.g === 4, "nedohraná výzva se nepočítá");
+  const rm5 = await Ru.ch({ action: "rematch", tok: b1e }), rj5 = await Ka.ch({ action: "join", c: rm5.json.code, name: "Karel", gid: gid(600) });
+  await Ev.ch({ action: "join", c: rm5.json.code, name: "Eva", gid: gid(601) });
+  await play(rm5.json.tok, rj5.json.tok, HI, LO);
+  st = (await Ru.poll(rm5.json.code)).json;
+  check(st.dn === null && st.sr.g === 4, "výzva s hráčem, který nezačal hrát, se nepočítá");
+  // bilance přihlášené hráčky proti Karlovi napříč sérií; host bilanci nemá
+  const vs = await Ru.call(challenge, "GET", "/api/challenge?vs=1");
+  const k = vs.json.V.find((v) => v.id === j.json.me);
+  check(vs.status === 200 && k && k.n === "Karel" && k.w === 2 && k.l === 1 && k.d === 1, "bilance přihlášeného hráče: " + vs.text);
+  check((await Ka.call(challenge, "GET", "/api/challenge?vs=1")).status === 401, "bilance jen pro přihlášené");
+  // druhá série proti stejnému soupeři se do bilance přičte
+  const n1 = await Ka.ch({ action: "create", m: "est", l: "cs", name: "Karel", gid: gid(600) }), n2 = await Ru.ch({ action: "join", c: n1.json.code });
+  const E1 = Array.from({ length: 10 }, (_, i) => [1, (i + 1) * 500, 0, (i + 1) * 2000]), E2 = Array.from({ length: 10 }, (_, i) => [1, (i + 1) * 400, 0, (i + 1) * 2000]);
+  await play(n2.json.tok, n1.json.tok, E1, E2);
+  const vs2 = (await Ru.call(challenge, "GET", "/api/challenge?vs=1")).json.V.find((v) => v.id === j.json.me);
+  check(vs2.w === 3 && vs2.l === 1 && vs2.d === 1 && (await Ru.poll(n1.json.code)).json.sr.g === 1, "bilance napříč sériemi, nová série začíná od nuly");
+  await Ru.auth({ action: "delete", old: "ruzena-heslo" });
+  check(!R.dump().get("vs:ruzena"), "smazání účtu smaže i bilanci");
 }
 
 console.log(fail ? `${fail} chyb v testech endpointů` : "Testy endpointů v pořádku (účty, synchronizace, výzvy)");

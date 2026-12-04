@@ -7,6 +7,10 @@
 //   POST /api/challenge {action:"create", m, l, name?, gid?}
 //   POST /api/challenge {action:"join", c, name?, gid?}
 //   POST /api/challenge {action:"start"|"begin"|"prog"|"rematch", tok, …}
+// Série = výzvy spojené odvetou (meta.sid = kód první výzvy). Skóre série je jeden klíč s:<SID> (JSON, viz seriesAdd);
+// jeho kopie je pole sr v hashi každé výzvy série, takže polling dál stojí jeden HGETALL. Výsledek výzvy (dn = {w: vítěz | ""})
+// se spočítá na serveru, až dohrají všichni, kdo se do výzvy zapojili (kdo nezačal nebo nedohrál, výzvu nepočítá).
+// Přihlášený hráč má vs:<jméno> = {ID soupeře: {n, w, l, d}} – celková bilance napříč sériemi (GET ?vs=1).
 // Hráč s účtem má navíc uc:<jméno> = {KÓD: konec platnosti} – podle toho smazání účtu odstraní jeho průběh ze všech výzev.
 import { randomInt } from "node:crypto";
 import { db, handler, send, fail, readJson, query, clientIp, limit, memLimit, currentUser, checkNick, sha, sign, unsign, randCode } from "./_lib/core.js";
@@ -41,12 +45,55 @@ export function checkLog(m, L, e, elapsed) {
   return null;
 }
 
+/* ---------- série a výsledek výzvy (testuje tests/api.test.js) ---------- */
+// výsledek hráče: konečná hloubka a čas poslední odpovědi
+const finalOf = (p) => { const L = Array.isArray(p.L) ? p.L : [], x = L[L.length - 1]; return { d: x ? x[1] : 0, t: x ? x[3] : 0 }; };
+// porovnání dvou hráčů: >0 = a je lepší (hlubší, při shodě kratší čas), 0 = remíza
+export const cmpRes = (a, b) => a.d - b.d || b.t - a.t;
+// vítěz výzvy z hráčů {id, d, t}: jediný nejlepší, jinak remíza ("")
+export function winnerOf(P) {
+  if (P.length < 2) return null;
+  const S = P.slice().sort((a, b) => cmpRes(b, a));
+  return cmpRes(S[0], S[1]) > 0 ? S[0].id : "";
+}
+// přičtení výsledku do skóre série: w = {hráč: výher}, n = {hráč: jméno}, g = počítaných výzev, d = remíz, c = poslední kód
+export function seriesAdd(sr, code, P, w, x) {
+  sr = sr && typeof sr === "object" ? sr : {};
+  const out = { w: Object.assign({}, sr.w), n: Object.assign({}, sr.n), g: (sr.g || 0) + 1, d: (sr.d || 0) + (w ? 0 : 1), c: code, lw: w, x: Math.max(sr.x || 0, x) };
+  for (const p of P) { out.n[p.id] = p.n; if (!(p.id in out.w)) out.w[p.id] = 0; }
+  if (w) out.w[w] = (out.w[w] || 0) + 1;
+  return out;
+}
+// po konci hráče: když už dohráli všichni zapojení, výzva se jednou (HSETNX dn) započítá do série a do bilancí přihlášených
+async function decide(r, code, now) {
+  const k = K(code), h = await r.hgetall(k), meta = h && parse(h.meta);
+  if (!meta || h.dn) return;
+  const P = [];
+  for (const f in h) if (f.startsWith("p:")) { const p = parse(h[f]); if (!p) continue; if (!p.s || !p.e) return; P.push(Object.assign({ id: f.slice(2), n: p.n, a: p.a }, finalOf(p))); }
+  const w = winnerOf(P); if (w === null) return;
+  if (!(await r.hsetnx(k, "dn", JSON.stringify({ w })))) return; // započítá jen jeden z hráčů, kteří dohráli současně
+  const sid = meta.sid || code, sk = "s:" + sid, x = Math.max(meta.x, now + TTL_S * 1000);
+  const sr = seriesAdd(parse(await r.get(sk)), code, P, w, x), js = JSON.stringify(sr);
+  await r.set(sk, js, { px: sr.x - now + 5000 });
+  await r.hset(k, { sr: js });
+  const rm = h.rm || (await r.hmget(k, ["rm"]))[0]; // odveta už existuje → uvidí nové skóre (čte se až po zápisu série, viz rematch)
+  if (rm) await r.hset(K(rm), { sr: js });
+  // bilance přihlášených hráčů proti každému soupeři (dvojice podle stejného pravidla jako vítěz)
+  for (const me of P) {
+    if (!me.a || !me.id.startsWith("u:")) continue;
+    const vk = "vs:" + me.id.slice(2), O = P.filter((o) => o.id !== me.id);
+    const cur = await r.hmget(vk, O.map((o) => o.id)), upd = {};
+    O.forEach((o, i) => { const v = parse(cur[i]) || { w: 0, l: 0, d: 0 }, c = cmpRes(me, o); v.n = o.n; v.u = now; if (c > 0) v.w++; else if (c < 0) v.l++; else v.d++; upd[o.id] = JSON.stringify(v); });
+    await r.hset(vk, upd);
+  }
+}
 // stav výzvy pro klienta (z HGETALL)
 function state(code, h, now) {
   const meta = parse(h.meta) || {}, P = [];
   for (const k in h) if (k.startsWith("p:")) { const p = parse(h[k]); if (p) P.push({ id: k.slice(2), n: p.n, a: p.a || 0, j: p.j, s: p.s || 0, L: Array.isArray(p.L) ? p.L : [], e: p.e || 0, up: p.up || 0 }); }
   P.sort((a, b) => a.j - b.j);
-  return { now, code, m: meta.m, l: meta.l, seed: meta.seed, h: meta.h, x: meta.x, t0: +h.t0 || 0, rm: h.rm || "", P };
+  const sr = parse(h.sr), dn = parse(h.dn);
+  return { now, code, m: meta.m, l: meta.l, seed: meta.seed, h: meta.h, x: meta.x, t0: +h.t0 || 0, rm: h.rm || "", sid: meta.sid || code, sr: sr ? { w: sr.w, n: sr.n, g: sr.g, d: sr.d } : null, dn: dn ? dn.w : null, P };
 }
 // kdo hraje: přihlášený hráč pod svým jménem, jinak host s přezdívkou a náhodným ID zařízení (gid zná jen jeho prohlížeč)
 async function who(r, req, b) {
@@ -70,15 +117,21 @@ export async function forgetUser(r, key, now = Date.now()) {
   await r.del("uc:" + key);
 }
 const tokFor = (code, meta, id, j, s, host) => sign({ c: code, m: meta.m, l: meta.l, x: meta.x, p: id.pid, n: id.n, a: id.a, j, s, h: host ? 1 : 0 });
-async function create(r, m, l, id, now) {
+async function create(r, m, l, id, now, sid) {
   for (let i = 0; i < 6; i++) {
     const code = randCode(6), meta = { m, l, seed: randomInt(0, 2 ** 32), h: id.pid, cr: now, x: now + TTL_S * 1000 };
+    if (sid) meta.sid = sid;
     if (!(await r.hsetnx(K(code), "meta", JSON.stringify(meta)))) continue; // kód už existuje → jiný
     const p = { n: id.n, a: id.a, j: now, s: 0, L: [], e: 0, up: now };
     await r.hset(K(code), { ["p:" + id.pid]: JSON.stringify(p) });
+    let sr = null;
+    if (sid) { // odveta: kopie skóre série do nové výzvy; série platí 7 dní od poslední odvety
+      sr = await r.get("s:" + sid);
+      if (sr) { const o = parse(sr) || {}; o.x = Math.max(o.x || 0, meta.x); sr = JSON.stringify(o); await r.set("s:" + sid, sr, { px: o.x - now + 5000 }); await r.hset(K(code), { sr }); }
+    }
     await r.expireat(K(code), Math.ceil(meta.x / 1000) + 5); // klíč žije o chvilku déle než tokeny (žádný zápis do prošlé výzvy)
     await noteUser(r, id, code, meta.x);
-    return { code, tok: tokFor(code, meta, id, now, 0, true), me: id.pid, st: state(code, { meta: JSON.stringify(meta), ["p:" + id.pid]: JSON.stringify(p) }, now) };
+    return { code, tok: tokFor(code, meta, id, now, 0, true), me: id.pid, st: state(code, { meta: JSON.stringify(meta), ["p:" + id.pid]: JSON.stringify(p), ...(sr ? { sr } : {}) }, now) };
   }
   fail(503, "busy");
 }
@@ -89,6 +142,13 @@ export default handler(async (req, res) => {
   const r = await db(), now = Date.now(), ip = clientIp(req);
   if (req.method === "GET") {
     memLimit("cg:" + ip, 120, 60000);
+    if (query(req).get("vs")) { // bilance přihlášeného hráče proti soupeřům
+      const me = await currentUser(r, req); if (!me) fail(401, "auth.none");
+      const h = await r.hgetall("vs:" + me.key) || {}, V = [];
+      for (const id in h) { const v = parse(h[id]); if (v) V.push({ id, n: String(v.n || ""), w: v.w | 0, l: v.l | 0, d: v.d | 0, u: v.u || 0 }); }
+      V.sort((a, b) => b.w + b.l + b.d - (a.w + a.l + a.d) || b.u - a.u);
+      return send(res, 200, { V: V.slice(0, 100) });
+    }
     const code = normCode(query(req).get("c")); if (!code) fail(400, "code.bad");
     const h = await r.hgetall(K(code)); if (!h || !h.meta) fail(404, "code.none");
     return send(res, 200, state(code, h, now));
@@ -143,14 +203,18 @@ export default handler(async (req, res) => {
     if (err) fail(422, err);
     const p = { n: t.n, a: t.a, j: t.j, s: t.s, L, e, up: now };
     await r.hset(k, { ["p:" + t.p]: JSON.stringify(p) });
+    if (e) await decide(r, t.c, now);
     return send(res, 200, { ok: true, now });
   }
   if (a === "rematch") { // odveta: nová výzva se stejným režimem a jazykem; kód se uloží do staré, ostatní se přidají
-    const [rm] = await r.hmget(k, ["rm"]);
+    const [rm, mj] = await r.hmget(k, ["rm", "meta"]);
     if (rm) return send(res, 200, { code: rm });
     await limit(r, "rl:c:" + ip, 30, 3600);
-    const id = { pid: t.p, n: t.n, a: t.a }, made = await create(r, t.m, t.l, id, now);
+    const id = { pid: t.p, n: t.n, a: t.a }, made = await create(r, t.m, t.l, id, now, (parse(mj) || {}).sid || t.c);
     if (!(await r.hsetnx(k, "rm", made.code))) { await r.del(K(made.code)); return send(res, 200, { code: (await r.hmget(k, ["rm"]))[0] }); }
+    // výsledek se mohl započítat mezi kopií skóre a zápisem rm → nové skóre ještě jednou
+    const sid = made.st.sid, s2 = await r.get("s:" + sid);
+    if (s2 && (!made.st.sr || (parse(s2) || {}).g !== made.st.sr.g)) { await r.hset(K(made.code), { sr: s2 }); const o = parse(s2); made.st.sr = { w: o.w, n: o.n, g: o.g, d: o.d }; }
     return send(res, 200, made);
   }
   fail(400, "action");
