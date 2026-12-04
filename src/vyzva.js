@@ -40,7 +40,7 @@ function chWho(){if(accIn())return{};const e=$("nk"),n=(e?e.value:SET.nick||"").
 // „Vyzvat kamaráda“: výběr režimu (karty jako na úvodní obrazovce), tapnutí výzvu založí
 function chNew(){menuBase();view=chNew;
  swap(`<div class="chn"><div class="qn">${tt("ch.label")}</div><h2>${tt("ch.btn")}</h2><p class="anote">${tt("ch.new.d")}</p><form class="af" id="af" novalidate>${nickField()}
- <div class="modes chm">${["hl","est"].map((k,i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${HELPC[k]};--i:${i}"><span class="mt">${tt("mode."+k)}</span><span class="md">${tt("mode."+k+".d")}</span></button>`).join("")}</div>
+ <div class="modes chm">${["hl","est"].map((k,i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${HELPC[k]};--i:${i}">${modeTitle(k,tt("mode."+k))}<span class="md">${tt("mode."+k+".d")}</span></button>`).join("")}</div>
  <p class="aerr" role="alert"></p><button type="submit" hidden></button></form><button class="skip back" id="cbk" type="button">${tt("ch.back")}</button></div>`,()=>{
   const er=card.querySelector(".aerr");$("cbk").onclick=home;$("af").onsubmit=e=>e.preventDefault();
   for(const b of card.querySelectorAll(".mode"))b.onclick=async()=>{if(chNew.busy)return;er.textContent="";
