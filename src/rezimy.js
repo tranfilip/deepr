@@ -23,12 +23,12 @@ function pickHL(i){if(busy||!run||run.mode!=="hl")return;busy=true;stopT();
  const lv=run.p.lvl,mult=HL_MULT[lv];let head;
  // texty výsledku jsou ve funkci head(): po změně jazyka je run.paint vykreslí znovu
  if(ok){const m=hlPoints(lv);run.pts+=m;run.ok++;run.streak++;run.bestStreak=Math.max(run.bestStreak,run.streak);const bonus=streakBonus(run.streak);run.pts+=bonus;setDepth(run.pts);
-  const line=()=>tt("hl.line",{l:LVN(lv),m:fmtR(mult),p:fmt(m),r:pct(r)}),k=run.streak;
+  const line=()=>tt("hl.line",{l:LVN(lv),m:fmtR(mult),p:fmt(m)}),k=run.streak;
   if(bonus){streakFx(k,bonus);o2({hot:1});head=()=>`<div class="tier" style="color:#ffd36e;text-shadow:0 0 40px #ffd36e">${tt("hl.streak",{n:k,m:fmt(bonus)})}</div><div class="sub">${tt("hl.ok")} · ${line()}</div>`}
   else{o2();burst("#8ef0c6",10+lv*6);buzz(12);const left=STREAK_N-k%STREAK_N;
    head=()=>`<div class="tier" style="color:#8ef0c6;text-shadow:0 0 34px #8ef0c688">${tt("hl.ok")}</div><div class="sub">${line()}</div>${k>=2?`<div class="sub s2">${tt("hl.toBonus",{k,n:left})}</div>`:""}`}}
  else{const lost=run.streak;run.streak=0;run.o2--;o2({i:run.o2,c:"pop"});ouch();const d=$("duel");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");const o2n=run.o2;
-  head=()=>`<div class="tier" style="color:#ffb0a5;text-shadow:0 0 30px #ff7a6a77">${tt(o2n<=0?"hl.out":i<0?"hl.time":"hl.lost")}</div><div class="sub">${i<0?tt(o2n>0?"hl.lostS":"hl.timeS"):""}${tt("hl.more",{n:esc(W.n),r:pct(r)})}${lost>=3?tt("hl.ended",{n:lost}):""}</div>`}
+  head=()=>`<div class="tier" style="color:#ffb0a5;text-shadow:0 0 30px #ff7a6a77">${tt(o2n<=0?"hl.out":i<0?"hl.time":"hl.lost")}</div><div class="sub">${i<0?tt(o2n>0?"hl.lostS":"hl.timeS"):""}${tt("hl.more",{n:esc(W.n)})}${lost>=3?tt("hl.ended",{n:lost}):""}</div>`}
  run.res.push({ok,r,lv});if(run.ch)chAnswer(ok,run.pts,run.o2);
  const P=run.p;run.paint=()=>{const pn=$("pn");pn.className="panel hlq res";pn.innerHTML=`<div>${head()}</div>`;
   const notes=P.fact?[]:a.note===b.note?[a.note]:[a.note&&`${a.n}: ${a.note}`,b.note&&`${b.n}: ${b.note}`];
