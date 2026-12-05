@@ -172,6 +172,7 @@ body:has(.stage.intro) .hud{opacity:0}
 .er .em{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
 .er .ev{grid-column:1/-1;color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}.er .ev b{color:var(--ink);font-weight:600}
 .end .skip{margin-top:14px}
+.end .erow{max-width:420px;margin-left:auto;margin-right:auto}.end .erow .btn{flex:1 1 150px;min-width:0;padding-left:14px;padding-right:14px}
 @media(max-width:560px){.elist{max-height:30vh;margin-top:10px}.er{padding:6px 0;font-size:13px}}
 /* velmi nízké telefony (iPhone SE): bez popisů režimů, aby nad kartou zbylo místo pro loď */
 @media(max-width:560px) and (max-height:620px){.md{display:none}.mode{padding:10px 14px 10px 12px}h1{font-size:40px}}

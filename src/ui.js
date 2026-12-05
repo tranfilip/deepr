@@ -110,27 +110,22 @@ function settings(){view=settings;syncSnd();const sfx=window.KRILLION_SFX,row=(k
 // adresa hry do sdíleného textu (jen veřejná, ne localhost); bez ?fps a podobných parametrů
 const GAME_URL=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|0\.0\.0\.0|\[::1\]|192\.168\.|10\.)/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,""):"";
 function copyText(t){try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}}
-// na telefonu nabídka sdílení systému, jinak schránka (a záložní kopírování přes textarea)
-function shareBtn(btn,txt){btn.onclick=async()=>{const full=GAME_URL?txt+"\n"+GAME_URL:txt;
- if(navigator.share&&MOBILE){try{await navigator.share({text:full});return}catch(e){if(e&&e.name==="AbortError")return}}
- try{await navigator.clipboard.writeText(full);toast(tt("share.copied"))}catch(e){toast(tt(copyText(full)?"share.copied2":"share.fail"))}}}
 // výsledky posledních her + jejich časy (st, stejné pořadí – podle nich se výsledky z více zařízení sloučí)
 const pushScore=(o,m)=>{o.scores=(o.scores||[]).concat(Math.round(m)).slice(-20);o.st=(Array.isArray(o.st)?o.st:[]).concat(Date.now()).slice(-20)};
-/* koncová karta: výsledek, rekord (nový / kolik chybělo), statistiky, průběh hry, sdílení. o.share(zóna, rekord) vrací text.
-   o.ch = výzva, kterou hráč právě hrál (src/vyzva.js) → místo rekordu a sdílení pořadí, živá tabulka výzvy a odveta */
+/* koncová karta: výsledek, rekord (nový / dosavadní), statistiky, průběh hry, „Ponořit se znovu“ a „Jiný režim“.
+   o.ch = výzva, kterou hráč právě hrál (src/vyzva.js) → místo rekordu pořadí, živá tabulka výzvy a odveta */
 function endCard(o){if(!o.re)view=re=>endCard(Object.assign(o.mk(),{re}));const{m,prev,ch}=o,rec=!ch&&m>prev&&m>0,z=zoneOf(m),L=o.scores.slice(-10),avg=L.length>1?L.reduce((a,b)=>a+b,0)/L.length:0;
- const badge=ch?"":rec?`<div class="rec">${tt("end.newrec")}${prev>0?`<span>${tt("end.prev",{m:fmt(prev)})}</span>`:""}</div>`:prev>0?`<div class="recn">${tt("end.rec",{m:fmt(prev),d:fmt(prev-m)})}</div>`:"";
+ const badge=ch?"":rec?`<div class="rec">${tt("end.newrec")}${prev>0?`<span>${tt("end.prev",{m:fmt(prev)})}</span>`:""}</div>`:prev>0?`<div class="recn">${tt("end.rec",{m:fmt(prev),})}</div>`:"";
  const chOn=ch&&CHS;
  swap(`<div class="end${ch?" chend":""}"><div class="qn">${esc(o.title)}</div><div class="big">${fmt(m)}</div>${chOn?`<div class="zone" id="cpl">${chPlace()}</div>`:`<div class="zone">${esc(z)}</div>`}${badge}
  ${chOn?chEndBody():""}
  <div class="stats">${o.stats.map(([k,v],i)=>`<div style="--i:${i}"><b>${v}</b><small>${k}</small></div>`).join("")}</div>${o.note||""}
  ${o.body}${ch?"":`<div class="hist">${tt("end.game",{n:nf(o.runs)})}${avg?tt("end.avg",{k:L.length,n:L.length,m:fmt(avg)}):""}</div>`}
  ${ch?(chOn?chEndBtns():`<div class="row"><button class="btn" id="chm" type="button">${tt("ch.home")}</button></div>`)
-  :`<div class="row"><button class="btn" id="nx" type="button">${tt("end.again")}</button><button class="btn g" id="cp" type="button">${tt("end.share")}</button></div>
- <button class="skip" id="md" type="button">${tt("end.other")}</button>`}</div>`,()=>{
+  :`<div class="row erow"><button class="btn" id="nx" type="button">${tt("end.again")}</button><button class="btn g" id="md" type="button">${tt("end.other")}</button></div>`}</div>`,()=>{
   if(rec&&!o.re){burst("#ffd36e",70);buzz([30,50,30,50,90])}
   if(ch){if(chOn)chEndWire();else $("chm").onclick=home;return}
-  $("nx").onclick=()=>o.again();$("md").onclick=home;shareBtn($("cp"),o.share(z,rec))});
+  $("nx").onclick=()=>o.again();$("md").onclick=home});
  if(!o.re)ascendLater()}
 // čipy průběhu hry: barva = obtížnost, ✕ = chyba
 const chip=(i,c,t,title)=>`<span style="--i:${i};${c?`background:${c}2e;box-shadow:inset 0 0 0 1.5px ${c};color:#fff`:"background:rgba(0,10,30,.25);color:rgba(255,255,255,.55)"}"${title?` title="${title}"`:""}>${t}</span>`;
