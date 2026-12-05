@@ -41,12 +41,11 @@ function streakFx(k,bonus){const lv=Math.min(4,Math.max(1,Math.round((k||5)/5)))
  if(bonus){const o=document.createElement("div");o.className="sbig l"+lv;o.setAttribute("aria-hidden","true");o.innerHTML=`<b>+${esc(fmt(bonus))}</b><span>${esc(tt("hl.streakBig",{n:k}))}</span>`;document.body.appendChild(o);setTimeout(()=>o.remove(),RM?1200:1500)}}
 function advHL(){if(!advT)return;clearTimeout(advT);advT=null;card.onclick=null;if(run.o2<=0)endHL();else askHL()}
 function endHL(){stopT();card.onclick=null;stage.classList.remove("play");const h=ms.hl,m=run.pts,prev=h.best;if(!run.ch){if(m>h.best)h.best=m;h.runs++;pushScore(h,m);saveM();accDirty()}else chFinish();
- const r0=run,okR=r0.res.filter(x=>x.ok).map(x=>x.r),tight=okR.length?Math.min(...okR):0,rs=r0.res.slice(-40),acc=r0.res.length?Math.round(r0.ok/r0.res.length*100):0;
+ const r0=run,rs=r0.res.slice(-40),acc=r0.res.length?Math.round(r0.ok/r0.res.length*100):0;
  const mk=()=>({title:r0.ch?tt("ch.endTitle",{mode:tt("mode.hl")}):tt("hl.endTitle"),m,prev,runs:h.runs,scores:h.scores,again:()=>startHL(),
   ch:r0.ch,
-  stats:[[tt("hl.st.ok"),r0.ok],[tt("hl.st.acc"),tt("pct",{n:acc})],[tt("hl.st.streak"),r0.bestStreak],[tt("hl.st.tight"),tight?pct(tight):"–"]],
-  body:`<div class="tcap">${tt("hl.legend")} ${[1,2,3,4].map(l=>`<i class="lg" style="color:${LVC[l]}">●</i> ${LANG==="de"?LVN(l):LVN(l).toLocaleLowerCase(LOCALE[LANG])}`).join(" ")} · ✕ ${tt("hl.wrong")}</div><div class="chips">${rs.map((x,i)=>chip(i,x.ok?LVC[x.lv]:"",x.ok?"✓":"✕",LVN(x.lv))).join("")}</div>`,
-  share:(z,rec)=>{const sq={1:"🟩",2:"🟦",3:"🟪",4:"🟨"};return tt("hl.share",{m:fmt(m),z,rec:rec?tt("share.rec"):"",ok:r0.ok,s:r0.bestStreak})+"\n"+rs.map(x=>x.ok?sq[x.lv]:"⬛").join("")}});
+  stats:[[tt("hl.st.ok"),r0.ok],[tt("hl.st.acc"),tt("pct",{n:acc})],[tt("hl.st.streak"),r0.bestStreak]],
+  body:`<div class="tcap">${tt("hl.legend")} ${[1,2,3,4].map(l=>`<i class="lg" style="color:${LVC[l]}">●</i> ${LANG==="de"?LVN(l):LVN(l).toLocaleLowerCase(LOCALE[LANG])}`).join(" ")} · ✕ ${tt("hl.wrong")}</div><div class="chips">${rs.map((x,i)=>chip(i,x.ok?LVC[x.lv]:"",x.ok?"✓":"✕",LVN(x.lv))).join("")}</div>`});
  endCard(Object.assign(mk(),{mk}))}
 addEventListener("keydown",e=>{if(!run||run.mode!=="hl"||!stage.classList.contains("play")||stage.classList.contains("intro")||e.metaKey||e.ctrlKey||e.altKey)return;
  if(advT&&(e.key==="Enter"||e.key===" ")){e.preventDefault();advHL();return}
@@ -105,8 +104,7 @@ function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.cla
  const mk=()=>({title:r0.ch?tt("ch.endTitle",{mode:tt("mode.est")}):tt("est.endTitle"),m,prev,runs:e.runs,scores:e.scores,again:()=>startEst(),
   ch:r0.ch,
   stats:[[tt("est.st.ex"),ex],[tt("est.st.good"),good],[tt("est.st.dev"),dev?(dev<1.05?tt("est.under5"):pct(dev)):"–"]],
-  body:`<div class="elist">${r0.res.map((x,i)=>{const T=ESTT[x.s.k];return`<div class="er" style="--i:${i}"><span class="eq">${i+1}. ${esc(x.q.q)}</span><b class="em" style="color:${T.c}">+${fmt(x.s.m)}</b><span class="ev">${tt("est.row",{g:x.g>0?esc(fmtNum(x.g)):"—",v:esc(withU(x.q.v,x.q.u))})}${x.g>0?" · "+esc(estDiff(x.g,x.q.v)):""}</span></div>`}).join("")}</div>`,
-  share:(z,rec)=>tt("est.share",{m:fmt(m),z,rec:rec?tt("share.rec"):"",ex,good})+"\n"+r0.res.map(x=>["🟨","🟩","🟦","🟪","⬛","⬛"][x.s.k]).join("")});
+  body:`<div class="elist">${r0.res.map((x,i)=>{const T=ESTT[x.s.k];return`<div class="er" style="--i:${i}"><span class="eq">${i+1}. ${esc(x.q.q)}</span><b class="em" style="color:${T.c}">+${fmt(x.s.m)}</b><span class="ev">${tt("est.row",{g:x.g>0?esc(fmtNum(x.g)):"—",v:esc(withU(x.q.v,x.q.u))})}${x.g>0?" · "+esc(estDiff(x.g,x.q.v)):""}</span></div>`}).join("")}</div>`});
  endCard(Object.assign(mk(),{mk}))}
 o2();accInit();chalStart()||home(); // účet: stáhnout data (src/ucet.js); odkaz s kódem výzvy (src/vyzva.js) otevře „Mám kód“, jinak úvodní obrazovka
 /* ---------- zvuky (src/audio.js): napojení na události hry obalem funkcí – herní logika zůstává beze změny ---------- */
