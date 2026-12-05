@@ -31,10 +31,9 @@ V:{
  nhl:["Kdo dal v NHL víc gólů?|Who scored more NHL goals?|Wer hat mehr NHL-Tore geschossen?","gólů|goals|Tore"],
  gs:["Kdo vyhrál víc grandslamů ve dvouhře?|Who won more Grand Slam singles titles?|Wer hat mehr Grand-Slam-Titel im Einzel?","titulů|titles|Titel"],
  trzby:["Který film vydělal v kinech víc?|Which film made more at the box office?|Welcher Film hat an den Kinokassen mehr eingespielt?","USD"],
- voda:["Co má větší vodní stopu na 1 kg?|Which has the bigger water footprint per kg?|Was hat den größeren Wasserfußabdruck pro kg?","l vody|l of water|l Wasser"],
+ voda:["Výroba čeho spotřebuje víc vody (na 1 kg)?|Which takes more water to produce (per kg)?|Was braucht bei der Herstellung mehr Wasser (pro kg)?","l vody|l of water|l Wasser"],
  kofein:["Co má víc kofeinu?|Which has more caffeine?|Was enthält mehr Koffein?","mg"],
  stari:["Co je starší?|Which is older?|Was ist älter?","let|years|Jahre"],
- hvezdy:["Co je dál od Země?|Which is farther from Earth?|Was ist weiter von der Erde entfernt?","světelných let|light years|Lichtjahre"],
  delka:["Co je delší?|Which is longer?|Was ist länger?","m"],
  pocet:["Čeho je víc?|Which is more?|Wovon gibt es mehr?",""],
  zlato:["Kdo má víc olympijských zlatých medailí?|Who has more Olympic gold medals?|Wer hat mehr olympische Goldmedaillen?","zlatých|golds|Gold"],
@@ -44,7 +43,6 @@ V:{
  zivot:["Které zvíře se obvykle dožívá vyššího věku?|Which animal usually lives longer?|Welches Tier lebt normalerweise länger?","let|years|Jahre"],
  brezost:["Které mládě se vyvíjí v těle matky déle?|Whose pregnancy lasts longer?|Wer ist länger trächtig?","dní|days|Tage"],
  tani:["Co taje při vyšší teplotě?|Which melts at a higher temperature?|Was schmilzt bei höherer Temperatur?","°C"],
- hustota:["Co má větší hustotu?|Which is denser?|Was hat die höhere Dichte?","g/cm³"],
  teplo:["Co je teplejší?|Which is hotter?|Was ist heißer?","°C"],
  vitc:["Co má víc vitamínu C?|Which has more vitamin C?|Was hat mehr Vitamin C?","mg na 100 g|mg per 100 g|mg pro 100 g"],
  bilk:["Co má víc bílkovin?|Which has more protein?|Was hat mehr Eiweiß?","g na 100 g|g per 100 g|g pro 100 g"],
@@ -53,12 +51,9 @@ V:{
  doba:["Co trvá déle?|Which takes longer?|Was dauert länger?","min"],
  sever:["Které město leží severněji?|Which city is farther north?|Welche Stadt liegt nördlicher?","° s. š.|° N|° N"],
  vyskam:["Které město leží výš?|Which city is higher up?|Welche Stadt liegt höher?","m n. m.|m|m ü. M."],
- gravitace:["Kde je větší gravitace?|Where is gravity stronger?|Wo ist die Schwerkraft stärker?","m/s²"],
- rotace:["Co se otočí kolem své osy pomaleji?|Which spins more slowly on its axis?|Was dreht sich langsamer um die eigene Achse?","hodin|hours|Stunden"],
  kapacita:["Co pojme víc lidí?|Which holds more people?|Wo passen mehr Menschen hinein?","lidí|people|Personen"],
  vykon:["Co má větší výkon?|Which is more powerful?|Was hat mehr Leistung?","W"],
  platidlo:["Co je na české minci nebo bankovce s vyšší hodnotou?|Which Czech coin or banknote is worth more?|Welche tschechische Münze oder Banknote ist mehr wert?","Kč|CZK|CZK"],
- obraz:["Který obraz se prodal dráž?|Which painting sold for more?|Welches Gemälde wurde teurer verkauft?","USD"],
  akvizice:["Která firma byla koupena dráž?|Which company was bought for more?|Welche Firma wurde teurer gekauft?","USD"],
  konzole:["Které konzole se prodalo víc kusů?|Which console sold more units?|Welche Konsole hat sich öfter verkauft?","kusů|units|Stück"],
  spotreba:["Co spotřebuje víc vody?|Which uses more water?|Was verbraucht mehr Wasser?","l"]
@@ -256,8 +251,8 @@ G:[
  ["Sokol stěhovavý (střemhlav)|Peregrine falcon (diving)|Wanderfalke (im Sturzflug)",320],["Gepard|Cheetah|Cheetah",110],["Pštros|Ostrich|Strauß",70],
  ["Usain Bolt (nejvyšší rychlost)|Usain Bolt (top speed)|Usain Bolt (Höchstgeschwindigkeit)",44.7],
  ["Želva obrovská|Giant tortoise|Riesenschildkröte",0.3],["Hlemýžď zahradní|Garden snail|Gefleckte Weinbergschnecke",0.05]]},
-{f:2,k:["Světlo","Zvuk ve vzduchu","Concorde","Boeing 747 (cestovní)"],h:["Voyager 1","Bugatti Chiron Super Sport","Rekord TGV"],v:"rychlost",c:"Technika",s:"rychlost|speed|Geschwindigkeit",min:1.1,l:"cs en de",i:[
- ["Světlo|Light|Licht",1079000000],["Země na oběžné dráze|Earth in its orbit|Erde auf ihrer Umlaufbahn",107000],["Voyager 1",61000],["ISS",27600],
+{f:2,k:["Světlo","Zvuk ve vzduchu","Concorde","Boeing 747 (cestovní)"],h:["Bugatti Chiron Super Sport","Rekord TGV"],v:"rychlost",c:"Technika",s:"rychlost|speed|Geschwindigkeit",min:1.1,l:"cs en de",i:[
+ ["Světlo|Light|Licht",1079000000],["Země na oběžné dráze|Earth in its orbit|Erde auf ihrer Umlaufbahn",107000],["ISS",27600],
  ["Kulka z AK-47|AK-47 bullet|Kugel aus einer AK-47",2600],["Concorde",2180],
  ["Otáčení Země na rovníku|Earth's rotation at the equator|Erdrotation am Äquator",1670],["Zvuk ve vzduchu|Sound in air|Schall in Luft",1235],
  ["Boeing 747 (cestovní)|Boeing 747 (cruising)|Boeing 747 (Reisegeschwindigkeit)",910],["Rekord TGV|TGV speed record|TGV-Rekord",574.8],
@@ -287,9 +282,9 @@ G:[
 {f:1,v:"kcal",c:"Jídlo",s:"energie na 100 g (podle receptury se liší)|energy per 100 g (varies by recipe)|Energie pro 100 g (je nach Rezept unterschiedlich)",a:1,min:1.25,l:"cs",i:[
  ["Rohlík",290]]},
 // ---------- vesmír ----------
-{f:2,k:["Slunce","Jupiter","Země","Měsíc","Mars"],h:["Ganymed","Titan"],v:"sirka",c:"Vesmír",s:"průměr tělesa (u Austrálie šířka západ–východ)|diameter (for Australia, west–east width)|Durchmesser (bei Australien Breite von West nach Ost)",min:1.05,l:"cs en de",i:[
+{f:2,k:["Slunce","Jupiter","Země","Měsíc","Mars"],v:"sirka",c:"Vesmír",s:"průměr tělesa (u Austrálie šířka západ–východ)|diameter (for Australia, west–east width)|Durchmesser (bei Australien Breite von West nach Ost)",min:1.05,l:"cs en de",i:[
  ["Slunce|Sun|Sonne",1392700],["Jupiter",139820],["Saturn",116460],["Uran|Uranus|Uranus",50724],["Neptun|Neptune|Neptun",49244],
- ["Země|Earth|Erde",12742],["Venuše|Venus|Venus",12104],["Mars",6779],["Ganymed|Ganymede|Ganymed",5268],["Titan",5150],["Merkur|Mercury|Merkur",4879],
+ ["Země|Earth|Erde",12742],["Venuše|Venus|Venus",12104],["Mars",6779],["Merkur|Mercury|Merkur",4879],
  ["Austrálie (západ–východ)|Australia (west to east)|Australien (West–Ost)",4000],["Měsíc|Moon|Mond",3475],["Pluto",2377]]},
 {f:2,k:["Země","Merkur","Mars","Jupiter"],v:"slunce",c:"Vesmír",s:"průměrná vzdálenost od Slunce|average distance from the Sun|mittlere Entfernung zur Sonne",min:1.05,l:"cs en de",i:[
  ["Merkur|Mercury|Merkur",57.9],["Venuše|Venus|Venus",108.2],["Země|Earth|Erde",149.6],["Mars",227.9],["Jupiter",778.5],["Saturn",1432],
@@ -297,10 +292,6 @@ G:[
 {f:2,k:["Země","Mars"],h:["Halleyova kometa"],v:"obeh",c:"Vesmír",s:"doba jednoho oběhu kolem Slunce|time for one orbit around the Sun|Dauer eines Umlaufs um die Sonne",min:1.05,l:"cs en de",i:[
  ["Merkur|Mercury|Merkur",88],["Venuše|Venus|Venus",225],["Země|Earth|Erde",365],["Mars",687],["Jupiter",4333],["Saturn",10759],
  ["Halleyova kometa|Halley's Comet|Halleyscher Komet",27500],["Uran|Uranus|Uranus",30687],["Neptun|Neptune|Neptun",60190],["Pluto",90560]]},
-{f:3,k:["Proxima Centauri","Polárka","Galaxie v Andromedě"],v:"hvezdy",c:"Vesmír",s:"vzdálenost od Země (u vzdálených hvězd odhad)|distance from Earth (estimated for distant stars)|Entfernung zur Erde (bei fernen Sternen geschätzt)",a:1,min:1.3,l:"cs en de",i:[
- ["Proxima Centauri",4.24],["Sirius",8.6],["Polárka|Polaris (North Star)|Polarstern",430],
- ["Střed Mléčné dráhy|Centre of the Milky Way|Zentrum der Milchstraße",26000],
- ["Velké Magellanovo mračno|Large Magellanic Cloud|Große Magellansche Wolke",160000],["Galaxie v Andromedě|Andromeda Galaxy|Andromedagalaxie",2500000]]},
 // ---------- hloubka ----------
 {f:2,k:["Mariánský příkop","Bajkal","Vrak Titanicu","Loch Ness"],v:"hloubka",c:"Příroda",s:"největší hloubka|maximum depth|größte Tiefe",a:1,min:1.08,l:"cs en de",i:[
  ["Mariánský příkop|Mariana Trench|Marianengraben",10935],["Vrak Titanicu|Wreck of the Titanic|Wrack der Titanic",3800],
@@ -404,7 +395,7 @@ G:[
  ["Sekund v hodině|Seconds in an hour|Sekunden in einer Stunde",3600],["Pokémonů 1. generace|First-generation Pokémon|Pokémon der 1. Generation",151],
  ["Zubů dospělého člověka|Adult teeth|Zähne eines Erwachsenen",32],["Mléčných zubů|Baby teeth|Milchzähne",20],
  ["Chromozomů v lidské buňce|Chromosomes in a human cell|Chromosomen in einer menschlichen Zelle",46],["Senátorů USA|US senators|US-Senatoren",100],
- ["Souhvězdí|Constellations|Sternbilder",88],["Kostí v lidské ruce i se zápěstím|Bones in the human hand and wrist|Knochen in Hand und Handgelenk",27],
+ ["Kostí v lidské ruce i se zápěstím|Bones in the human hand and wrist|Knochen in Hand und Handgelenk",27],
  ["Krčních obratlů žirafy|Neck vertebrae of a giraffe|Halswirbel einer Giraffe",7],["Nohou pavouka|Legs of a spider|Beine einer Spinne",8],
  ["Srdcí chobotnice|Hearts of an octopus|Herzen eines Kraken",3],["Planet Sluneční soustavy|Planets in the Solar System|Planeten im Sonnensystem",8],
  ["Políček ve hře Monopoly|Spaces on a Monopoly board|Felder auf dem Monopoly-Spielbrett",40],
@@ -622,20 +613,20 @@ G:[
  ["Sasko-Anhaltsko|Saxony-Anhalt|Sachsen-Anhalt",20452],["Porýní-Falc|Rhineland-Palatinate|Rheinland-Pfalz",19858],["Sasko|Saxony|Sachsen",18450],
  ["Durynsko|Thuringia|Thüringen",16202],["Šlesvicko-Holštýnsko|Schleswig-Holstein|Schleswig-Holstein",15804],["Sársko|Saarland|Saarland",2570],
  ["Hamburk|Hamburg|Hamburg",755],["Brémy (spolková země)|Bremen (state)|Bremen (Bundesland)",419]]},
-{f:2,k:["Sumatra","Jáva","Rhodos","Ibiza","Gran Canaria","Madeira","Santorini","Korfu","Krk","Capri","Velikonoční ostrov","Zanzibar"],h:["Baffinův ostrov","Sulawesi","Luzon","Hispaniola","Sachalin","Newfoundland","Bornholm","Gotland","Rujána","Elba","Hvar","Brač","Kos","Lanzarote","Mykonos"],v:"rozloha",c:"Příroda",s:"rozloha ostrova|area of the island|Fläche der Insel",min:1.08,l:"cs en de",i:[
- ["Baffinův ostrov|Baffin Island|Baffininsel",507451],["Sumatra",473481],["Honšú|Honshu|Honshū",227960],["Sulawesi",180681],
+{f:2,k:["Sumatra","Jáva","Rhodos","Ibiza","Gran Canaria","Madeira","Santorini","Korfu","Krk","Capri","Velikonoční ostrov","Zanzibar"],h:["Bornholm","Gotland","Rujána","Elba","Hvar","Brač","Kos","Lanzarote","Mykonos"],v:"rozloha",c:"Příroda",s:"rozloha ostrova|area of the island|Fläche der Insel",min:1.08,l:"cs en de",i:[
+ ["Sumatra",473481],["Honšú|Honshu|Honshū",227960],
  ["Jižní ostrov Nového Zélandu|South Island (New Zealand)|Südinsel (Neuseeland)",150437],["Jáva|Java|Java",128297],
- ["Severní ostrov Nového Zélandu|North Island (New Zealand)|Nordinsel (Neuseeland)",113729],["Luzon",109965],
- ["Newfoundland|Newfoundland|Neufundland",108860],["Hispaniola",76192],["Sachalin|Sakhalin|Sachalin",72492],["Gotland",2994],
+ ["Severní ostrov Nového Zélandu|North Island (New Zealand)|Nordinsel (Neuseeland)",113729],
+ ["Gotland",2994],
  ["Zanzibar|Zanzibar|Sansibar",1666],["Gran Canaria",1560],["Rhodos|Rhodes|Rhodos",1401],["Rujána|Rügen|Rügen",926],["Lanzarote",846],["Madeira",741],
  ["Korfu|Corfu|Korfu",611],["Bornholm",588],["Ibiza",572],["Krk",406],["Brač",395],["Hvar",297],["Kos",290],["Elba",224],
  ["Velikonoční ostrov|Easter Island|Osterinsel",164],["Mykonos",86],["Santorini",76],["Capri",10.4]]},
-{f:2,k:["Michiganské jezero","Ladožské jezero","Comské jezero","Lago Maggiore","Neziderské jezero","Attersee","Wolfgangsee"],h:["Huronské jezero","Malawi (jezero)","Velké Medvědí jezero","Velké Otročí jezero","Erijské jezero","Ontarijské jezero","Oněžské jezero","Ohridské jezero","Mondsee"],v:"rozloha",c:"Příroda",s:"plocha jezera nebo nádrže (kolísá s hladinou)|lake or reservoir surface area (varies with water level)|Fläche des Sees oder Stausees (schwankt mit dem Wasserstand)",a:1,min:1.1,l:"cs en de",i:[
+{f:2,k:["Michiganské jezero","Comské jezero","Lago Maggiore","Neziderské jezero","Attersee","Wolfgangsee"],h:["Huronské jezero","Malawi (jezero)","Erijské jezero","Ontarijské jezero","Mondsee"],v:"rozloha",c:"Příroda",s:"plocha jezera nebo nádrže (kolísá s hladinou)|lake or reservoir surface area (varies with water level)|Fläche des Sees oder Stausees (schwankt mit dem Wasserstand)",a:1,min:1.1,l:"cs en de",i:[
  ["Huronské jezero|Lake Huron|Huronsee",59600],["Michiganské jezero|Lake Michigan|Michigansee",58000],
- ["Velké Medvědí jezero|Great Bear Lake|Großer Bärensee",31000],["Malawi (jezero)|Lake Malawi|Malawisee",29600],
- ["Velké Otročí jezero|Great Slave Lake|Großer Sklavensee",27200],["Erijské jezero|Lake Erie|Eriesee",25700],
- ["Ontarijské jezero|Lake Ontario|Ontariosee",18960],["Ladožské jezero|Lake Ladoga|Ladogasee",17700],["Oněžské jezero|Lake Onega|Onegasee",9700],
- ["Ohridské jezero|Lake Ohrid|Ohridsee",358],["Neziderské jezero|Lake Neusiedl|Neusiedler See",315],["Lago Maggiore",212],
+ ["Malawi (jezero)|Lake Malawi|Malawisee",29600],
+ ["Erijské jezero|Lake Erie|Eriesee",25700],
+ ["Ontarijské jezero|Lake Ontario|Ontariosee",18960],
+ ["Neziderské jezero|Lake Neusiedl|Neusiedler See",315],["Lago Maggiore",212],
  ["Comské jezero|Lake Como|Comer See",146],["Attersee",46],["Mondsee",14],["Wolfgangsee",13]]},
 {f:2,k:["Máchovo jezero","Orlík (nádrž)","Slapy (nádrž)"],v:"rozloha",c:"Příroda",s:"plocha jezera nebo nádrže (kolísá s hladinou)|lake or reservoir surface area (varies with water level)|Fläche des Sees oder Stausees (schwankt mit dem Wasserstand)",a:1,min:1.1,l:"cs",i:[
  ["Orlík (nádrž)",27],["Slapy (nádrž)",13.9],["Máchovo jezero",2.8]]},
@@ -653,32 +644,29 @@ G:[
  ["NP Bavorský les|Bavarian Forest National Park|Nationalpark Bayerischer Wald",243],
  ["Tatranský národní park|Tatra National Park (Slovakia)|Tatra-Nationalpark (Slowakei)",738]]},
 // ---------- rozšíření: hory, stavby, řeky, hloubky ----------
-{f:2,k:["Kančendženga","Mount Rainier","Jungfrau","Eiger","Triglav","Monte Rosa (Dufourspitze)","Mount Kosciuszko","Mount Kenya","Chimborazo","Ojos del Salado"],h:["Lhoce","Makalu","Čo Oju","Dhaulágirí","Manáslu","Nanga Parbat","Annapurna","Šiša Pangma","Mount Vinson","Aoraki / Mount Cook","Dom","Weisshorn","Ortler","Musala","Hoverla","Babia hora","Großvenediger","Dachstein","Pico de Orizaba","Huascarán","Damávand","Toubkal","Ras Dašen","Mount St. Helens"],v:"hora",c:"Hory",s:"nadmořská výška vrcholu|summit elevation above sea level|Gipfelhöhe über dem Meeresspiegel",min:1.05,l:"cs en de",i:[
- ["Kančendženga|Kangchenjunga|Kangchendzönga",8586],["Lhoce|Lhotse|Lhotse",8516],["Makalu",8485],["Čo Oju|Cho Oyu|Cho Oyu",8188],
- ["Dhaulágirí|Dhaulagiri|Dhaulagiri",8167],["Manáslu|Manaslu|Manaslu",8163],["Nanga Parbat",8126],["Annapurna",8091],
- ["Šiša Pangma|Shishapangma|Shishapangma",8027],["Ojos del Salado",6893],["Huascarán",6768],["Chimborazo",6263],["Pico de Orizaba",5636],
- ["Damávand|Damavand|Damavand",5610],["Mount Kenya",5199],["Mount Vinson",4892],["Monte Rosa (Dufourspitze)",4634],["Dom",4545],["Weisshorn",4506],
- ["Ras Dašen|Ras Dashen|Ras Daschän",4550],["Mount Rainier",4392],["Toubkal",4167],["Jungfrau",4158],["Eiger",3967],["Ortler",3905],
- ["Aoraki / Mount Cook",3724],["Großvenediger",3657],["Dachstein",2995],["Musala",2925],["Triglav",2864],["Mount St. Helens",2549],
- ["Mount Kosciuszko",2228],["Hoverla|Hoverla|Howerla",2061],["Babia hora|Babia Góra|Babia Góra",1725]]},
-{f:2,k:["Ďumbier","Chopok","Kráľova hoľa","Luční hora","Bezděz","Hostýn","Velká Javořina","Kozákov"],h:["Vysoké kolo","Kotel","Keprník","Jezerní hora","Smrk (Beskydy)","Kněhyně","Poledník","Třístoličník","Ostrý","Pancíř","Velká Deštná","Javořice","Devět skal","Lovoš","Děvín (Pálava)","Tok (Brdy)"],v:"hora",c:"Česko",s:"nadmořská výška vrcholu|summit elevation above sea level|Gipfelhöhe über dem Meeresspiegel",min:1.05,l:"cs",i:[
- ["Ďumbier",2043],["Chopok",2024],["Kráľova hoľa",1946],["Luční hora",1555],["Vysoké kolo",1509],["Kotel",1435],["Keprník",1423],["Jezerní hora",1343],
- ["Poledník",1315],["Třístoličník",1312],["Ostrý",1293],["Smrk (Beskydy)",1276],["Kněhyně",1257],["Pancíř",1214],["Velká Deštná",1115],
- ["Velká Javořina",970],["Tok (Brdy)",865],["Javořice",837],["Devět skal",836],["Kozákov",744],["Hostýn",735],["Bezděz",604],["Lovoš",570],
+{f:2,k:["Kančendženga","Jungfrau","Eiger","Triglav","Monte Rosa (Dufourspitze)","Mount Kosciuszko","Mount Kenya"],h:["Lhoce","Nanga Parbat","Annapurna","Aoraki / Mount Cook","Babia hora","Großvenediger","Dachstein","Mount St. Helens"],v:"hora",c:"Hory",s:"nadmořská výška vrcholu|summit elevation above sea level|Gipfelhöhe über dem Meeresspiegel",min:1.05,l:"cs en de",i:[
+ ["Kančendženga|Kangchenjunga|Kangchendzönga",8586],["Lhoce|Lhotse|Lhotse",8516],
+ ["Nanga Parbat",8126],["Annapurna",8091],
+ ["Mount Kenya",5199],["Monte Rosa (Dufourspitze)",4634],
+ ["Jungfrau",4158],["Eiger",3967],
+ ["Aoraki / Mount Cook",3724],["Großvenediger",3657],["Dachstein",2995],["Triglav",2864],["Mount St. Helens",2549],
+ ["Mount Kosciuszko",2228],["Babia hora|Babia Góra|Babia Góra",1725]]},
+{f:2,k:["Ďumbier","Chopok","Kráľova hoľa","Luční hora","Bezděz","Hostýn","Velká Javořina","Kozákov"],h:["Velká Deštná","Javořice","Děvín (Pálava)"],v:"hora",c:"Česko",s:"nadmořská výška vrcholu|summit elevation above sea level|Gipfelhöhe über dem Meeresspiegel",min:1.05,l:"cs",i:[
+ ["Ďumbier",2043],["Chopok",2024],["Kráľova hoľa",1946],["Luční hora",1555],
+ ["Velká Deštná",1115],
+ ["Velká Javořina",970],["Javořice",837],["Kozákov",744],["Hostýn",735],["Bezděz",604],
  ["Děvín (Pálava)",549]]},
 {f:2,k:["Velký Javor (Arber)"],v:"hora",c:"Česko",s:"nadmořská výška vrcholu|summit elevation above sea level|Gipfelhöhe über dem Meeresspiegel",min:1.05,l:"cs en de",i:[
  ["Velký Javor (Arber)|Großer Arber|Großer Arber",1456]]},
-{f:2,k:["Shanghai Tower","Tokyo Skytree","CN Tower","Ostankinská věž","Willis Tower","Chrysler Building","Berlínská televizní věž","Burdž al-Arab","Svatoštěpánský dóm (Vídeň)","Vítězný oblouk (Paříž)","Koloseum"],h:["Abraj al-Bait","Lotte World Tower","Kantonská věž","Commerzbank Tower","Palác kultury a vědy (Varšava)","Donauturm (Vídeň)","Ulmský dóm","Pylon mostu Akaši-Kaikjó","Chefrenova pyramida (dnes)","Menkaureova pyramida (dnes)","Okurka (30 St Mary Axe)"],v:"vyska",c:"Stavby",s:"výška stavby (u mrakodrapů architektonická výška)|structure height (architectural height for skyscrapers)|Bauwerkshöhe (bei Wolkenkratzern architektonische Höhe)",min:1.05,l:"cs en de",i:[
- ["Tokyo Skytree",634],["Shanghai Tower",632],["Abraj al-Bait",601],["Kantonská věž|Canton Tower|Canton Tower",600],["Lotte World Tower",555],
+{f:2,k:["Shanghai Tower","Tokyo Skytree","CN Tower","Ostankinská věž","Willis Tower","Chrysler Building","Berlínská televizní věž","Burdž al-Arab","Svatoštěpánský dóm (Vídeň)","Vítězný oblouk (Paříž)","Koloseum"],h:["Palác kultury a vědy (Varšava)","Donauturm (Vídeň)","Ulmský dóm","Chefrenova pyramida (dnes)","Okurka (30 St Mary Axe)"],v:"vyska",c:"Stavby",s:"výška stavby (u mrakodrapů architektonická výška)|structure height (architectural height for skyscrapers)|Bauwerkshöhe (bei Wolkenkratzern architektonische Höhe)",min:1.05,l:"cs en de",i:[
+ ["Tokyo Skytree",634],["Shanghai Tower",632],
  ["CN Tower",553],["Ostankinská věž|Ostankino Tower|Ostankino-Turm",540],["Willis Tower",442],
  ["Berlínská televizní věž|Berlin TV Tower|Berliner Fernsehturm",368],["Burdž al-Arab|Burj al-Arab|Burj al-Arab",321],["Chrysler Building",319],
- ["Pylon mostu Akaši-Kaikjó|Akashi Kaikyō Bridge (tower)|Akashi-Kaikyō-Brücke (Pylon)",298],["Commerzbank Tower",259],
  ["Donauturm (Vídeň)|Donauturm (Vienna)|Donauturm (Wien)",252],
  ["Palác kultury a vědy (Varšava)|Palace of Culture and Science (Warsaw)|Kulturpalast (Warschau)",237],
  ["Okurka (30 St Mary Axe)|The Gherkin (30 St Mary Axe)|The Gherkin (30 St Mary Axe)",180],["Ulmský dóm|Ulm Minster|Ulmer Münster",161.5],
  ["Svatoštěpánský dóm (Vídeň)|St Stephen's Cathedral (Vienna)|Stephansdom (Wien)",136],
  ["Chefrenova pyramida (dnes)|Pyramid of Khafre (today)|Chephren-Pyramide (heute)",136.4],
- ["Menkaureova pyramida (dnes)|Pyramid of Menkaure (today)|Mykerinos-Pyramide (heute)",61],
  ["Vítězný oblouk (Paříž)|Arc de Triomphe (Paris)|Arc de Triomphe (Paris)",50],["Koloseum|Colosseum|Kolosseum",48]]},
 {f:2,k:["Týnský chrám (věže)","Katedrála sv. Bartoloměje v Plzni","Chladicí věž Temelína"],h:["Katedrála sv. Václava v Olomouci","Katedrála sv. Petra a Pavla v Brně (věže)","Hráz přehrady Dalešice"],v:"vyska",c:"Stavby",s:"výška stavby (u mrakodrapů architektonická výška)|structure height (architectural height for skyscrapers)|Bauwerkshöhe (bei Wolkenkratzern architektonische Höhe)",min:1.05,l:"cs",i:[
  ["Chladicí věž Temelína",155],["Katedrála sv. Bartoloměje v Plzni",102.3],["Katedrála sv. Václava v Olomouci",100.7],["Hráz přehrady Dalešice",100],
@@ -691,29 +679,29 @@ G:[
  ["Rýnské vodopády|Rhine Falls|Rheinfall",23]]},
 {f:1,v:"vyska",c:"Příroda",s:"výška (přibližně)|height (approx.)|Höhe (ungefähr)",a:1,min:1.15,l:"cs",i:[
  ["Pančavský vodopád",148],["Mumlavský vodopád",10]]},
-{f:2,k:["Jenisej","Žlutá řeka","Ob s Irtyšem","Paraná","Lena","Niger","Indus","Eufrat","Zambezi","Dněpr","Don","Pád","Rhôna","Ebro","Tajo","Mohan","Mosela","Inn","Tisa"],h:["Mackenzie","Yukon","Murray","Amur","Ural","Dněstr","Tigris","Douro","Sáva","Lužická Nisa"],v:"reka",c:"Příroda",s:"délka toku (zdroje se liší podle měření)|river length (sources differ by method)|Flusslänge (je nach Messung unterschiedlich)",a:1,min:1.1,l:"cs en de",i:[
- ["Jenisej|Yenisei|Jenissei",5539],["Žlutá řeka|Yellow River|Gelber Fluss",5464],["Ob s Irtyšem|Ob–Irtysh|Ob-Irtysch",5410],["Paraná",4880],
- ["Amur",4444],["Lena",4400],["Mackenzie",4241],["Niger",4180],["Yukon",3190],["Indus",3180],["Eufrat|Euphrates|Euphrat",2800],
- ["Zambezi|Zambezi|Sambesi",2574],["Murray",2508],["Ural",2428],["Dněpr|Dnieper|Dnepr",2201],["Don",1870],["Tigris",1850],
- ["Dněstr|Dniester|Dnister",1362],["Tajo|Tagus|Tajo",1007],["Sáva|Sava|Save",990],["Tisa|Tisza|Theiß",966],["Ebro",930],["Douro",897],
+{f:2,k:["Jenisej","Žlutá řeka","Ob s Irtyšem","Niger","Indus","Eufrat","Zambezi","Dněpr","Don","Pád","Rhôna","Tajo","Mohan","Mosela","Inn","Tisa"],h:["Yukon","Amur","Tigris","Sáva","Lužická Nisa"],v:"reka",c:"Příroda",s:"délka toku (zdroje se liší podle měření)|river length (sources differ by method)|Flusslänge (je nach Messung unterschiedlich)",a:1,min:1.1,l:"cs en de",i:[
+ ["Jenisej|Yenisei|Jenissei",5539],["Žlutá řeka|Yellow River|Gelber Fluss",5464],["Ob s Irtyšem|Ob–Irtysh|Ob-Irtysch",5410],
+ ["Amur",4444],["Niger",4180],["Yukon",3190],["Indus",3180],["Eufrat|Euphrates|Euphrat",2800],
+ ["Zambezi|Zambezi|Sambesi",2574],["Dněpr|Dnieper|Dnepr",2201],["Don",1870],["Tigris",1850],
+ ["Tajo|Tagus|Tajo",1007],["Sáva|Sava|Save",990],["Tisa|Tisza|Theiß",966],
  ["Rhôna|Rhône|Rhône",813],["Pád|Po|Po",652],["Mosela|Moselle|Mosel",544],["Mohan|Main|Main",524],["Inn",517],
  ["Lužická Nisa|Lusatian Neisse|Lausitzer Neiße",252]]},
 {f:2,k:["Váh","Hron","Jihlava","Malše"],h:["Radbuza","Ploučnice","Úhlava","Ostravice","Olše","Bečva"],v:"reka",c:"Příroda",s:"délka toku (zdroje se liší podle měření)|river length (sources differ by method)|Flusslänge (je nach Messung unterschiedlich)",a:1,min:1.1,l:"cs",i:[
  ["Váh",403],["Hron",298],["Jihlava",185],["Radbuza",112],["Ploučnice",106],["Úhlava",106],["Olše",99],["Malše",96],["Ostravice",65],["Bečva",61]]},
-{f:2,k:["Mrtvé moře","Středozemní moře","Černé moře","Baltské moře","Jaderské moře","Rudé moře","Vrak Bismarcku","Vrak Lusitanie","Balaton"],h:["Tonžský příkop","Kráterové jezero (Oregon)","Jezero Tahoe","Ohridské jezero","Ladožské jezero","Malawi (jezero)","Comské jezero","Lago Maggiore","Attersee","Neziderské jezero","Kolský vrt","Deep Dive Dubai (bazén)"],v:"hloubka",c:"Příroda",s:"největší hloubka|maximum depth|größte Tiefe",a:1,min:1.1,l:"cs en de",i:[
- ["Kolský vrt|Kola Superdeep Borehole|Kola-Bohrung",12262],["Tonžský příkop|Tonga Trench|Tongagraben",10820],
+{f:2,k:["Mrtvé moře","Středozemní moře","Černé moře","Baltské moře","Jaderské moře","Rudé moře","Vrak Bismarcku","Vrak Lusitanie","Balaton"],h:["Malawi (jezero)","Comské jezero","Lago Maggiore","Attersee","Neziderské jezero","Kolský vrt","Deep Dive Dubai (bazén)"],v:"hloubka",c:"Příroda",s:"největší hloubka|maximum depth|größte Tiefe",a:1,min:1.1,l:"cs en de",i:[
+ ["Kolský vrt|Kola Superdeep Borehole|Kola-Bohrung",12262],
  ["Středozemní moře|Mediterranean Sea|Mittelmeer",5267],["Vrak Bismarcku|Wreck of the Bismarck|Wrack der Bismarck",4791],
  ["Rudé moře|Red Sea|Rotes Meer",3040],["Černé moře|Black Sea|Schwarzes Meer",2212],["Jaderské moře|Adriatic Sea|Adriatisches Meer",1233],
- ["Malawi (jezero)|Lake Malawi|Malawisee",706],["Kráterové jezero (Oregon)|Crater Lake (Oregon)|Crater Lake (Oregon)",594],
- ["Jezero Tahoe|Lake Tahoe|Lake Tahoe",501],["Baltské moře|Baltic Sea|Ostsee",459],["Comské jezero|Lake Como|Comer See",425],["Lago Maggiore",372],
- ["Mrtvé moře|Dead Sea|Totes Meer",298],["Ohridské jezero|Lake Ohrid|Ohridsee",288],["Ladožské jezero|Lake Ladoga|Ladogasee",230],["Attersee",169],
+ ["Malawi (jezero)|Lake Malawi|Malawisee",706],
+ ["Baltské moře|Baltic Sea|Ostsee",459],["Comské jezero|Lake Como|Comer See",425],["Lago Maggiore",372],
+ ["Mrtvé moře|Dead Sea|Totes Meer",298],["Attersee",169],
  ["Vrak Lusitanie|Wreck of the Lusitania|Wrack der Lusitania",93],["Deep Dive Dubai (bazén)|Deep Dive Dubai (pool)|Deep Dive Dubai (Becken)",60],
  ["Balaton|Lake Balaton|Plattensee",12.2],["Neziderské jezero|Lake Neusiedl|Neusiedler See",1.8]]},
 {f:2,k:["Hranická propast"],v:"hloubka",c:"Příroda",s:"největší hloubka|maximum depth|größte Tiefe",a:1,min:1.1,l:"cs",i:[
  ["Hranická propast",473.5,"nejhlubší známá zatopená propast světa|deepest known flooded abyss in the world|tiefste bekannte überflutete Höhle der Welt"]]},
 // ---------- rozšíření: zeměpisná šířka a nadmořská výška měst ----------
-{f:1,k:["Praha","Oslo","Stockholm","Helsinki","Reykjavík","Moskva","Kodaň","Berlín","Londýn","Amsterdam","Varšava","Paříž","Vídeň","Bratislava","Budapešť","Řím","Madrid","New York","Peking","Atény","Tokio","Káhira","Dubaj"],h:["Nuuk","Anchorage","Murmansk","Tromsø","Longyearbyen","Ottawa","Seattle","Vancouver","Honolulu"],v:"sever",c:"Zeměpis",s:"zeměpisná šířka centra města (severní)|latitude of the city centre (north)|geografische Breite des Stadtzentrums (Nord)",min:1.05,l:"cs en de",i:[
- ["Praha|Prague|Prag",50.1],["Longyearbyen",78.2],["Tromsø",69.6],["Murmansk",69],["Nuuk",64.2],["Reykjavík",64.1],["Anchorage",61.2],
+{f:1,k:["Praha","Oslo","Stockholm","Helsinki","Reykjavík","Moskva","Kodaň","Berlín","Londýn","Amsterdam","Varšava","Paříž","Vídeň","Bratislava","Budapešť","Řím","Madrid","New York","Peking","Atény","Tokio","Káhira","Dubaj"],h:["Nuuk","Anchorage","Murmansk","Tromsø","Ottawa","Seattle","Vancouver","Honolulu"],v:"sever",c:"Zeměpis",s:"zeměpisná šířka centra města (severní)|latitude of the city centre (north)|geografische Breite des Stadtzentrums (Nord)",min:1.05,l:"cs en de",i:[
+ ["Praha|Prague|Prag",50.1],["Tromsø",69.6],["Murmansk",69],["Nuuk",64.2],["Reykjavík",64.1],["Anchorage",61.2],
  ["Helsinki",60.2],["Oslo",59.9],["Petrohrad|Saint Petersburg|Sankt Petersburg",59.9],["Stockholm",59.3],["Edinburgh",56],
  ["Moskva|Moscow|Moskau",55.8],["Kodaň|Copenhagen|Kopenhagen",55.7],["Hamburk|Hamburg|Hamburg",53.6],["Dublin",53.3],["Berlín|Berlin|Berlin",52.5],
  ["Amsterdam",52.4],["Varšava|Warsaw|Warschau",52.2],["Londýn|London|London",51.5],["Kyjev|Kyiv|Kiew",50.5],["Vancouver",49.3],
@@ -770,13 +758,11 @@ G:[
  ["Tužková baterie AA|AA battery|AA-Batterie",0.023],["Kreditní karta|Credit card|Kreditkarte",0.005],
  ["List papíru A4|Sheet of A4 paper|Blatt A4-Papier",0.005],["Kapka vody|Drop of water|Wassertropfen",0.00005],
  ["Zrnko rýže|Grain of rice|Reiskorn",0.00002]]},
-{f:1,h:["Pakůň","Vidloroh americký","Orel skalní (střemhlav)","Žralok mako","Lenochod"],v:"rychlost",c:"Zvířata",s:"nejvyšší rychlost (přibližně)|top speed (approx.)|Höchstgeschwindigkeit (ungefähr)",a:1,min:1.25,l:"cs en de",i:[
- ["Orel skalní (střemhlav)|Golden eagle (diving)|Steinadler (im Sturzflug)",240],["Vidloroh americký|Pronghorn|Gabelbock",88],
+{f:1,h:["Pakůň","Orel skalní (střemhlav)","Žralok mako","Lenochod"],v:"rychlost",c:"Zvířata",s:"nejvyšší rychlost (přibližně)|top speed (approx.)|Höchstgeschwindigkeit (ungefähr)",a:1,min:1.25,l:"cs en de",i:[
+ ["Orel skalní (střemhlav)|Golden eagle (diving)|Steinadler (im Sturzflug)",240],
  ["Pakůň|Wildebeest|Gnu",80],["Žralok mako|Shortfin mako shark|Kurzflossen-Mako",70],["Zajíc polní|European hare|Feldhase",70],["Zebra",65],
  ["Žirafa|Giraffe|Giraffe",60],["Vlk|Wolf|Wolf",60],["Kosatka|Orca|Schwertwal",56],["Liška|Fox|Fuchs",50],["Emu",50],["Lenochod|Sloth|Faultier",0.24]]},
-{f:1,k:["Titanic (nejvyšší rychlost)","Eurostar","Boeing 737 (cestovní)","Výtah v Burdž Chalífa","Eskalátor"],h:["Sonda Parker Solar Probe (rekord)"],v:"rychlost",c:"Technika",s:"rychlost (přibližně)|speed (approx.)|Geschwindigkeit (ungefähr)",a:1,min:1.2,l:"cs en de",i:[
- ["Sonda Parker Solar Probe (rekord)|Parker Solar Probe (record)|Parker Solar Probe (Rekord)",692000],
- ["Úniková rychlost ze Země|Earth's escape velocity|Fluchtgeschwindigkeit der Erde",40320],
+{f:1,k:["Titanic (nejvyšší rychlost)","Eurostar","Boeing 737 (cestovní)","Výtah v Burdž Chalífa","Eskalátor"],v:"rychlost",c:"Technika",s:"rychlost (přibližně)|speed (approx.)|Geschwindigkeit (ungefähr)",a:1,min:1.2,l:"cs en de",i:[
  ["Kulka z pistole (9 mm)|Pistol bullet (9 mm)|Pistolenkugel (9 mm)",1300],
  ["Boeing 737 (cestovní)|Boeing 737 (cruising)|Boeing 737 (Reisegeschwindigkeit)",840],["Eurostar",300],
  ["Podání v tenise (rekord)|Tennis serve (record)|Tennisaufschlag (Rekord)",263],
@@ -825,8 +811,8 @@ G:[
  ["Paprika (červená)|Red pepper|Rote Paprika",31],["Meloun vodní|Watermelon|Wassermelone",30],["Citron|Lemon|Zitrone",29],
  ["Kedluben|Kohlrabi|Kohlrabi",27],["Zelí|Cabbage|Weißkohl",25],["Květák|Cauliflower|Blumenkohl",25],["Špenát|Spinach|Spinat",23],
  ["Žampiony|Mushrooms|Champignons",22],["Cuketa|Courgette|Zucchini",17],["Ředkvička|Radish|Radieschen",16]]},
-{f:1,k:["Šípky","Černý rybíz","Červená paprika","Kiwi","Brokolice","Jahody","Pomeranč","Citron","Jablko","Banán","Brambory","Rajče","Zelí","Kysané zelí","Petržel (nať)","Okurka","Mrkev"],h:["Acerola","Guava","Papája","Kapusta kadeřavá","Kedluben"],v:"vitc",c:"Jídlo",s:"vitamín C v syrové potravině (USDA, přibližně; liší se podle odrůdy)|vitamin C in the raw food (USDA, approx.; varies by variety)|Vitamin C im rohen Lebensmittel (USDA, ungefähr; je nach Sorte)",a:1,min:1.15,l:"cs en de",i:[
- ["Acerola",1678],["Šípky|Rose hips|Hagebutten",426],["Guava|Guava|Guave",228],["Žlutá paprika|Yellow pepper|Gelbe Paprika",184],
+{f:1,k:["Šípky","Černý rybíz","Červená paprika","Kiwi","Brokolice","Jahody","Pomeranč","Citron","Jablko","Banán","Brambory","Rajče","Zelí","Kysané zelí","Petržel (nať)","Okurka","Mrkev"],h:["Papája","Kapusta kadeřavá","Kedluben"],v:"vitc",c:"Jídlo",s:"vitamín C v syrové potravině (USDA, přibližně; liší se podle odrůdy)|vitamin C in the raw food (USDA, approx.; varies by variety)|Vitamin C im rohen Lebensmittel (USDA, ungefähr; je nach Sorte)",a:1,min:1.15,l:"cs en de",i:[
+ ["Šípky|Rose hips|Hagebutten",426],["Žlutá paprika|Yellow pepper|Gelbe Paprika",184],
  ["Černý rybíz|Blackcurrants|Schwarze Johannisbeeren",181],["Petržel (nať)|Parsley|Petersilie",133],["Červená paprika|Red pepper|Rote Paprika",128],
  ["Kapusta kadeřavá|Kale|Grünkohl",120],["Kiwi",93],["Brokolice|Broccoli|Brokkoli",89],["Růžičková kapusta|Brussels sprouts|Rosenkohl",85],
  ["Zelená paprika|Green pepper|Grüne Paprika",80],["Kedluben|Kohlrabi|Kohlrabi",62],["Papája|Papaya|Papaya",61],["Jahody|Strawberries|Erdbeeren",59],
@@ -836,8 +822,8 @@ G:[
  ["Kysané zelí|Sauerkraut|Sauerkraut",15],["Rajče|Tomato|Tomate",14],["Avokádo|Avocado|Avocado",10],["Borůvky|Blueberries|Heidelbeeren",9.7],
  ["Banán|Banana|Banane",8.7],["Meloun vodní|Watermelon|Wassermelone",8.1],["Cibule|Onion|Zwiebel",7.4],["Mrkev|Carrot|Karotte",5.9],
  ["Jablko|Apple|Apfel",4.6],["Hroznové víno|Grapes|Weintrauben",3.2],["Okurka|Cucumber|Gurke",2.8]]},
-{f:1,k:["Parmazán","Vejce","Kuřecí prsa (syrová)","Mléko","Rýže (syrová)","Brambory","Banán","Jablko","Ovesné vločky","Mandle","Losos","Tvaroh"],h:["Spirulina (sušená)","Sója (suchá)","Sušené hovězí (jerky)","Krevety","Chia semínka","Řecký jogurt"],v:"bilk",c:"Jídlo",s:"bílkoviny ve 100 g (USDA, přibližně)|protein per 100 g (USDA, approx.)|Eiweiß pro 100 g (USDA, ungefähr)",a:1,min:1.15,l:"cs en de",i:[
- ["Spirulina (sušená)|Spirulina (dried)|Spirulina (getrocknet)",57.5],["Sója (suchá)|Soybeans (dry)|Sojabohnen (getrocknet)",36.5],
+{f:1,k:["Parmazán","Vejce","Kuřecí prsa (syrová)","Mléko","Rýže (syrová)","Brambory","Banán","Jablko","Ovesné vločky","Mandle","Losos","Tvaroh"],h:["Sója (suchá)","Sušené hovězí (jerky)","Krevety","Chia semínka","Řecký jogurt"],v:"bilk",c:"Jídlo",s:"bílkoviny ve 100 g (USDA, přibližně)|protein per 100 g (USDA, approx.)|Eiweiß pro 100 g (USDA, ungefähr)",a:1,min:1.15,l:"cs en de",i:[
+ ["Sója (suchá)|Soybeans (dry)|Sojabohnen (getrocknet)",36.5],
  ["Parmazán|Parmesan|Parmesan",35.8],["Sušené hovězí (jerky)|Beef jerky|Beef jerky",33],["Dýňová semínka|Pumpkin seeds|Kürbiskerne",30],
  ["Ementál|Emmental|Emmentaler",27],["Čočka (suchá)|Lentils (dry)|Linsen (getrocknet)",24.6],
  ["Kuřecí prsa (syrová)|Chicken breast (raw)|Hähnchenbrust (roh)",22.5],["Mozzarella",22],["Mandle|Almonds|Mandeln",21.2],
@@ -990,45 +976,25 @@ G:[
 {f:2,k:["Prodaná nevěsta","Máj (Mácha)","Babička (Němcová)","Kytice (Erben)","Švejk (první díl)","Rychlé šípy (komiks)","Čtyřlístek","Sokol","Velká pardubická (první)"],h:["Spartakiáda (první)"],v:"stari",c:"Kultura",s:"rok vzniku, vydání nebo prvního ročníku|year created, released or first held|Jahr der Entstehung, Veröffentlichung oder ersten Austragung",min:1.08,y:1,l:"cs",i:[
  ["Máj (Mácha)",1836],["Kytice (Erben)",1853],["Babička (Němcová)",1855],["Sokol",1862],["Prodaná nevěsta",1866],["Velká pardubická (první)",1874],
  ["Švejk (první díl)",1921],["Rychlé šípy (komiks)",1938],["Spartakiáda (první)",1955],["Čtyřlístek",1969]]},
-{f:3,k:["Teorie relativity (speciální)","O vzniku druhů (Darwin)","Periodická tabulka prvků","Objev struktury DNA","Objev Pluta","Snímek černé díry"],v:"stari",c:"Věda",s:"rok objevu nebo publikace|year discovered or published|Jahr der Entdeckung oder Veröffentlichung",min:1.08,y:1,l:"cs en de",i:[
- ["Objev Uranu|Discovery of Uranus|Entdeckung des Uranus",1781],["První očkování (Jenner)|First vaccination (Jenner)|Erste Impfung (Jenner)",1796],
- ["Objev Neptunu|Discovery of Neptune|Entdeckung des Neptun",1846],
+{f:3,k:["O vzniku druhů (Darwin)","Objev struktury DNA"],v:"stari",c:"Věda",s:"rok objevu nebo publikace|year discovered or published|Jahr der Entdeckung oder Veröffentlichung",min:1.08,y:1,l:"cs en de",i:[
+ ["První očkování (Jenner)|First vaccination (Jenner)|Erste Impfung (Jenner)",1796],
  ["O vzniku druhů (Darwin)|On the Origin of Species (Darwin)|Über die Entstehung der Arten (Darwin)",1859],
- ["Mendelovy zákony dědičnosti|Mendel's laws of inheritance|Mendelsche Regeln",1866],
- ["Periodická tabulka prvků|Periodic table|Periodensystem der Elemente",1869],
- ["Teorie relativity (speciální)|Special relativity|Spezielle Relativitätstheorie",1905],["Objev Pluta|Discovery of Pluto|Entdeckung des Pluto",1930],
- ["Objev struktury DNA|Discovery of the structure of DNA|Entdeckung der DNA-Struktur",1953],
- ["Přečtení lidského genomu (dokončení)|Human Genome Project (completed)|Humangenomprojekt (abgeschlossen)",2003],
- ["Objev Higgsova bosonu|Discovery of the Higgs boson|Entdeckung des Higgs-Bosons",2012],
- ["První zachycené gravitační vlny|First detection of gravitational waves|Erster Nachweis von Gravitationswellen",2015],
- ["Snímek černé díry|First image of a black hole|Erstes Bild eines Schwarzen Lochs",2019]]},
+ ["Objev struktury DNA|Discovery of the structure of DNA|Entdeckung der DNA-Struktur",1953]]},
 // ---------- rozšíření: věda a vesmír ----------
-{f:2,k:["Wolfram","Železo","Měď","Zlato","Stříbro","Hliník","Olovo","Cín","Platina","Titan","Kuchyňská sůl"],h:["Nikl","Křemík","Hořčík","Zinek","Síra","Sodík","Gallium","Cesium"],v:"tani",c:"Věda",s:"teplota tání při normálním tlaku|melting point at standard pressure|Schmelzpunkt bei Normaldruck",min:1.05,l:"cs en de",i:[
- ["Wolfram|Tungsten|Wolfram",3422],["Platina|Platinum|Platin",1768],["Titan",1668],["Železo|Iron|Eisen",1538],["Nikl|Nickel|Nickel",1455],
- ["Křemík|Silicon|Silizium",1414],["Měď|Copper|Kupfer",1085],["Zlato|Gold|Gold",1064],["Stříbro|Silver|Silber",962],
- ["Kuchyňská sůl|Table salt|Kochsalz",801],["Hliník|Aluminium|Aluminium",660],["Hořčík|Magnesium|Magnesium",650],["Zinek|Zinc|Zink",420],
- ["Olovo|Lead|Blei",327],["Cín|Tin|Zinn",232],["Síra|Sulphur|Schwefel",115],["Sodík|Sodium|Natrium",98],
- ["Gallium",29.8,"roztaje v dlani|melts in your hand|schmilzt in der Hand"],["Cesium|Caesium|Caesium",28.5]]},
+{f:2,k:["Železo","Měď","Zlato","Stříbro","Hliník","Olovo","Cín","Platina","Kuchyňská sůl"],h:["Zinek"],v:"tani",c:"Věda",s:"teplota tání při normálním tlaku|melting point at standard pressure|Schmelzpunkt bei Normaldruck",min:1.05,l:"cs en de",i:[
+ ["Platina|Platinum|Platin",1768],["Železo|Iron|Eisen",1538],
+ ["Měď|Copper|Kupfer",1085],["Zlato|Gold|Gold",1064],["Stříbro|Silver|Silber",962],
+ ["Kuchyňská sůl|Table salt|Kochsalz",801],["Hliník|Aluminium|Aluminium",660],["Zinek|Zinc|Zink",420],
+ ["Olovo|Lead|Blei",327],["Cín|Tin|Zinn",232]]},
 {f:1,v:"tani",c:"Věda",s:"teplota tání (přibližně, liší se podle složení)|melting point (approx.; depends on composition)|Schmelzpunkt (ungefähr; je nach Zusammensetzung)",a:1,min:1.15,l:"cs en de",i:[
  ["Ocel|Steel|Stahl",1450],["Včelí vosk|Beeswax|Bienenwachs",63],["Parafín (svíčka)|Paraffin wax (candle)|Paraffin (Kerze)",60],
  ["Čokoláda|Chocolate|Schokolade",34],["Máslo|Butter|Butter",33]]},
-{f:2,k:["Zlato","Olovo","Stříbro","Měď","Železo","Hliník","Voda","Led","Olivový olej","Rtuť","Vzduch","Helium","Diamant","Sklo","Beton","Benzín","Med (včelí)","Korek","Balsa"],h:["Osmium","Uran","Wolfram","Zinek","Titan","Etanol (líh)","Pěnový polystyren"],v:"hustota",c:"Věda",s:"hustota při pokojové teplotě (u přírodních materiálů přibližně)|density at room temperature (approx. for natural materials)|Dichte bei Raumtemperatur (bei Naturstoffen ungefähr)",min:1.08,l:"cs en de",i:[
- ["Osmium",22.59],["Platina|Platinum|Platin",21.45],["Zlato|Gold|Gold",19.3],["Wolfram|Tungsten|Wolfram",19.25],["Uran|Uranus|Uranus",19.1],
- ["Rtuť|Mercury (element)|Quecksilber",13.53],["Olovo|Lead|Blei",11.34],["Stříbro|Silver|Silber",10.49],["Měď|Copper|Kupfer",8.96],
- ["Železo|Iron|Eisen",7.87],["Zinek|Zinc|Zink",7.14],["Země (průměr)|Earth (average)|Erde (Durchschnitt)",5.51],["Titan",4.51],
- ["Diamant|Diamond|Diamant",3.51],["Hliník|Aluminium|Aluminium",2.7],["Sklo|Glass|Glas",2.5],["Beton|Concrete|Beton",2.4],
- ["Kuchyňská sůl|Table salt|Kochsalz",2.16],["Cukr|Sugar|Zucker",1.59],["Med (včelí)|Honey|Honig",1.42],
- ["Slunce (průměr)|Sun (average)|Sonne (Durchschnitt)",1.41],["Mořská voda|Seawater|Meerwasser",1.025],["Voda|Water|Wasser",1],["Led|Ice|Eis",0.917],
- ["Olivový olej|Olive oil|Olivenöl",0.91],["Etanol (líh)|Ethanol|Ethanol",0.789],["Benzín|Petrol|Benzin",0.74],
- ["Saturn (průměr)|Saturn (average)|Saturn (Durchschnitt)",0.687],["Korek|Cork|Kork",0.24],["Balsa|Balsa wood|Balsaholz",0.15],
- ["Pěnový polystyren|Polystyrene foam|Styropor",0.03],["Vzduch|Air|Luft",0.0012],["Helium",0.00018]]},
-{f:1,k:["Blesk","Povrch Slunce","Povrch Venuše","Vroucí voda","Lidské tělo","Sauna","Plamen svíčky (nejteplejší místo)","Čedičová láva","Trouba při pečení pizzy"],h:["Jádro Slunce","Zemské jádro (střed)","Povrch Merkuru (denní strana)","Pasterizace mléka"],v:"teplo",c:"Věda",s:"teplota (přibližně)|temperature (approx.)|Temperatur (ungefähr)",a:1,min:1.15,l:"cs en de",i:[
+{f:1,k:["Blesk","Povrch Slunce","Povrch Venuše","Vroucí voda","Lidské tělo","Sauna","Plamen svíčky (nejteplejší místo)","Čedičová láva","Trouba při pečení pizzy"],h:["Jádro Slunce","Zemské jádro (střed)","Pasterizace mléka"],v:"teplo",c:"Věda",s:"teplota (přibližně)|temperature (approx.)|Temperatur (ungefähr)",a:1,min:1.15,l:"cs en de",i:[
  ["Jádro Slunce|Core of the Sun|Sonnenkern",15000000],["Blesk|Lightning|Blitz",30000],["Povrch Slunce|Surface of the Sun|Sonnenoberfläche",5500],
  ["Zemské jádro (střed)|Earth's core (centre)|Erdkern (Zentrum)",5200],
  ["Vlákno klasické žárovky|Filament of an incandescent bulb|Glühfaden einer Glühbirne",2500],
  ["Plamen svíčky (nejteplejší místo)|Candle flame (hottest part)|Kerzenflamme (heißeste Stelle)",1400],["Čedičová láva|Basaltic lava|Basaltlava",1150],
  ["Povrch Venuše|Surface of Venus|Venusoberfläche",464],
- ["Povrch Merkuru (denní strana)|Surface of Mercury (day side)|Merkuroberfläche (Tagseite)",430],
  ["Trouba při pečení pizzy|Oven when baking pizza|Backofen beim Pizzabacken",250],["Vroucí voda|Boiling water|Kochendes Wasser",100],
  ["Kávovar (voda pro espresso)|Espresso machine (brewing water)|Espressomaschine (Brühwasser)",92],["Sauna",90],
  ["Pasterizace mléka|Milk pasteurisation|Pasteurisierung von Milch",72],
@@ -1036,45 +1002,27 @@ G:[
  ["Lidské tělo|Human body|Menschlicher Körper",37]]},
 {f:1,h:["Vřídlo v Karlových Varech"],v:"teplo",c:"Věda",s:"teplota (přibližně)|temperature (approx.)|Temperatur (ungefähr)",a:1,min:1.15,l:"cs",i:[
  ["Vřídlo v Karlových Varech",73],["Nejvyšší naměřená teplota v Česku",40.4]]},
-{f:2,k:["Slunce","Jupiter","Saturn","Země","Mars","Měsíc","Pluto","Venuše"],h:["Io","Titan","Europa","Ceres"],v:"gravitace",c:"Vesmír",s:"tíhové zrychlení na povrchu (u plynných planet v úrovni mraků)|surface gravity (at cloud tops for gas giants)|Schwerebeschleunigung an der Oberfläche (bei Gasplaneten an der Wolkenobergrenze)",min:1.05,l:"cs en de",i:[
- ["Slunce|Sun|Sonne",274],["Jupiter",24.79],["Neptun|Neptune|Neptun",11.15],["Saturn",10.44],["Země|Earth|Erde",9.81],["Venuše|Venus|Venus",8.87],
- ["Uran|Uranus|Uranus",8.69],["Mars",3.71],["Merkur|Mercury|Merkur",3.7],["Io",1.8],["Měsíc|Moon|Mond",1.62],["Titan",1.35],["Europa",1.31],
- ["Pluto",0.62],["Ceres",0.28]]},
-{f:2,k:["Venuše","Merkur","Měsíc","Země","Mars","Jupiter","Saturn","Slunce (na rovníku)"],v:"rotace",c:"Vesmír",s:"doba jedné otočky kolem osy vůči hvězdám|one rotation relative to the stars|Dauer einer Drehung relativ zu den Sternen",min:1.05,l:"cs en de",i:[
- ["Venuše|Venus|Venus",5832],["Merkur|Mercury|Merkur",1408],["Měsíc|Moon|Mond",655.7],
- ["Slunce (na rovníku)|Sun (at the equator)|Sonne (am Äquator)",609],["Pluto",153.3],["Mars",24.6],["Země|Earth|Erde",23.9],
- ["Uran|Uranus|Uranus",17.2],["Neptun|Neptune|Neptun",16.1],["Saturn",10.7],["Jupiter",9.9],["Ceres",9.1]]},
-{f:3,k:["Io","Europa","Kallisto","Ceres"],v:"sirka",c:"Vesmír",s:"průměr tělesa (u Česka šířka západ–východ)|diameter (for Czechia, west–east width)|Durchmesser (bei Tschechien Breite von West nach Ost)",min:1.05,l:"cs en de",i:[
- ["Kallisto|Callisto|Kallisto",4821],["Io",3643],["Europa",3122],["Triton",2707],["Eris",2326],["Charon",1212],["Ceres",940],["Vesta",525],
- ["Enceladus",504],["Phobos",22.4],["Deimos",12.4]]},
 {f:3,k:["Česko (západ–východ)"],v:"sirka",c:"Vesmír",s:"průměr tělesa (u Česka šířka západ–východ)|diameter (for Czechia, west–east width)|Durchmesser (bei Tschechien Breite von West nach Ost)",min:1.05,l:"cs",i:[
  ["Česko (západ–východ)",493]]},
-{f:3,k:["Vega","Betelgeuze","Plejády","Orionova mlhovina","Alfa Centauri A"],v:"hvezdy",c:"Vesmír",s:"vzdálenost od Země (u vzdálených objektů odhad)|distance from Earth (estimated for distant objects)|Entfernung zur Erde (bei fernen Objekten geschätzt)",a:1,min:1.3,l:"cs en de",i:[
- ["Alfa Centauri A|Alpha Centauri A|Alpha Centauri A",4.37],["Barnardova hvězda|Barnard's Star|Barnards Pfeilstern",5.96],["Altair",16.7],["Vega",25],
- ["Arktur|Arcturus|Arktur",37],["Aldebaran",65],["Plejády|Pleiades|Plejaden",444],["Betelgeuze|Betelgeuse|Beteigeuze",550],["Rigel",860],
- ["Orionova mlhovina|Orion Nebula|Orionnebel",1344],["Deneb",2600],["Krabí mlhovina|Crab Nebula|Krebsnebel",6500],
- ["Malé Magellanovo mračno|Small Magellanic Cloud|Kleine Magellansche Wolke",200000],
- ["Galaxie v Trojúhelníku|Triangulum Galaxy|Dreiecksgalaxie",2730000],["Galaxie Sombrero|Sombrero Galaxy|Sombrerogalaxie",31000000],
- ["Kvasar 3C 273|Quasar 3C 273|Quasar 3C 273",2400000000]]},
 // ---------- rozšíření: sport ----------
 {f:2,k:["Steffi Grafová","Björn Borg","Chris Evertová","Andre Agassi","Boris Becker","John McEnroe","Monika Selešová","Venus Williamsová"],v:"gs",c:"Sport",s:"grandslamové tituly ve dvouhře|Grand Slam singles titles|Grand-Slam-Titel im Einzel",min:1.05,l:"cs en de",i:[
  ["Margaret Courtová|Margaret Court|Margaret Court",24],["Steffi Grafová|Steffi Graf|Steffi Graf",22],["Chris Evertová|Chris Evert|Chris Evert",18],
- ["Billie Jean Kingová|Billie Jean King|Billie Jean King",12],["Roy Emerson",12],["Björn Borg",11],["Rod Laver",11],
- ["Monika Selešová|Monica Seles|Monica Seles",9],["Jimmy Connors",8],["Andre Agassi",8],["John McEnroe",7],["Mats Wilander",7],
+ ["Billie Jean Kingová|Billie Jean King|Billie Jean King",12],["Björn Borg",11],["Rod Laver",11],
+ ["Monika Selešová|Monica Seles|Monica Seles",9],["Jimmy Connors",8],["Andre Agassi",8],["John McEnroe",7],
  ["Venus Williamsová|Venus Williams|Venus Williams",7],["Boris Becker",6],["Stefan Edberg",6]]},
 {f:2,k:["Hana Mandlíková","Jana Novotná","Petr Korda","Jan Kodeš"],v:"gs",c:"Sport",s:"grandslamové tituly ve dvouhře|Grand Slam singles titles|Grand-Slam-Titel im Einzel",min:1.05,l:"cs",i:[
  ["Hana Mandlíková",4],["Jan Kodeš",3],["Jana Novotná",1],["Petr Korda",1]]},
 {f:3,k:["Mario Lemieux","Gordie Howe"],v:"nhl",c:"Sport",s:"góly v základní části NHL|NHL regular-season goals|Tore in der NHL-Hauptrunde",min:1.05,l:"cs en de",i:[
- ["Gordie Howe",801],["Brett Hull",741],["Marcel Dionne",731],["Phil Esposito",717],["Mike Gartner",708],["Mark Messier",694],["Steve Yzerman",692],
- ["Mario Lemieux",690],["Teemu Selänne",684],["Luc Robitaille",668],["Joe Sakic",625],["Jari Kurri",601],["Mike Bossy",573],["Pavel Bure",437]]},
+ ["Gordie Howe",801],["Brett Hull",741],["Mark Messier",694],["Steve Yzerman",692],
+ ["Mario Lemieux",690],["Teemu Selänne",684],["Joe Sakic",625],["Pavel Bure",437]]},
 {f:3,k:["Marián Hossa","Peter Šťastný","Milan Hejduk"],v:"nhl",c:"Sport",s:"góly v základní části NHL|NHL regular-season goals|Tore in der NHL-Hauptrunde",min:1.05,l:"cs",i:[
  ["Marián Hossa",525],["Peter Šťastný",450],["Milan Hejduk",375],["Bobby Holík",326],["Petr Sýkora",323],["Petr Nedvěd",310]]},
-{f:2,k:["Carl Lewis","Paavo Nurmi","Mark Spitz","Nadia Comăneciová","Jesse Owens","Martin Fourcade","Marit Bjørgenová","Ole Einar Bjørndalen","Katie Ledecká"],v:"zlato",c:"Olympiáda",s:"zlaté olympijské medaile (do roku 2024)|Olympic gold medals (up to 2024)|olympische Goldmedaillen (bis 2024)",l:"cs en de",i:[
+{f:2,k:["Carl Lewis","Paavo Nurmi","Mark Spitz","Nadia Comăneciová","Jesse Owens","Ole Einar Bjørndalen","Katie Ledecká"],v:"zlato",c:"Olympiáda",s:"zlaté olympijské medaile (do roku 2024)|Olympic gold medals (up to 2024)|olympische Goldmedaillen (bis 2024)",l:"cs en de",i:[
  ["Larisa Latyninová|Larisa Latynina|Larissa Latynina",9],["Paavo Nurmi",9],["Carl Lewis",9],["Mark Spitz",9],
- ["Katie Ledecká|Katie Ledecky|Katie Ledecky",9],["Bjørn Dæhlie",8],["Marit Bjørgenová|Marit Bjørgen|Marit Bjørgen",8],["Ole Einar Bjørndalen",8],
- ["Nadia Comăneciová|Nadia Comăneci|Nadia Comăneci",5],["Ian Thorpe",5],["Martin Fourcade",5],["Eric Heiden",5],["Jesse Owens",4]]},
+ ["Katie Ledecká|Katie Ledecky|Katie Ledecky",9],["Ole Einar Bjørndalen",8],
+ ["Nadia Comăneciová|Nadia Comăneci|Nadia Comăneci",5],["Ian Thorpe",5],["Jesse Owens",4]]},
 {f:2,v:"zlato",c:"Olympiáda",s:"zlaté olympijské medaile (do roku 2024)|Olympic gold medals (up to 2024)|olympische Goldmedaillen (bis 2024)",l:"cs",i:[
- ["Štěpánka Hilgertová",2],["Martin Doktor",2],["Kateřina Siniaková",2],["Jiří Prskavec",1],["David Svoboda",1],["Aleš Valenta",1],["Tomáš Macháč",1]]},
+ ["Štěpánka Hilgertová",2],["Kateřina Siniaková",2],["Jiří Prskavec",1],["Tomáš Macháč",1]]},
 {f:1,k:["Fotbalový zápas","Hokejový zápas (čistý čas)","Zápas NBA","Zápas v ragby","Bohemian Rhapsody","Čištění zubů (doporučení)","Vaření vejce natvrdo","Cesta světla ze Slunce na Zemi","Rekordní maraton"],v:"doba",c:"Kvíz",s:"délka (u hudby a sportu podle pravidel nebo běžné verze)|duration (for music and sport per the rules or usual version)|Dauer (bei Musik und Sport laut Regeln oder üblicher Fassung)",a:1,min:1.15,l:"cs en de",i:[
  ["Rekordní maraton|Marathon world record|Marathon-Weltrekord",120.6,"Kelvin Kiptum, 2:00:35 (2023)"],
  ["Fotbalový zápas|Football match|Fußballspiel",90],["Zápas v ragby|Rugby union match|Rugbyspiel",80],
@@ -1127,22 +1075,9 @@ G:[
  ["Mince 10 Kč – brněnská katedrála sv. Petra a Pavla",10],["Mince 20 Kč – socha sv. Václava",20],["Mince 50 Kč – panorama Prahy",50],
  ["Bankovka – Karel IV.",100],["Bankovka – Jan Amos Komenský",200],["Bankovka – Božena Němcová",500],["Bankovka – František Palacký",1000],
  ["Bankovka – Ema Destinnová",2000],["Bankovka – T. G. Masaryk",5000]]},
-{f:3,k:["Salvator Mundi (Leonardo)","Shot Sage Blue Marilyn (Warhol)","Výkřik (Munch, pastel)","Kupky sena (Monet)","Portrét Adele Bloch-Bauerové I (Klimt)","Kosatce (van Gogh)"],v:"obraz",c:"Peníze",s:"cena při prodeji (nominálně, v roce prodeje)|sale price (nominal, in the year of sale)|Verkaufspreis (nominal, im Jahr des Verkaufs)",min:1.1,l:"cs en de",i:[
- ["Salvator Mundi (Leonardo)",450300000,"aukce 2017|auction, 2017|Auktion 2017"],
- ["Shot Sage Blue Marilyn (Warhol)",195000000,"aukce 2022|auction, 2022|Auktion 2022"],
- ["Alžírské ženy (Picasso)|Women of Algiers (Picasso)|Die Frauen von Algier (Picasso)",179400000,"aukce 2015|auction, 2015|Auktion 2015"],
- ["Ležící akt (Modigliani)|Reclining Nude (Modigliani)|Liegender Akt (Modigliani)",170400000,"aukce 2015|auction, 2015|Auktion 2015"],
- ["Portrét Adele Bloch-Bauerové I (Klimt)|Portrait of Adele Bloch-Bauer I (Klimt)|Bildnis Adele Bloch-Bauer I (Klimt)",135000000,"soukromý prodej 2006|private sale, 2006|Privatverkauf 2006"],
- ["Výkřik (Munch, pastel)|The Scream (Munch, pastel)|Der Schrei (Munch, Pastell)",119900000,"aukce 2012|auction, 2012|Auktion 2012"],
- ["Kupky sena (Monet)|Haystacks (Monet)|Getreideschober (Monet)",110700000,"aukce 2019|auction, 2019|Auktion 2019"],
- ["Bez názvu – lebka (Basquiat)|Untitled – skull (Basquiat)|Untitled – Schädel (Basquiat)",110500000,"aukce 2017|auction, 2017|Auktion 2017"],
- ["Dáma s vějířem (Klimt)|Lady with a Fan (Klimt)|Dame mit Fächer (Klimt)",108400000,"aukce 2023|auction, 2023|Auktion 2023"],
- ["Chlapec s dýmkou (Picasso)|Boy with a Pipe (Picasso)|Junge mit Pfeife (Picasso)",104200000,"aukce 2004|auction, 2004|Auktion 2004"],
- ["Portrét dr. Gacheta (van Gogh)|Portrait of Dr Gachet (van Gogh)|Bildnis des Dr. Gachet (van Gogh)",82500000,"aukce 1990|auction, 1990|Auktion 1990"],
- ["Kosatce (van Gogh)|Irises (van Gogh)|Schwertlilien (van Gogh)",53900000,"aukce 1987|auction, 1987|Auktion 1987"]]},
 {f:2,k:["WhatsApp (Facebook, 2014)","Instagram (Facebook, 2012)","YouTube (Google, 2006)","Marvel (Disney, 2009)","Pixar (Disney, 2006)","LinkedIn (Microsoft, 2016)","Skype (Microsoft, 2011)","Mojang – Minecraft (Microsoft, 2014)"],v:"akvizice",c:"Peníze",s:"cena převzetí firmy (oznámená, nominálně)|announced acquisition price (nominal)|angekündigter Kaufpreis (nominal)",a:1,min:1.15,l:"cs en de",i:[
  ["21st Century Fox (Disney, 2019)",71300000000],["LinkedIn (Microsoft, 2016)",26200000000],["WhatsApp (Facebook, 2014)",19000000000],
- ["Whole Foods (Amazon, 2017)",13700000000],["Skype (Microsoft, 2011)",8500000000],["GitHub (Microsoft, 2018)",7500000000],
+ ["Skype (Microsoft, 2011)",8500000000],["GitHub (Microsoft, 2018)",7500000000],
  ["Pixar (Disney, 2006)",7400000000],["Marvel (Disney, 2009)",4000000000],["Beats (Apple, 2014)",3000000000],
  ["Mojang – Minecraft (Microsoft, 2014)",2500000000],["YouTube (Google, 2006)",1650000000],["Instagram (Facebook, 2012)",1000000000]]},
 {f:2,k:["Avast (NortonLifeLock, 2022)"],v:"akvizice",c:"Peníze",s:"cena převzetí firmy (oznámená, nominálně)|announced acquisition price (nominal)|angekündigter Kaufpreis (nominal)",a:1,min:1.15,l:"cs",i:[
@@ -1181,13 +1116,13 @@ G:[
 {f:1,k:["Tower Bridge","Brooklynský most","Airbus A380","Kloubový autobus","Kamion s návěsem","Škoda Octavia","Atletický ovál (jedno kolo)","Volejbalové hřiště","Badmintonový kurt","Bowlingová dráha"],v:"delka",c:"Technika",s:"délka (u vozidel podle typu)|length (vehicles depend on model)|Länge (bei Fahrzeugen je nach Modell)",min:1.1,l:"cs en de",i:[
  ["Brooklynský most|Brooklyn Bridge|Brooklyn Bridge",1834],["Atletický ovál (jedno kolo)|Running track (one lap)|Laufbahn (eine Runde)",400],
  ["Tower Bridge",244],["Ragbyové hřiště (mezi brankovými čarami)|Rugby pitch (try line to try line)|Rugbyfeld (zwischen den Mallinien)",100],
- ["Airbus A380",72.7],["Hřiště na házenou|Handball court|Handballfeld",40],["Kriketový pitch|Cricket pitch|Cricket-Pitch",20.12],
+ ["Airbus A380",72.7],["Hřiště na házenou|Handball court|Handballfeld",40],
  ["Bowlingová dráha|Bowling lane|Bowlingbahn",18.29],["Volejbalové hřiště|Volleyball court|Volleyballfeld",18],
  ["Kloubový autobus|Articulated bus|Gelenkbus",18],["Kamion s návěsem|Articulated lorry|Sattelzug",16.5],
  ["Badmintonový kurt|Badminton court|Badmintonfeld",13.4],["Škoda Octavia",4.7]]},
 {f:1,k:["Pendolino","Tramvaj Škoda 15T"],v:"delka",c:"Technika",s:"délka (u vozidel podle typu)|length (vehicles depend on model)|Länge (bei Fahrzeugen je nach Modell)",min:1.1,l:"cs",i:[
  ["Pendolino",184],["Tramvaj Škoda 15T",31.4]]},
-{f:1,h:["Žalmů v Bibli","Slabik v haiku","Úhlopříček šestiúhelníku","Trpasličích planet uznaných IAU","Kamenů ve hře Scrabble"],v:"pocet",c:"Kvíz",s:"",min:1.05,l:"cs en de",i:[
+{f:1,h:["Žalmů v Bibli","Slabik v haiku","Kamenů ve hře Scrabble"],v:"pocet",c:"Kvíz",s:"",min:1.05,l:"cs en de",i:[
  ["Bílých kláves na klavíru|White keys on a piano|Weiße Tasten auf einem Klavier",52],
  ["Černých kláves na klavíru|Black keys on a piano|Schwarze Tasten auf einem Klavier",36],
  ["Čísel na evropské ruletě|Numbers on a European roulette wheel|Zahlen beim europäischen Roulette",37],
@@ -1196,14 +1131,14 @@ G:[
  ["Koulí v kulečníku pool (i s bílou)|Balls in pool (including the cue ball)|Kugeln beim Poolbillard (mit Spielball)",16],
  ["Červených koulí ve snookeru|Red balls in snooker|Rote Kugeln beim Snooker",15],
  ["Čísel na terči šipek|Numbers on a dartboard|Zahlen auf einer Dartscheibe",20],["Hran krychle|Edges of a cube|Kanten eines Würfels",12],
- ["Vrcholů krychle|Corners of a cube|Ecken eines Würfels",8],["Stěn dvacetistěnu|Faces of an icosahedron|Flächen eines Ikosaeders",20],
+ ["Vrcholů krychle|Corners of a cube|Ecken eines Würfels",8],
  ["Žalmů v Bibli|Psalms in the Bible|Psalmen in der Bibel",150],["Božích přikázání|Commandments|Gebote (Zehn Gebote)",10],
  ["Apoštolů|Apostles|Apostel",12],["Znamení zvěrokruhu|Signs of the zodiac|Tierkreiszeichen",12],
  ["Řádků sonetu|Lines in a sonnet|Zeilen eines Sonetts",14],["Slabik v haiku|Syllables in a haiku|Silben in einem Haiku",17],
- ["Zubů moudrosti|Wisdom teeth|Weisheitszähne",4],["Plicních laloků|Lobes of the lungs|Lungenlappen",5],
+ ["Zubů moudrosti|Wisdom teeth|Weisheitszähne",4],
  ["Sluchových kůstek v obou uších|Ossicles in both ears|Gehörknöchelchen in beiden Ohren",6],
  ["Prstů na rukou a nohou|Fingers and toes|Finger und Zehen",20],
- ["Trpasličích planet uznaných IAU|Dwarf planets recognised by the IAU|Von der IAU anerkannte Zwergplaneten",5],["Oceánů|Oceans|Ozeane",5],
+ ["Oceánů|Oceans|Ozeane",5],
  ["Sousedních států Česka|Countries bordering Czechia|Nachbarstaaten Tschechiens",4],
  ["Sousedních států Německa|Countries bordering Germany|Nachbarstaaten Deutschlands",9],
  ["Sousedních států Rakouska|Countries bordering Austria|Nachbarstaaten Österreichs",8],
@@ -1213,7 +1148,6 @@ G:[
  ["Kol v profesionálním titulovém boxu|Rounds in a professional title fight|Runden in einem Profi-Titelkampf",12],
  ["Hráčů kriketového týmu|Players in a cricket team|Spieler einer Cricketmannschaft",11],
  ["Srdečních oddílů (komory a síně)|Chambers of the heart|Herzkammern und Vorhöfe",4],
- ["Úhlopříček šestiúhelníku|Diagonals of a hexagon|Diagonalen eines Sechsecks",9],
  ["Stran dopravní značky STOP|Sides of a stop sign|Seiten eines Stoppschilds",8],
  ["Hvězd na vlajce Austrálie|Stars on the Australian flag|Sterne auf der Flagge Australiens",6],
  ["Hvězd na vlajce Číny|Stars on the Chinese flag|Sterne auf der Flagge Chinas",5]]},
@@ -1262,35 +1196,34 @@ G:[
  ["Freiburg im Breisgau",230000],["Mainz",220000],["Rostock",210000],["Erfurt",210000],["Potsdam",185000],["Heidelberg",160000],["Lausanne",140000],
  ["|Lucerne|Luzern",85000]]},
 {f:3,k:["Denali","Mount Whitney","Snowdon (Yr Wyddfa)","Brocken","Watzmann","Scafell Pike"],v:"hora",c:"Hory",s:"|summit elevation above sea level|Gipfelhöhe über dem Meeresspiegel",l:"en de",i:[
- ["Denali",6190],["Mount Logan",5959],["Mount Whitney",4421],["Mount Elbert",4401],["Mount Shasta",4322],["Pikes Peak",4302],["Mount Hood",3429],
- ["Mount Washington",1917],["|Snowdon (Yr Wyddfa)|Snowdon",1085],["Scafell Pike",978],["Carrauntoohil",1039],["Slieve Donard",850],["Helvellyn",950],
- ["|Feldberg (Black Forest)|Feldberg (Schwarzwald)",1493],["Brocken",1141],["Watzmann",2713],["Fichtelberg",1215],["Wasserkuppe",950],["Säntis",2502],
- ["Pilatus",2128],["Titlis",3238],["Piz Bernina",4049]]},
+ ["Denali",6190],["Mount Whitney",4421],["Pikes Peak",4302],
+ ["|Snowdon (Yr Wyddfa)|Snowdon",1085],["Scafell Pike",978],
+ ["|Feldberg (Black Forest)|Feldberg (Schwarzwald)",1493],["Brocken",1141],["Watzmann",2713],["Fichtelberg",1215],["Säntis",2502],
+ ["Pilatus",2128],["Titlis",3238]]},
 {f:2,h:["Ems","Saale","Havel","Lech","Trent","Tay"],v:"reka",c:"Příroda",s:"|river length (sources differ by method)|Flusslänge (je nach Messung unterschiedlich)",a:1,min:1.1,l:"en de",i:[
  ["Severn",354],["Trent",297],["Shannon",360],["Tay",188],["Weser",452],["Ems",371],["Neckar",362],["Isar",292],["Lech",256],["Spree",400],
  ["Havel",334],["Saale",413],["Rio Grande",3050],["|Colorado River|Colorado",2330],["|Columbia River|Columbia",2000],["|Hudson River|Hudson",507],
  ["|Ohio River|Ohio",1580],["Missouri",3770],["|Mississippi (on its own)|Mississippi (allein)",3730],["|St. Lawrence River|Sankt-Lorenz-Strom",1200]]},
-{f:2,k:["Otto von Bismarck","Karl Marx","Martin Luther","Anne Frank","Margaret Thatcher","Jane Austen","Theodore Roosevelt","Thomas Jefferson","Jimmy Carter","Marlene Dietrich","Franz Beckenbauer","Elizabeth I","Empress Elisabeth of Austria (Sisi)","Janis Joplin","Tupac Shakur","Humphrey Bogart","Alfred Hitchcock","Rosa Parks"],h:["Clara Schumann","Isambard Kingdom Brunel","Ludwig Erhard","Richard von Weizsäcker","Ian Curtis","Keith Moon","Brian Jones","Joe Strummer","Wilhelm Grimm","Jacob Grimm","Max Schmeling","Uwe Seeler","Hildegard of Bingen","Rainer Werner Fassbinder","Bobby Moore","Dylan Thomas"],v:"vek",c:"Osobnosti",s:"|age at death|Alter beim Tod",min:1.25,l:"en de",i:[
+{f:2,k:["Otto von Bismarck","Karl Marx","Martin Luther","Anne Frank","Margaret Thatcher","Jane Austen","Theodore Roosevelt","Thomas Jefferson","Jimmy Carter","Marlene Dietrich","Franz Beckenbauer","Elizabeth I","Empress Elisabeth of Austria (Sisi)","Janis Joplin","Tupac Shakur","Humphrey Bogart","Alfred Hitchcock","Rosa Parks"],h:["Wilhelm Grimm","Jacob Grimm","Bobby Moore"],v:"vek",c:"Osobnosti",s:"|age at death|Alter beim Tod",min:1.25,l:"en de",i:[
  ["|Ludwig II of Bavaria|Ludwig II. von Bayern",40],["Otto von Bismarck",83],["Konrad Adenauer",91],["Willy Brandt",78],["Helmut Schmidt",96],
  ["Helmut Kohl",87],["Martin Luther",62],["Friedrich Schiller",45],["Karl Marx",64],["Friedrich Nietzsche",55],["Immanuel Kant",79],
  ["Johannes Brahms",63],["Albrecht Dürer",56],["Thomas Mann",80],["Marlene Dietrich",90],["Romy Schneider",43],["Franz Beckenbauer",78],
- ["Gerd Müller",75],["Karl Lagerfeld",85],["Loriot",87],["Udo Jürgens",80],["Falco",40],["Sophie Scholl",21],["Anne Frank",15],
+ ["Gerd Müller",75],["Karl Lagerfeld",85],["Udo Jürgens",80],["Falco",40],["Sophie Scholl",21],["Anne Frank",15],
  ["|Empress Elisabeth of Austria (Sisi)|Kaiserin Elisabeth (Sisi)",60],["Margaret Thatcher",87],["|The Queen Mother|Queen Mum",101],["Jane Austen",41],
- ["Charlotte Brontë",38],["Lord Byron",36],["John Keats",25],["Florence Nightingale",90],["Isambard Kingdom Brunel",53],
+ ["Charlotte Brontë",38],["Lord Byron",36],["John Keats",25],["Florence Nightingale",90],
  ["|Captain James Cook|James Cook",50],["Horatio Nelson",47],["|Duke of Wellington|Herzog von Wellington",83],["|Elizabeth I|Elisabeth I.",69],
  ["Arthur Conan Doyle",71],["|J. M. W. Turner|William Turner",76],["Alfred Hitchcock",80],["Bobby Moore",51],["George Best",59],["Bobby Charlton",86],
- ["Virginia Woolf",59],["Dylan Thomas",39],["C. S. Lewis",64],["Terry Pratchett",66],["Alan Rickman",69],["Maggie Smith",89],["Lemmy Kilmister",70],
- ["Keith Moon",32],["Brian Jones",27],["Joe Strummer",50],["Ian Curtis",23],["Sid Vicious",21],["Liam Payne",31],["Theodore Roosevelt",60],
+ ["Virginia Woolf",59],["C. S. Lewis",64],["Terry Pratchett",66],["Alan Rickman",69],["Maggie Smith",89],["Lemmy Kilmister",70],
+ ["Liam Payne",31],["Theodore Roosevelt",60],
  ["Thomas Jefferson",83],["Jimmy Carter",100],["George H. W. Bush",94],["Richard Nixon",81],["F. Scott Fitzgerald",44],["Babe Ruth",53],
  ["Buddy Holly",22],["Janis Joplin",27],["Tupac Shakur",25],["Aretha Franklin",76],["Chuck Berry",90],["Little Richard",87],["Ray Charles",73],
  ["B. B. King",89],["Leonard Cohen",82],["Elizabeth Taylor",79],["Humphrey Bogart",57],["Fred Astaire",88],["John Wayne",72],["Paul Newman",83],
- ["Betty White",99],["Olivia de Havilland",104],["Jacqueline Kennedy",64],["Malcolm X",39],["Rosa Parks",92],["Jackson Pollock",44],
+ ["Betty White",99],["Jacqueline Kennedy",64],["Malcolm X",39],["Rosa Parks",92],
  ["Matthew Perry",54],["|Carl Friedrich Gauss|Carl Friedrich Gauß",77],["Wilhelm Röntgen",77],["Max Planck",89],["Robert Koch",66],
- ["Gottlieb Daimler",65],["Carl Benz",84],["Rudolf Diesel",55],["Robert Schumann",46],["Clara Schumann",76],["Felix Mendelssohn",38],
+ ["Gottlieb Daimler",65],["Carl Benz",84],["Rudolf Diesel",55],["Robert Schumann",46],["Felix Mendelssohn",38],
  ["|Johann Strauss II|Johann Strauss (Sohn)",73],["Heinrich Heine",58],["Jacob Grimm",78],["Wilhelm Grimm",73],["Bertolt Brecht",58],
- ["Hermann Hesse",85],["Rainer Werner Fassbinder",37],["|Kaiser Wilhelm II|Kaiser Wilhelm II.",82],["|Frederick the Great|Friedrich der Große",74],
- ["Ludwig Erhard",80],["Richard von Weizsäcker",94],["Michael Ende",65],["Niki Lauda",70],["Max Schmeling",99],["Uwe Seeler",85],
- ["|Hildegard of Bingen|Hildegard von Bingen",81]]},
+ ["Hermann Hesse",85],["|Kaiser Wilhelm II|Kaiser Wilhelm II.",82],["|Frederick the Great|Friedrich der Große",74],
+ ["Michael Ende",65],["Niki Lauda",70]]},
 {f:2,k:["German reunification","Brexit referendum","Assassination of John F. Kennedy","Death of Princess Diana","England wins the World Cup","The \"Miracle of Bern\" (West Germany's first World Cup)"],h:["Battle of Bosworth","Act of Union (England and Scotland)","Peace of Westphalia","Battle of Agincourt"],v:"stari",c:"Historie",s:"|year of the event|Jahr des Ereignisses",min:1.08,y:1,l:"en de",i:[
  ["|Gunpowder Plot|Pulververschwörung",1605],["|Spanish Armada|Spanische Armada",1588],["|Peace of Westphalia|Westfälischer Frieden",1648],
  ["|Founding of the German Empire|Gründung des Deutschen Kaiserreichs",1871],["|German reunification|Deutsche Wiedervereinigung",1990],
@@ -1335,9 +1268,6 @@ G:[
  ["|Oasis (band formed)|Oasis (Gründung)",1991],["|Spice Girls (band formed)|Spice Girls (Gründung)",1994],
  ["|ABBA wins Eurovision|ABBA gewinnt den Eurovision Song Contest",1974]]},
 {f:3,k:["First heart transplant","Hubble Space Telescope launched"],v:"stari",c:"Věda",s:"|year discovered or published|Jahr der Entdeckung oder Veröffentlichung",min:1.08,y:1,l:"en de",i:[
- ["|Newton's Principia|Newtons Principia",1687],["|General relativity|Allgemeine Relativitätstheorie",1915],
- ["|Discovery of the expanding universe (Hubble)|Entdeckung der Expansion des Universums (Hubble)",1929],
- ["|Discovery of the electron|Entdeckung des Elektrons",1897],["|Discovery of nuclear fission (Hahn)|Entdeckung der Kernspaltung (Hahn)",1938],
  ["|First heart transplant|Erste Herztransplantation",1967],["|First IVF baby|Erstes Retortenbaby",1978],
  ["|Hubble Space Telescope launched|Start des Hubble-Weltraumteleskops",1990],["|Voyager 1 launched|Start von Voyager 1",1977],
  ["|First module of the ISS|Erstes Modul der ISS",1998]]},
@@ -1348,17 +1278,14 @@ G:[
  ["|Six Feet Under|Six Feet Under – Gestorben wird immer",63],["Peaky Blinders",36],["Fleabag",12],
  ["|Twin Peaks (original series)|Twin Peaks (Originalserie)",30],["Succession",39],["Boardwalk Empire",56],["The Good Wife",156],
  ["Desperate Housewives",180]]},
-{f:2,h:["Jenny Thompson","Matt Biondi","Natalie Geisenberger","Kristin Otto","Max Whitlock"],v:"zlato",c:"Olympiáda",s:"|Olympic gold medals (up to 2024)|olympische Goldmedaillen (bis 2024)",l:"en de",i:[
- ["Birgit Fischer",8],["Isabell Werth",8],["Kristin Otto",6],["Steve Redgrave",5],["Chris Hoy",6],["Jason Kenny",7],["Laura Kenny",5],["Mo Farah",4],
- ["Ben Ainslie",4],["Claudia Pechstein",5],["Georg Hackl",3],["Natalie Geisenberger",6],["Michael Johnson",4],["Allyson Felix",7],["Jenny Thompson",8],
- ["Matt Biondi",8],["Charlotte Dujardin",3],["Max Whitlock",3],["Bradley Wiggins",5],["Katarina Witt",2],["Kelly Holmes",2]]},
-{f:2,h:["Ken Rosewall","Fred Perry","Gustavo Kuerten","Jim Courier","Lindsay Davenport","Virginia Wade","Arthur Ashe"],v:"gs",c:"Sport",s:"|Grand Slam singles titles|Grand-Slam-Titel im Einzel",l:"en de",i:[
- ["|Maria Sharapova|Marija Scharapowa",5],["Justine Henin",7],["Kim Clijsters",4],["Lindsay Davenport",3],["Martina Hingis",5],["Arthur Ashe",3],
- ["Ken Rosewall",8],["Fred Perry",8],["Michael Stich",1],["Angelique Kerber",3],["Virginia Wade",3],["Jim Courier",4],["Lleyton Hewitt",2],
- ["Ashleigh Barty",3],["Gustavo Kuerten",3]]},
-{f:3,v:"nhl",c:"Sport",s:"|NHL regular-season goals|Tore in der NHL-Hauptrunde",l:"en de",i:[
- ["Bobby Hull",610],["Maurice Richard",544],["Guy Lafleur",560],["Jean Béliveau",507],["Brendan Shanahan",656],["Dave Andreychuk",640],
- ["Jarome Iginla",625],["Joe Thornton",430],["Marco Sturm",242]]},
+{f:2,v:"zlato",c:"Olympiáda",s:"|Olympic gold medals (up to 2024)|olympische Goldmedaillen (bis 2024)",l:"en de",i:[
+ ["Birgit Fischer",8],["Steve Redgrave",5],["Chris Hoy",6],["Mo Farah",4],
+ ["Claudia Pechstein",5],["Georg Hackl",3],["Michael Johnson",4],["Allyson Felix",7],
+ ["Bradley Wiggins",5],["Katarina Witt",2],["Kelly Holmes",2]]},
+{f:2,h:["Fred Perry"],v:"gs",c:"Sport",s:"|Grand Slam singles titles|Grand-Slam-Titel im Einzel",l:"en de",i:[
+ ["|Maria Sharapova|Marija Scharapowa",5],["Justine Henin",7],["Kim Clijsters",4],["Martina Hingis",5],
+ ["Fred Perry",8],["Michael Stich",1],["Angelique Kerber",3],["Lleyton Hewitt",2],
+ ["Ashleigh Barty",3]]},
 {f:2,k:["England","Scotland","Wales"],v:"rozloha",c:"Svět",s:"|area|Fläche",l:"en de",i:[
  ["England",130279],["|Scotland|Schottland",77910],["Wales",20779],["|Northern Ireland|Nordirland",14130]]},
 {f:2,h:["Föhr","Anglesey","Skye"],v:"rozloha",c:"Příroda",s:"|area of the island|Fläche der Insel",min:1.08,l:"en de",i:[
@@ -1369,16 +1296,18 @@ G:[
  ["|Grand Canyon National Park|Grand-Canyon-Nationalpark",4926],["|Yosemite National Park|Yosemite-Nationalpark",3027],
  ["|Lake District National Park|Nationalpark Lake District",2362],["|Peak District National Park|Nationalpark Peak District",1437],
  ["|Berchtesgaden National Park|Nationalpark Berchtesgaden",210],["|Cairngorms National Park|Nationalpark Cairngorms",4528]]},
-{f:2,h:["Hermannsdenkmal","Rheinturm (Düsseldorf)","Messeturm (Frankfurt)","Main Tower (Frankfurt)"],v:"vyska",c:"Stavby",s:"|structure height|Bauwerkshöhe",l:"en de",i:[
+{f:2,h:["Hermannsdenkmal","Rheinturm (Düsseldorf)","Messeturm (Frankfurt)"],v:"vyska",c:"Stavby",s:"|structure height|Bauwerkshöhe",l:"en de",i:[
  ["|Stuttgart TV Tower|Stuttgarter Fernsehturm",217],["|Olympiaturm (Munich)|Olympiaturm",291],["|Messeturm (Frankfurt)|Messeturm",257],
  ["Blackpool Tower",158],["London Eye",135],["Gateway Arch",192],["Space Needle",184],["|Nelson's Column|Nelsonsäule",52],["Hermannsdenkmal",53],
  ["|Monument to the Battle of the Nations (Leipzig)|Völkerschlachtdenkmal",91],["|Salisbury Cathedral (spire)|Kathedrale von Salisbury (Turm)",123],
- ["St Paul's Cathedral",111],["|Main Tower (Frankfurt)|Main Tower",200],["Angel of the North",20],["Elbphilharmonie",110],
+ ["St Paul's Cathedral",111],["Angel of the North",20],["Elbphilharmonie",110],
  ["|Rheinturm (Düsseldorf)|Rheinturm",240]]},
 {f:2,h:["Croke Park","Murrayfield","Celtic Park","Veltins-Arena"],v:"kapacita",c:"Sport",s:"|capacity (approx.)|Fassungsvermögen (ungefähr)",a:1,min:1.15,l:"en de",i:[
  ["Twickenham Stadium",82000],["Croke Park",82300],["|Olympiastadion Berlin|Berliner Olympiastadion",74500],["Anfield",61000],
  ["Emirates Stadium",60700],["Tottenham Hotspur Stadium",62800],["Veltins-Arena",62300],["Murrayfield",67100],["Celtic Park",60400],
- ["Royal Albert Hall",5300],["Rose Bowl",89700],["Madison Square Garden",19800],["The O2 Arena (London)",20000]]}
+ ["Royal Albert Hall",5300],["Rose Bowl",89700],["Madison Square Garden",19800],["The O2 Arena (London)",20000]]},
+// ========== doplněno: běžné, srozumitelné položky ==========
+
 ],
 // ---------- překvapivá srovnání: [otázka, jednotka, [A, hodnota], [B, hodnota], zajímavost, {a:1 přibližné, y:1 hodnoty jsou roky vzniku}?]; l: jazyky jako u skupin
 X:[
@@ -1460,7 +1389,6 @@ X:[
 ["Co je starší?|Which has been around longer?|Was gibt es schon länger?","mil. let|million years|Mio. Jahre",["Dinosauři (doba existence)|Dinosaurs (time on Earth)|Dinosaurier (Zeit auf der Erde)",165],["Rod Homo (doba existence)|The genus Homo (time on Earth)|Gattung Homo (Zeit auf der Erde)",2.8],"Dinosauři vládli Zemi asi 60× déle, než existuje rod Homo.|Dinosaurs ruled the Earth about 60 times longer than the genus Homo has existed.|Dinosaurier beherrschten die Erde etwa 60-mal länger, als es die Gattung Homo gibt.",{a:1,l:"cs en de"}],
 // tělo a zvířata
 ["Čeho je víc?|Which is more?|Wovon gibt es mehr?","",["Kostí novorozence|Bones in a newborn baby|Knochen eines Neugeborenen",300],["Kostí dospělého člověka|Bones in an adult|Knochen eines Erwachsenen",206],"Novorozenec má asi 270–300 kostí, část z nich během růstu sroste.|A newborn has about 270–300 bones; some of them fuse as the child grows.|Ein Neugeborenes hat etwa 270–300 Knochen, einige wachsen später zusammen.",{a:1,l:"cs en de"}],
-["Čeho je víc?|Which is more?|Wovon gibt es mehr?","",["Chromozomů psa|Chromosomes in a dog|Chromosomen eines Hundes",78],["Chromozomů člověka|Chromosomes in a human|Chromosomen eines Menschen",46],"Počet chromozomů neříká nic o složitosti – pes jich má o 32 víc než člověk.|Chromosome count says nothing about complexity – a dog has 32 more than a human.|Die Chromosomenzahl sagt nichts über Komplexität – ein Hund hat 32 mehr als ein Mensch.",{l:"cs en de"}],
 ["Čeho je víc?|Which is more?|Wovon gibt es mehr?","",["Kostí kočky|Bones in a cat|Knochen einer Katze",230],["Kostí člověka|Bones in a human|Knochen eines Menschen",206],"Kočka má asi 230–250 kostí – hodně z nich je v ocase.|A cat has about 230–250 bones – many of them in its tail.|Eine Katze hat etwa 230–250 Knochen – viele davon im Schwanz.",{a:1,l:"cs en de"}],
 ["Čeho je víc?|Which is more?|Wovon gibt es mehr?","",["Zubů psa|Teeth in a dog|Zähne eines Hundes",42],["Zubů člověka|Teeth in a human|Zähne eines Menschen",32],"Dospělý pes má 42 zubů, o deset víc než člověk.|An adult dog has 42 teeth, ten more than a human.|Ein erwachsener Hund hat 42 Zähne, zehn mehr als ein Mensch.",{l:"cs en de"}],
 ["Čeho je víc?|Which is more?|Wovon gibt es mehr?","",["Zubů člověka|Teeth in a human|Zähne eines Menschen",32],["Zubů kočky|Teeth in a cat|Zähne einer Katze",30],"Kočka má o dva zuby méně než člověk.|A cat has two fewer teeth than a human.|Eine Katze hat zwei Zähne weniger als ein Mensch.",{l:"cs en de"}],
@@ -1470,9 +1398,6 @@ X:[
 ["Čeho je víc?|Which is more?|Wovon gibt es mehr?","",["Chuťových pohárků sumce|Taste buds of a catfish|Geschmacksknospen eines Welses",175000],["Chuťových pohárků člověka|Taste buds of a human|Geschmacksknospen eines Menschen",10000],"Sumec má chuťové pohárky po celém těle – je to vlastně plovoucí jazyk.|A catfish has taste buds all over its body – it's basically a swimming tongue.|Ein Wels hat Geschmacksknospen am ganzen Körper – er ist praktisch eine schwimmende Zunge.",{a:1,l:"cs en de"}],
 ["Co zabije víc lidí ročně?|Which kills more people a year?|Was tötet jedes Jahr mehr Menschen?","lidí|people|Menschen",["Komáři|Mosquitoes|Mücken",700000],["Žraloci|Sharks|Haie",6],"Komáři přenášejí malárii a další nemoci – jsou nejsmrtelnější zvíře světa.|Mosquitoes spread malaria and other diseases – they're the deadliest animal on Earth.|Mücken übertragen Malaria und andere Krankheiten – sie sind das tödlichste Tier der Welt.",{a:1,l:"cs en de"}],
 ["Co zabije víc lidí ročně?|Which kills more people a year?|Was tötet jedes Jahr mehr Menschen?","lidí|people|Menschen",["Hroši|Hippos|Flusspferde",500],["Žraloci|Sharks|Haie",6],"Hroch zabije v Africe ročně kolem 500 lidí, žralok v průměru méně než deset.|Hippos kill around 500 people a year in Africa; sharks kill fewer than ten on average.|Flusspferde töten in Afrika jährlich rund 500 Menschen, Haie im Schnitt weniger als zehn.",{a:1,l:"cs en de"}],
-["Co váží víc?|Which weighs more?|Was wiegt mehr?","mil. t uhlíku|million t of carbon|Mio. t Kohlenstoff",["Všichni lidé|All humans|Alle Menschen",60],["Všichni mravenci|All ants|Alle Ameisen",12],"Starý mýtus tvrdil, že mravenci váží jako lidé; studie z roku 2022 ukázala, že asi 5× méně.|An old myth said ants weigh as much as humans; a 2022 study found they weigh about 5 times less.|Ein alter Mythos besagt, Ameisen wögen so viel wie Menschen – eine Studie von 2022 ergab etwa ein Fünftel.",{a:1,l:"cs en de"}],
-["Čeho je víc (podle hmotnosti)?|Which is more (by weight)?|Wovon gibt es mehr (nach Gewicht)?","% savců|% of mammals|% der Säugetiere",["Lidé|Humans|Menschen",36],["Všichni divocí savci|All wild mammals|Alle wilden Säugetiere",4],"Lidé váží asi 9× víc než všichni divocí savci dohromady (Bar-On 2018).|Humans weigh about 9 times more than all wild mammals combined (Bar-On 2018).|Menschen wiegen etwa 9-mal so viel wie alle wilden Säugetiere zusammen (Bar-On 2018).",{a:1,l:"cs en de"}],
-["Čeho je víc (podle hmotnosti)?|Which is more (by weight)?|Wovon gibt es mehr (nach Gewicht)?","% savců|% of mammals|% der Säugetiere",["Hospodářská zvířata|Livestock|Nutztiere",60],["Lidé|Humans|Menschen",36],"Krávy, prasata a další hospodářská zvířata tvoří asi 60 % hmotnosti všech savců.|Cows, pigs and other livestock make up about 60% of all mammal biomass.|Kühe, Schweine und andere Nutztiere machen etwa 60 % der Masse aller Säugetiere aus.",{a:1,l:"cs en de"}],
 ["Co váží víc?|Which weighs more?|Was wiegt mehr?","kg",["Kůň|Horse|Pferd",500],["Srdce plejtváka obrovského|Heart of a blue whale|Herz eines Blauwals",180],"Srdce plejtváka se přirovnává k autu, ve skutečnosti váží asi 180 kg.|A blue whale's heart is often compared to a car, but it actually weighs about 180 kg.|Das Herz eines Blauwals wird oft mit einem Auto verglichen, wiegt aber etwa 180 kg.",{a:1,l:"cs en de"}],
 ["Co váží víc?|Which weighs more?|Was wiegt mehr?","t",["Kupovitý mrak|A cumulus cloud|Eine Haufenwolke",500],["Boeing 747 při vzletu|Boeing 747 at take-off|Boeing 747 beim Start",397],"Běžný kupovitý mrak obsahuje asi 500 tun vody.|A typical cumulus cloud holds about 500 tonnes of water.|Eine gewöhnliche Haufenwolke enthält etwa 500 Tonnen Wasser.",{a:1,l:"cs en de"}],
 ["Co váží víc?|Which weighs more?|Was wiegt mehr?","t",["Eiffelova věž|Eiffel Tower|Eiffelturm",10100],["Voda v olympijském bazénu|Water in an Olympic pool|Wasser in einem olympischen Becken",2500],"Olympijský bazén pojme asi 2 500 tun vody, Eiffelova věž váží čtyřikrát tolik.|An Olympic pool holds about 2,500 tonnes of water; the Eiffel Tower weighs four times as much.|Ein olympisches Becken fasst etwa 2.500 Tonnen Wasser, der Eiffelturm wiegt viermal so viel.",{a:1,l:"cs en de"}],
@@ -1490,13 +1415,9 @@ X:[
 ["Co je teplejší?|Which is hotter?|Was ist heißer?","°C",["Povrch Venuše|Surface of Venus|Venusoberfläche",464],["Trouba při pečení pizzy|Oven when baking pizza|Backofen beim Pizzabacken",250],"Na Venuši je teplota, při které se taví olovo.|Venus is hot enough to melt lead.|Auf der Venus ist es so heiß, dass Blei schmilzt.",{a:1,l:"cs en de"}],
 ["Co má víc měsíců?|Which has more moons?|Wer hat mehr Monde?","měsíců|moons|Monde",["Saturn",274],["Jupiter",97],"Saturn má k roku 2025 přes 270 známých měsíců, nejvíc ze všech planet.|As of 2025 Saturn has over 270 known moons, the most of any planet.|Der Saturn hat Stand 2025 über 270 bekannte Monde – mehr als jeder andere Planet.",{a:1,l:"cs en de"}],
 ["Co trvá déle?|Which lasts longer?|Was dauert länger?","pozemských dní|Earth days|Erdtage",["Den na Venuši|A day on Venus|Ein Tag auf der Venus",243],["Rok na Venuši|A year on Venus|Ein Jahr auf der Venus",225],"Venuše se otočí kolem osy pomaleji, než oběhne Slunce.|Venus spins on its axis more slowly than it orbits the Sun.|Die Venus dreht sich langsamer um ihre Achse, als sie die Sonne umrundet.",{l:"cs en de"}],
-["Co trvá déle?|Which lasts longer?|Was dauert länger?","pozemských dní|Earth days|Erdtage",["Den na Merkuru (od poledne do poledne)|A day on Mercury (noon to noon)|Ein Tag auf dem Merkur (Mittag bis Mittag)",176],["Rok na Merkuru|A year on Mercury|Ein Jahr auf dem Merkur",88],"Na Merkuru trvá jeden den dva jeho roky.|On Mercury, one day lasts two of its years.|Auf dem Merkur dauert ein Tag zwei seiner Jahre.",{l:"cs en de"}],
-["Co je větší?|Which is bigger?|Was ist größer?","km",["Ganymed (měsíc Jupiteru)|Ganymede (moon of Jupiter)|Ganymed (Jupitermond)",5268],["Merkur (planeta)|Mercury (planet)|Merkur (Planet)",4879],"Největší měsíc Sluneční soustavy je větší než planeta Merkur.|The largest moon in the Solar System is bigger than the planet Mercury.|Der größte Mond des Sonnensystems ist größer als der Planet Merkur.",{l:"cs en de"}],
-["Co je větší?|Which is bigger?|Was ist größer?","km",["Titan (měsíc Saturnu)|Titan (moon of Saturn)|Titan (Saturnmond)",5150],["Merkur (planeta)|Mercury (planet)|Merkur (Planet)",4879],"I Titan je větší než Merkur.|Titan is bigger than Mercury too.|Auch Titan ist größer als der Merkur.",{l:"cs en de"}],
 ["Co je větší?|Which is bigger?|Was ist größer?","km",["Měsíc|Moon|Mond",3475],["Pluto",2377],"Pluto je menší než náš Měsíc.|Pluto is smaller than our Moon.|Pluto ist kleiner als unser Mond.",{l:"cs en de"}],
 ["Co je širší?|Which is wider?|Was ist breiter?","km",["USA (od pobřeží k pobřeží)|USA (coast to coast)|USA (von Küste zu Küste)",4500],["Pluto",2377],"Pluto je užší než Spojené státy.|Pluto is narrower than the United States.|Pluto ist schmaler als die USA.",{a:1,l:"cs en de"}],
 ["Co je širší?|Which is wider?|Was ist breiter?","km",["Austrálie (západ–východ)|Australia (west to east)|Australien (West–Ost)",4000],["Měsíc|Moon|Mond",3475],"Austrálie je širší než Měsíc.|Australia is wider than the Moon.|Australien ist breiter als der Mond.",{a:1,l:"cs en de"}],
-["Co váží víc?|Which weighs more?|Was wiegt mehr?","% hmotnosti Měsíce|% of the Moon's mass|% der Mondmasse",["Měsíc|Moon|Mond",100],["Celý hlavní pás planetek|The entire asteroid belt|Der gesamte Asteroidengürtel",3],"Všechny planetky hlavního pásu dohromady váží jen asi 3 % Měsíce.|All the asteroids in the main belt together weigh only about 3% of the Moon.|Alle Asteroiden des Hauptgürtels zusammen wiegen nur etwa 3 % des Mondes.",{a:1,l:"cs en de"}],
 ["Co trvá déle?|Which is longer?|Was dauert länger?","dní|days|Tage",["Dva týdny|Two weeks|Zwei Wochen",14],["Milion sekund|A million seconds|Eine Million Sekunden",11.6],"Milion sekund je jen 11,6 dne.|A million seconds is only 11.6 days.|Eine Million Sekunden sind nur 11,6 Tage.",{l:"cs en de"}],
 ["Co trvá déle?|Which is longer?|Was dauert länger?","let|years|Jahre",["Miliarda sekund|A billion seconds|Eine Milliarde Sekunden",31.7],["30 let|30 years|30 Jahre",30],"Miliarda sekund je skoro 32 let.|A billion seconds is almost 32 years.|Eine Milliarde Sekunden sind fast 32 Jahre.",{l:"cs en de"}],
 // výška a délka
@@ -1546,10 +1467,8 @@ X:[
 ["Co má víc kofeinu?|Which has more caffeine?|Was enthält mehr Koffein?","mg",["Filtrovaná káva (250 ml)|Filter coffee (250 ml)|Filterkaffee (250 ml)",120],["Espresso (30 ml)",63],"Espresso je silné na chuť, ale hrnek filtrované kávy má kofeinu víc.|Espresso tastes strong, but a mug of filter coffee has more caffeine.|Espresso schmeckt stark, aber ein Becher Filterkaffee hat mehr Koffein.",{a:1,l:"cs en de"}],
 // materiály
 ["Co je těžší (stejný objem)?|Which is heavier (same volume)?|Was ist schwerer (bei gleichem Volumen)?","g/cm³",["Zlato|Gold|Gold",19.3],["Olovo|Lead|Blei",11.3],"Zlato je asi o 70 % těžší než olovo.|Gold is about 70% heavier than lead.|Gold ist etwa 70 % schwerer als Blei.",{l:"cs en de"}],
-["Co je těžší (stejný objem)?|Which is heavier (same volume)?|Was ist schwerer (bei gleichem Volumen)?","g/cm³",["Platina|Platinum|Platin",21.45],["Zlato|Gold|Gold",19.3],"Platina je ještě těžší než zlato.|Platinum is even heavier than gold.|Platin ist sogar schwerer als Gold.",{l:"cs en de"}],
 ["Co je těžší (stejný objem)?|Which is heavier (same volume)?|Was ist schwerer (bei gleichem Volumen)?","g/cm³",["Rtuť|Mercury (element)|Quecksilber",13.5],["Olovo|Lead|Blei",11.3],"Rtuť je tekutá, a přesto těžší než olovo – olovo na ní plave.|Mercury is a liquid, yet heavier than lead – lead floats on it.|Quecksilber ist flüssig und trotzdem schwerer als Blei – Blei schwimmt darauf.",{l:"cs en de"}],
 ["Co je těžší (stejný objem)?|Which is heavier (same volume)?|Was ist schwerer (bei gleichem Volumen)?","kg/m³",["Voda|Water|Wasser",1000],["Led|Ice|Eis",917],"Led je lehčí než voda, a proto plave.|Ice is lighter than water, which is why it floats.|Eis ist leichter als Wasser und schwimmt deshalb.",{l:"cs en de"}],
-["Co je těžší (stejný objem)?|Which is heavier (same volume)?|Was ist schwerer (bei gleichem Volumen)?","g/cm³",["Titan|Titanium|Titan",4.5],["Hliník|Aluminium|Aluminium",2.7],"Titan je pevný jako ocel, ale skoro o polovinu lehčí.|Titanium is as strong as steel but almost half as heavy.|Titan ist so fest wie Stahl, aber fast nur halb so schwer.",{l:"cs en de"}],
 // sport
 ["Co je těžší?|Which is heavier?|Was ist schwerer?","g",["Tenisový míček|Tennis ball|Tennisball",58],["Golfový míček|Golf ball|Golfball",45.9],"Tenisák je těžší než golfový míček.|A tennis ball is heavier than a golf ball.|Ein Tennisball ist schwerer als ein Golfball.",{l:"cs en de"}],
 ["Co je těžší?|Which is heavier?|Was ist schwerer?","g",["Basketbalový míč|Basketball|Basketball",620],["Fotbalový míč|Football|Fußball",430],"Basketbalový míč je asi o 45 % těžší než fotbalový.|A basketball is about 45% heavier than a football.|Ein Basketball ist etwa 45 % schwerer als ein Fußball.",{a:1,l:"cs en de"}],
@@ -1595,10 +1514,9 @@ X:[
 ["Čeho je víc?|Which is more?|Wovon gibt es mehr?","srdcí|hearts|Herzen",["Srdcí žížaly|Hearts of an earthworm|Herzen eines Regenwurms",5],["Srdcí chobotnice|Hearts of an octopus|Herzen eines Kraken",3],"Žížala má pět párů tepajících cév, kterým se říká srdce.|An earthworm has five pairs of pulsing vessels known as hearts.|Ein Regenwurm hat fünf Paar pulsierende Gefäße, die man Herzen nennt.",{l:"cs en de"}],
 ["Co má víc vápníku?|Which has more calcium?|Was hat mehr Kalzium?","mg",["Mák (100 g)|Poppy seeds (100 g)|Mohn (100 g)",1438],["Mléko (100 ml)|Milk (100 ml)|Milch (100 ml)",120],"Mák má na 100 gramů asi dvanáctkrát víc vápníku než mléko.|Poppy seeds have about twelve times more calcium per 100 g than milk.|Mohn hat pro 100 g etwa zwölfmal so viel Kalzium wie Milch.",{a:1,l:"cs en de"}],
 ["Co má víc bílkovin?|Which has more protein?|Was hat mehr Eiweiß?","g",["Arašídy (100 g)|Peanuts (100 g)|Erdnüsse (100 g)",25.8],["Libové hovězí, syrové (100 g)|Lean beef, raw (100 g)|Mageres Rindfleisch, roh (100 g)",21],"Arašídy mají na 100 gramů víc bílkovin než hovězí maso.|Peanuts have more protein per 100 g than beef.|Erdnüsse haben pro 100 g mehr Eiweiß als Rindfleisch.",{a:1,l:"cs en de"}],
-["Co má větší vodní stopu na 1 kg?|Which has the bigger water footprint per kg?|Was hat den größeren Wasserfußabdruck pro kg?","l vody|l of water|l Wasser",["Čokoláda|Chocolate|Schokolade",17000],["Hovězí maso|Beef|Rindfleisch",15400],"Na kilogram čokolády padne ještě víc vody než na kilogram hovězího – hlavně kvůli pěstování kakaa.|A kilogram of chocolate takes even more water than a kilogram of beef – mostly for growing cocoa.|Für ein Kilo Schokolade braucht man noch mehr Wasser als für ein Kilo Rindfleisch – vor allem wegen des Kakaoanbaus.",{a:1,l:"cs en de"}],
+["Výroba čeho spotřebuje víc vody (na 1 kg)?|Which takes more water to produce (per kg)?|Was braucht bei der Herstellung mehr Wasser (pro kg)?","l vody|l of water|l Wasser",["Čokoláda|Chocolate|Schokolade",17000],["Hovězí maso|Beef|Rindfleisch",15400],"Na kilogram čokolády padne ještě víc vody než na kilogram hovězího – hlavně kvůli pěstování kakaa.|A kilogram of chocolate takes even more water than a kilogram of beef – mostly for growing cocoa.|Für ein Kilo Schokolade braucht man noch mehr Wasser als für ein Kilo Rindfleisch – vor allem wegen des Kakaoanbaus.",{a:1,l:"cs en de"}],
 ["Co má víc kalorií?|Which has more calories?|Was hat mehr Kalorien?","kcal",["Plechovka Coca-Coly (0,33 l)|A can of Coca-Cola (330 ml)|Eine Dose Coca-Cola (0,33 l)",139],["Banán (100 g)|Banana (100 g)|Banane (100 g)",89],"Jedna plechovka koly má víc kalorií než banán.|One can of cola has more calories than a banana.|Eine Dose Cola hat mehr Kalorien als eine Banane.",{l:"cs en de"}],
 // vesmír, sport, peníze
-["Co je těžší (stejný objem)?|Which is heavier (same volume)?|Was ist schwerer (bei gleichem Volumen)?","kg/m³",["Voda|Water|Wasser",1000],["Saturn (průměrná hustota)|Saturn (average density)|Saturn (mittlere Dichte)",687],"Saturn má menší průměrnou hustotu než voda – ve dost velké vaně by plaval.|Saturn is less dense than water – in a big enough bathtub it would float.|Saturn hat eine geringere Dichte als Wasser – in einer ausreichend großen Badewanne würde er schwimmen.",{l:"cs en de"}],
 ["Kdo má víc olympijských zlatých medailí?|Who has more Olympic gold medals?|Wer hat mehr olympische Goldmedaillen?","zlatých|golds|Gold",["Michael Phelps",23],["Celá Indie (všechny letní OH)|All of India (every Summer Games)|Ganz Indien (alle Sommerspiele)",10],"Michael Phelps sám vyhrál víc olympijských zlatých medailí než celá Indie za všechny hry.|Michael Phelps alone has won more Olympic golds than the whole of India.|Michael Phelps allein hat mehr olympisches Gold gewonnen als ganz Indien.",{l:"cs en de"}],
 ["Co stálo víc?|Which cost more?|Was hat mehr gekostet?","USD",["Koupě Twitteru (2022)|Buying Twitter (2022)|Kauf von Twitter (2022)",44000000000],["Program Apollo (v tehdejších cenách)|Apollo programme (at the time's prices)|Apollo-Programm (in damaligen Preisen)",25800000000],"Elon Musk zaplatil za Twitter víc dolarů, než stál celý program Apollo v tehdejších cenách.|Elon Musk paid more dollars for Twitter than the whole Apollo programme cost at the time.|Elon Musk zahlte für Twitter mehr Dollar, als das gesamte Apollo-Programm damals kostete.",{a:1,l:"cs en de"}],
 ["Kdo se dožil vyššího věku?|Who lived longer?|Wer wurde älter?","let|years|Jahre",["Kočka Creme Puff|Creme Puff the cat|Katze Creme Puff",38],["Wolfgang Amadeus Mozart",35],"Nejstarší kočka historie žila déle než Mozart.|The oldest cat on record lived longer than Mozart.|Die älteste bekannte Katze lebte länger als Mozart.",{l:"cs en de"}],
@@ -1646,6 +1564,8 @@ X:[
 ["|Which is older?|Was ist älter?","|years|Jahre",["|London Underground|Londoner U-Bahn",1863],["|Telephone|Telefon",1876],"|The first Tube trains ran 13 years before the telephone was invented.|Die erste Londoner U-Bahn fuhr 13 Jahre vor der Erfindung des Telefons.",{y:1,l:"en de"}],
 ["|Which is older?|Was ist älter?","|years|Jahre",["|University of Oxford|Universität Oxford",1096],["|Notre-Dame de Paris (construction begins)|Notre-Dame de Paris (Baubeginn)",1163],"|Teaching in Oxford began decades before work started on Notre-Dame.|In Oxford wurde schon Jahrzehnte vor dem Baubeginn von Notre-Dame gelehrt.",{y:1,a:1,l:"en de"}],
 ["|Which is longer?|Was ist länger?","km",["|London Underground network|Streckennetz der Londoner U-Bahn",402],["|London to Paris as the crow flies|London – Paris (Luftlinie)",344],"|The Tube network is longer than the straight-line distance from London to Paris.|Das Londoner U-Bahn-Netz ist länger als die Luftlinie von London nach Paris.",{l:"en de"}],
-["|Which is taller?|Was ist höher?","m",["|Eiffel Tower|Eiffelturm",330],["The Shard",310],"|London's tallest skyscraper is still shorter than the Eiffel Tower, built in 1889.|Londons höchster Wolkenkratzer ist noch niedriger als der Eiffelturm von 1889.",{l:"en de"}]
+["|Which is taller?|Was ist höher?","m",["|Eiffel Tower|Eiffelturm",330],["The Shard",310],"|London's tallest skyscraper is still shorter than the Eiffel Tower, built in 1889.|Londons höchster Wolkenkratzer ist noch niedriger als der Eiffelturm von 1889.",{l:"en de"}],
+// ========== doplněno: další překvapivá srovnání ==========
+
 ]
 };
