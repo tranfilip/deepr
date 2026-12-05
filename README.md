@@ -34,7 +34,9 @@ styles.css          vzhled (tekuté sklo, HUD, karty)
 src/i18n.js         slovníky textů rozhraní (cs/en/de), výběr a přepnutí jazyka, formát čísel
 src/rozpoznavani.js společné konstanty (zóny hloubky, pomocné funkce)
 src/data.js         paměť a výběr otázek obou režimů, hodnocení odhadu, ukládání
-src/vykreslovani.js oceán na canvasu, živočichové, potápěč, loď a seskok
+src/vykreslovani.js oceán na canvasu (voda, kaustiky, paprsky, krajina), hladina, loď a seskok
+src/zvirata.js      živočichové: ryby, hejna (boids), větší zvířata, bioluminiscence, velryby
+src/potapec.js      potápěč s kostrou a výstrojí, dech a bubliny, duchové soupeřů
 src/ui.js           karta, HUD, úvodní obrazovka, nastavení, koncová karta, časový pruh
 src/slouceni.js     sloučení herních dat zařízení a účtu (sdílí ho prohlížeč i server)
 src/ucet.js         účet: přihlášení, registrace, obnova hesla, synchronizace
@@ -46,6 +48,7 @@ data/estimates.js   otázky režimu Odhad ve třech jazycích
 api/                serverové funkce Vercelu: auth.js (účty), sync.js (synchronizace), challenge.js (výzvy)
 api/_lib/           společný kód backendu (Redis, hesla, sezení, limity, filtr jmen) a Redis v paměti pro testy
 scripts/dev-server.js lokální server: statické soubory + /api, bez proměnných běží s Redisem v paměti
+scripts/fps-bench.js měření plynulosti oceánu (iPhone 13 v Playwrightu, zpomalené CPU): node scripts/fps-bench.js 4
 tests/              kontrola dat, testy režimů, střídání otázek, výzev a endpointů (npm test), e2e v prohlížeči (npm run test:e2e)
 ```
 
