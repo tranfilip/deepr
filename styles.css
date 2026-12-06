@@ -33,9 +33,6 @@ body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"
 .o2 i.pop{animation:popb .55s forwards}@keyframes popb{40%{transform:scale(1.5);opacity:.9}100%{transform:scale(.7);opacity:1}}
 .o2 i.gain{animation:gain .7s}@keyframes gain{0%{transform:scale(.3)}60%{transform:scale(1.35);box-shadow:0 0 26px #ffd36e}}
 .o2.low i:not(.off){animation:warn 1s infinite}@keyframes warn{50%{box-shadow:inset 0 0 0 1px #ffb3a8,0 0 16px #ff8a7a}}
-.rail{position:fixed;right:max(12px,env(safe-area-inset-right));top:42%;transform:translateY(-50%);width:7px;height:min(40vh,380px);--r:9px;z-index:2;transition:opacity .3s}
-.rail b{position:absolute;left:50%;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bff6ff 60%,#6fd8ec);transform:translate(-50%,-50%);box-shadow:0 0 16px #9ff,0 0 0 4px rgba(255,255,255,.12)}
-.kb .rail{opacity:0}
 /* jednotné vnořené sklo a písmo ve všech režimech (pravidla mají vyšší specifitu, protože stojí před původními) */
 .card .mults button,.card .chips span{font-variant-numeric:tabular-nums}
 .card .mults button:not(.on){background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.14)}
@@ -46,8 +43,6 @@ body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"
 .kb .stage{padding:64px 12px 10px}
 .stage.play{align-items:flex-start;padding-top:calc(max(12px,env(safe-area-inset-top)) + 72px)}
 .play .card{padding:22px 20px 14px;--tint:rgba(0,30,62,.38);text-shadow:0 1px 8px rgba(0,25,50,.35)}.play .panel{min-height:78px;margin:6px 0 14px}.play .q{font-size:clamp(21px,5.4vw,28px)}
-.play~.rail,.play .rail{opacity:0}
-body:has(.stage.play) .rail{opacity:0}
 
 /* úvodní a koncová karta: když je vyšší než volné místo, stage se dá posouvat (nic se neuřízne nahoře ani dole) */
 .stage:not(.play){overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
