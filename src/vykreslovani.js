@@ -455,16 +455,15 @@ function draw(t){const dt=Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;la
  if(deep>0&&swim){cx.save();cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,250,220,.95)";cx.beginPath();cx.arc(hx,hy,2.6,0,7);cx.fill();cx.restore()}
  cx.save();cx.globalCompositeOperation="lighter";for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=s.vx*dt/16;s.y+=s.vy*dt/16;s.vy+=.02;s.l-=dt/950;if(s.l<=0){sparks.splice(i,1);continue}cx.globalAlpha=s.l;cx.fillStyle=s.c;cx.shadowBlur=12;cx.shadowColor=s.c;cx.beginPath();cx.arc(s.x,s.y,s.r*s.l+.4,0,7);cx.fill()}cx.restore();
  cx.globalAlpha=.22*Math.min(1,Math.max(.25,(vTop-sY)/H))+deep*.3;cx.drawImage(VIG,0,0,W,H);cx.globalAlpha=1;
- // HUD: text a značka hloubky se přepíšou jen při změně (formátování čísla i zápis do DOM stojí čas)
+ // HUD: text hloubky se přepíše jen při změně (formátování čísla i zápis do DOM stojí čas)
  const dr=Math.round(depth);if(dr!==hudD){hudD=dr;dmEl.textContent=fmt(dr)}
- const mk=Math.round(Math.min(depth/11000,1)*1000);if(mk!==hudM){hudM=mk;markEl.style.top=mk/10+"%"}
  if(FPS)fpsMeter(t,performance.now()-t0);
  requestAnimationFrame(draw)}
 const FPS=/[?&]fps\b/.test(location.search);let fpsEl=null,fpsN=0,fpsT0=0,fpsMax=0,fpsJs=0;
 function fpsMeter(t,js){if(!fpsEl){fpsEl=document.createElement("div");fpsEl.style.cssText="position:fixed;left:8px;bottom:8px;z-index:9;font:600 11px/1.3 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.55);padding:4px 7px;border-radius:7px;pointer-events:none;white-space:pre";document.body.appendChild(fpsEl);fpsT0=t}
  fpsN++;fpsJs+=js;fpsMax=Math.max(fpsMax,t-(fpsMeter.l||t));fpsMeter.l=t;
  if(t-fpsT0>=1000){fpsEl.textContent=`${Math.round(fpsN*1000/(t-fpsT0))} fps · max ${Math.round(fpsMax)} ms\n${tt("fps.draw")} ${(fpsJs/fpsN).toFixed(1)} ms · Q${Q}`;fpsN=0;fpsJs=0;fpsMax=0;fpsT0=t}}
-let hudD=-1,hudM=-1;const dmEl=$("dm"),markEl=$("mark");
+let hudD=-1;const dmEl=$("dm");
 const MLB=new Map();const mLabel=m=>{let s=MLB.get(m);if(!s){s=nf(m)+" m";MLB.set(m,s)}return s};
 // při změně jazyka: nové popisky hloubky a zón (čísla podle jazyka)
 LANG_HOOKS.push(()=>{MLB.clear();zbBuild();hudD=-1});
