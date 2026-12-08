@@ -151,7 +151,8 @@ function playEst(D, ls, games, rnd, L, g0 = 0) {
   const ls = fakeLS(), oldPairs = [], used = new Set();
   for (const [v, list] of [...new Set(M.HLI.map((x) => x.v))].map((v) => [v, M.HLI.filter((x) => x.v === v)])) for (let i = 0; i + 1 < Math.min(list.length, 10); i += 2) oldPairs.push(list[i].oid + "|" + list[i + 1].oid), used.add([list[i].n, list[i + 1].n].sort().join("×") + v);
   const sx = Object.fromEntries(M.HLX.slice(0, 100).map((x) => [x.ok, 1]));
-  const oldQ = M.ESTQ.slice(0, 300).map((q) => q.q), cnt = Object.fromEntries(oldQ.map((q) => [q, 1])), last = Object.fromEntries(oldQ.map((q, i) => [q, i + 1]));
+  const oldQ = M.ESTQ.slice(0, 300).map((q) => q.qb), // starý formát: klíč = původní výchozí text otázky
+    cnt = Object.fromEntries(oldQ.map((q) => [q, 1])), last = Object.fromEntries(oldQ.map((q, i) => [q, i + 1]));
   ls.setItem("krillion-rezimy1", JSON.stringify({ hl: { best: 900, runs: 4, pairs: oldPairs, it: { x: 2 }, sx }, est: { best: 3000, runs: 30, cnt, last, seq: 300 } }));
   const ms = M.loadModes(ls);
   check(ms.hl.best === 900 && ms.est.best === 3000 && !("pairs" in ms.hl) && !("cnt" in ms.est), "převod: rekordy zůstanou, staré klíče zmizí");
@@ -160,7 +161,7 @@ function playEst(D, ls, games, rnd, L, g0 = 0) {
   let rep = null, xrep = null; const run = hlRun(), rnd = mkRnd(3), oldX = new Set(M.HLX.slice(0, 100).map((x) => x.key));
   for (let g = 0; g < 15; g++) { const r = hlRun(); for (let i = 1; i <= 15; i++) { r.n = i; const p = M.pickPair(ms, r, rnd); if (p.fact) { if (oldX.has(p.v.slice(2))) xrep = xrep || p.q; } else if (used.has(p.side.map((x) => x.n).sort().join("×") + p.v)) rep = rep || pairText(M, p); } }
   check(!rep, "převod: starý použitý pár padl znovu: " + rep); check(!xrep, "převod: staré překvapení padlo znovu: " + xrep);
-  const seen = new Set(oldQ); let erep = null; for (let g = 0; g < 50; g++) { const r = estRun(); for (let i = 0; i < 10; i++) { const p = M.pickEst(ms, r, rnd); if (seen.has(p.q)) erep = erep || p.q; } }
+  const seen = new Set(oldQ); let erep = null; for (let g = 0; g < 50; g++) { const r = estRun(); for (let i = 0; i < 10; i++) { const p = M.pickEst(ms, r, rnd); if (seen.has(p.qb)) erep = erep || p.q; } }
   check(!erep, "převod: stará otázka odhadu padla znovu dřív než nové: " + erep); void run;
 }
 
