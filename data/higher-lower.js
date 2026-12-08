@@ -15,6 +15,7 @@
 window.KRILLION_HL={
 V:{
  obyv:["Co má víc obyvatel?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner"],
+ mesto:["Které město má víc obyvatel (bez předměstí)?|Which city has more people (city proper, without suburbs)?|Welche Stadt hat mehr Einwohner (ohne Umland)?","obyvatel|people|Einwohner"],
  rozloha:["Co má větší rozlohu?|Which is bigger by area?|Was ist flächenmäßig größer?","km²"],
  hora:["Která hora je vyšší?|Which mountain is higher?|Welcher Berg ist höher?","m n. m.|m|m ü. M."],
  vyska:["Co je vyšší?|Which is taller?|Was ist höher?","m"],
@@ -60,9 +61,9 @@ V:{
 },
 G:[
 // ---------- obyvatelé ----------
-{f:2,k:["Praha"],v:"obyv",c:"Česko",s:"ČSÚ, 2024 (zaokrouhleno)|Czech Statistical Office, 2024 (rounded)|Tschechisches Statistikamt, 2024 (gerundet)",a:1,min:1.1,l:"cs en de",i:[
+{f:2,k:["Praha"],v:"mesto",c:"Česko",s:"ČSÚ, 2024 (zaokrouhleno)|Czech Statistical Office, 2024 (rounded)|Tschechisches Statistikamt, 2024 (gerundet)",a:1,min:1.1,l:"cs en de",i:[
  ["Praha|Prague|Prag",1384000]]},
-{f:2,k:["Brno","Ostrava","Plzeň","Liberec","Olomouc","České Budějovice","Hradec Králové","Pardubice","Ústí nad Labem","Zlín","Karlovy Vary","Jihlava"],v:"obyv",c:"Česko",s:"ČSÚ, 2024 (zaokrouhleno)|Czech Statistical Office, 2024 (rounded)|Tschechisches Statistikamt, 2024 (gerundet)",a:1,min:1.4,l:"cs",i:[
+{f:2,k:["Brno","Ostrava","Plzeň","Liberec","Olomouc","České Budějovice","Hradec Králové","Pardubice","Ústí nad Labem","Zlín","Karlovy Vary","Jihlava"],v:"mesto",c:"Česko",s:"ČSÚ, 2024 (zaokrouhleno)|Czech Statistical Office, 2024 (rounded)|Tschechisches Statistikamt, 2024 (gerundet)",a:1,min:1.4,l:"cs",i:[
  ["Brno",402000],["Ostrava",283000],["Plzeň",185000],["Liberec",104000],["Olomouc",101000],["České Budějovice",97000],["Hradec Králové",93000],
  ["Pardubice",92000],["Ústí nad Labem",91000],["Zlín",74000],["Kladno",69000],["Most",63000],["Opava",55000],["Jihlava",54000],["Teplice",49000],
  ["Děčín",47000],["Karlovy Vary",46000],["Jablonec nad Nisou",45000],["Mladá Boleslav",45000],["Třebíč",34000],["Tábor",34000],["Znojmo",34000],
@@ -85,12 +86,12 @@ G:[
  ["Finsko|Finland|Finnland",5600000],["Norsko|Norway|Norwegen",5600000],["Slovensko|Slovakia|Slowakei",5400000],["Irsko|Ireland|Irland",5300000],
  ["Nový Zéland|New Zealand|Neuseeland",5300000],["Chorvatsko|Croatia|Kroatien",3850000],["Lucembursko|Luxembourg|Luxemburg",670000],
  ["Island|Iceland|Island",390000],["Grónsko|Greenland|Grönland",56000],["Monako|Monaco|Monaco",38000]]},
-{f:2,k:["Londýn (Velký Londýn)","New York","Berlín","Vídeň","Řím","Bratislava"],h:["Hamburk","Kodaň","Lisabon","Amsterdam"],v:"obyv",c:"Svět",s:"město v administrativních hranicích, 2023–2024 (zaokrouhleno)|city within its administrative limits, 2023–2024 (rounded)|Stadt in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"cs en de",i:[
+{f:2,k:["Londýn (Velký Londýn)","New York","Berlín","Vídeň","Řím","Bratislava"],h:["Hamburk","Kodaň","Lisabon","Amsterdam"],v:"mesto",c:"Svět",s:"město v administrativních hranicích, 2023–2024 (zaokrouhleno)|city within its administrative limits, 2023–2024 (rounded)|Stadt in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"cs en de",i:[
  ["Londýn (Velký Londýn)|London (Greater London)|London (Greater London)",8900000],["New York",8300000],["Los Angeles",3800000],
  ["Berlín|Berlin|Berlin",3750000],["Madrid",3400000],["Řím|Rome|Rom",2750000],["Vídeň|Vienna|Wien",2000000],["Hamburk|Hamburg|Hamburg",1900000],
  ["Varšava|Warsaw|Warschau",1860000],["Budapešť|Budapest|Budapest",1700000],["Mnichov|Munich|München",1500000],["Amsterdam",930000],
  ["Kodaň|Copenhagen|Kopenhagen",660000],["Lisabon|Lisbon|Lissabon",550000],["Bratislava",475000]]},
-{f:1,v:"obyv",c:"Svět",s:"velká města v administrativních hranicích, 2023–2024 (zaokrouhleno)|cities within their administrative limits, 2023–2024 (rounded)|Städte in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"cs en de",i:[
+{f:1,v:"mesto",c:"Svět",s:"velká města v administrativních hranicích, 2023–2024 (zaokrouhleno)|cities within their administrative limits, 2023–2024 (rounded)|Städte in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"cs en de",i:[
  ["Šanghaj|Shanghai|Shanghai",24900000],["Peking|Beijing|Peking",21900000],["Istanbul",15700000],["Moskva|Moscow|Moskau",13100000],
  ["São Paulo",11400000],["Mexiko (město)|Mexico City|Mexiko-Stadt",9200000],["Rio de Janeiro",6200000],
  ["Petrohrad|Saint Petersburg|Sankt Petersburg",5600000],["Toronto",2800000],["Chicago",2700000],["Barcelona",1660000],["Milán|Milan|Mailand",1370000],
@@ -329,7 +330,7 @@ G:[
  ["Teček na hrací kostce|Pips on a die|Augen auf einem Würfel",21],
  ["Hráčů fotbalového týmu na hřišti|Players per football team on the pitch|Spieler einer Fußballmannschaft auf dem Platz",11],
  ["Knih o Harrym Potterovi|Harry Potter books|Harry-Potter-Bücher",7],
- ["Písmen anglické abecedy|Letters in the English alphabet|Buchstaben im englischen Alphabet",26],["Žeber člověka|Human ribs|Rippen des Menschen",24],
+ ["Písmen anglické abecedy|Letters in the English alphabet|Buchstaben im englischen Alphabet",26],["Žeber člověka (jednotlivě, ne párů)|Human ribs (single ribs, not pairs)|Rippen des Menschen (einzelne Rippen, nicht Paare)",24],
  ["Let ve století|Years in a century|Jahre in einem Jahrhundert",100],["Týdnů v roce|Weeks in a year|Wochen im Jahr",52],
  ["Hráčů hokejového týmu na ledě|Ice hockey players per team on the ice|Eishockeyspieler einer Mannschaft auf dem Eis",6],
  ["Minut fotbalového zápasu|Minutes in a football match|Minuten in einem Fußballspiel",90],
@@ -404,15 +405,15 @@ G:[
  ["Sasko-Anhaltsko|Saxony-Anhalt|Sachsen-Anhalt",2180000],["Durynsko|Thuringia|Thüringen",2120000],
  ["Meklenbursko-Přední Pomořansko|Mecklenburg-Western Pomerania|Mecklenburg-Vorpommern",1630000],["Sársko|Saarland|Saarland",1000000],
  ["Brémy (spolková země)|Bremen (state)|Bremen (Bundesland)",690000]]},
-{f:2,k:["Frankfurt nad Mohanem","Salcburk","Linec","Curych","Ženeva","Marseille","Turín","Florencie","Valencie","Sevilla","Rotterdam","Oslo","Stockholm","Helsinki","Bukurešť","Sofie","Edinburgh","Dublin"],h:["Innsbruck","Bern","Porto","Stuttgart","Norimberk"],v:"obyv",c:"Svět",s:"město v administrativních hranicích, 2023–2024 (zaokrouhleno)|city within its administrative limits, 2023–2024 (rounded)|Stadt in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"cs en de",i:[
+{f:2,k:["Frankfurt nad Mohanem","Salcburk","Linec","Curych","Ženeva","Marseille","Turín","Florencie","Valencie","Sevilla","Rotterdam","Oslo","Stockholm","Helsinki","Bukurešť","Sofie","Edinburgh","Dublin"],h:["Innsbruck","Bern","Porto","Stuttgart","Norimberk"],v:"mesto",c:"Svět",s:"město v administrativních hranicích, 2023–2024 (zaokrouhleno)|city within its administrative limits, 2023–2024 (rounded)|Stadt in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"cs en de",i:[
  ["Frankfurt nad Mohanem|Frankfurt|Frankfurt am Main",775000],["Stuttgart",630000],["Norimberk|Nuremberg|Nürnberg",530000],
  ["Salcburk|Salzburg|Salzburg",155000],["Linec|Linz|Linz",210000],["Innsbruck",131000],["Curych|Zurich|Zürich",430000],["Ženeva|Geneva|Genf",205000],
  ["Bern",135000],["Marseille",870000],["Nice",350000],["Turín|Turin|Turin",850000],["Florencie|Florence|Florenz",360000],
  ["Valencie|Valencia|Valencia",800000],["Sevilla|Seville|Sevilla",680000],["Porto",230000],["Rotterdam",655000],["Dublin",590000],["Edinburgh",510000],
  ["Oslo",710000],["Stockholm",990000],["Helsinki",670000],["Bukurešť|Bucharest|Bukarest",1700000],["Sofie|Sofia|Sofia",1250000]]},
-{f:2,h:["Brémy (město)","Hannover","Dortmund","Essen","Düsseldorf"],v:"obyv",c:"Svět",s:"město v administrativních hranicích, 2023–2024 (zaokrouhleno)|city within its administrative limits, 2023–2024 (rounded)|Stadt in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"de",i:[
+{f:2,h:["Brémy (město)","Hannover","Dortmund","Essen","Düsseldorf"],v:"mesto",c:"Svět",s:"město v administrativních hranicích, 2023–2024 (zaokrouhleno)|city within its administrative limits, 2023–2024 (rounded)|Stadt in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"de",i:[
  ["Düsseldorf",630000],["Brémy (město)|Bremen (city)|Bremen (Stadt)",570000],["Hannover",545000],["Dortmund",595000],["Essen",585000]]},
-{f:2,k:["Košice"],v:"obyv",c:"Svět",s:"město v administrativních hranicích, 2023–2024 (zaokrouhleno)|city within its administrative limits, 2023–2024 (rounded)|Stadt in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"cs",i:[
+{f:2,k:["Košice"],v:"mesto",c:"Svět",s:"město v administrativních hranicích, 2023–2024 (zaokrouhleno)|city within its administrative limits, 2023–2024 (rounded)|Stadt in ihren Verwaltungsgrenzen, 2023–2024 (gerundet)",a:1,min:1.4,l:"cs",i:[
  ["Košice",230000]]},
 // ---------- rozšíření: rozloha ----------
 {f:2,k:["Norsko (bez Svalbardu)"],v:"rozloha",c:"Svět",s:"rozloha státu|area of the country|Fläche des Landes",min:1.3,l:"cs en de",i:[
@@ -640,10 +641,10 @@ G:[
 {f:1,h:["Vřídlo v Karlových Varech"],v:"teplo",c:"Věda",s:"teplota (přibližně)|temperature (approx.)|Temperatur (ungefähr)",a:1,min:1.15,l:"cs",i:[
  ["Vřídlo v Karlových Varech",73],["Nejvyšší naměřená teplota v Česku",40.4]]},
 // ---------- rozšíření: sport ----------
-{f:1,k:["Fotbalový zápas","Hokejový zápas (čistý čas)","Čištění zubů (doporučení)","Vaření vejce natvrdo","Rekordní maraton"],v:"doba",c:"Kvíz",s:"délka (u hudby a sportu podle pravidel nebo běžné verze)|duration (for music and sport per the rules or usual version)|Dauer (bei Musik und Sport laut Regeln oder üblicher Fassung)",a:1,min:1.15,l:"cs en de",i:[
+{f:1,k:["Fotbalový zápas (bez přestávky a nastavení)","Hokejový zápas (čistý čas)","Čištění zubů (doporučení)","Vaření vejce natvrdo","Rekordní maraton"],v:"doba",c:"Kvíz",s:"délka (u hudby a sportu podle pravidel nebo běžné verze)|duration (for music and sport per the rules or usual version)|Dauer (bei Musik und Sport laut Regeln oder üblicher Fassung)",a:1,min:1.15,l:"cs en de",i:[
  ["Rekordní maraton|Marathon world record|Marathon-Weltrekord",120.6,"Kelvin Kiptum, 2:00:35 (2023)"],
- ["Fotbalový zápas|Football match|Fußballspiel",90],["Hokejový zápas (čistý čas)|Ice hockey game (playing time)|Eishockeyspiel (reine Spielzeit)",60],
- ["Basketbalový zápas FIBA|FIBA basketball game|Basketballspiel (FIBA)",40],["Vaření vejce natvrdo|Hard-boiling an egg|Hartgekochtes Ei",10],
+ ["Fotbalový zápas (bez přestávky a nastavení)|Football match (without half-time and stoppage time)|Fußballspiel (ohne Pause und Nachspielzeit)",90],["Hokejový zápas (čistý čas)|Ice hockey game (playing time)|Eishockeyspiel (reine Spielzeit)",60],
+ ["Basketbalový zápas FIBA (čistý čas)|FIBA basketball game (playing time)|Basketballspiel nach FIBA (reine Spielzeit)",40],["Vaření vejce natvrdo|Hard-boiling an egg|Hartgekochtes Ei",10],
  ["Čištění zubů (doporučení)|Brushing your teeth (recommended)|Zähneputzen (empfohlen)",2]]},
 // ---------- rozšíření: peníze a technika ----------
 {f:1,k:["Jeden blok Temelína"],v:"vykon",c:"Technika",s:"výkon nebo příkon (přibližně)|power output or draw (approx.)|Leistung oder Leistungsaufnahme (ungefähr)",a:1,min:1.3,l:"cs",i:[
@@ -709,7 +710,7 @@ G:[
  ["Karlovy Vary",115],["Ústí nad Labem",70],["Cheb",145],["Opava",250],["Český Krumlov",140],["Znojmo",180],["Kutná Hora",60],["Tábor",75],
  ["Mikulov",215]]},
 // ---------- jen anglicky a německy: místo českých reálií věci, které znají Angličané a Němci ----------
-{f:2,h:["Bielefeld","Mönchengladbach","Gelsenkirchen","Wuppertal","Bochum"],v:"obyv",c:"Svět",s:"|Destatis and Statistics Switzerland, 2023 (rounded)|Destatis und Bundesamt für Statistik der Schweiz, 2023 (gerundet)",a:1,min:1.4,l:"de",i:[
+{f:2,h:["Bielefeld","Mönchengladbach","Gelsenkirchen","Wuppertal","Bochum"],v:"mesto",c:"Svět",s:"|Destatis and Statistics Switzerland, 2023 (rounded)|Destatis und Bundesamt für Statistik der Schweiz, 2023 (gerundet)",a:1,min:1.4,l:"de",i:[
  ["Duisburg",500000],["Bochum",360000],["Wuppertal",360000],["Bielefeld",340000],["Bonn",330000],["Münster",320000],["Mannheim",320000],
  ["Karlsruhe",310000],["Augsburg",300000],["Wiesbaden",280000],["Mönchengladbach",260000],["Gelsenkirchen",260000],["Aachen",250000],["Kiel",250000],
  ["Freiburg im Breisgau",230000],["Mainz",220000],["Rostock",210000],["Erfurt",210000],["Potsdam",185000],["Heidelberg",160000]]},
@@ -868,7 +869,7 @@ G:[
  ["Krotitelé duchů|Ghostbusters|Ghostbusters",1984],["King Kong (1933)",1933],["Parazit|Parasite|Parasite",2019],["La La Land",2016],
  ["Joker (Joaquin Phoenix)",2019],
  ["Pán prstenů: Společenstvo prstenu|The Lord of the Rings: The Fellowship of the Ring|Der Herr der Ringe: Die Gefährten",2001]]},
-{f:2,v:"obyv",c:"Města",s:"počet obyvatel města (bez předměstí, zaokrouhleno, kolem roku 2023)|city population (excluding suburbs, rounded, around 2023)|Einwohnerzahl der Stadt (ohne Umland, gerundet, um 2023)",a:1,min:1.4,l:"cs en de",i:[
+{f:2,v:"mesto",c:"Města",s:"počet obyvatel města (bez předměstí, zaokrouhleno, kolem roku 2023)|city population (excluding suburbs, rounded, around 2023)|Einwohnerzahl der Stadt (ohne Umland, gerundet, um 2023)",a:1,min:1.4,l:"cs en de",i:[
  ["Reykjavík",140000],["Kyjev|Kyiv|Kyjiw",2900000],["Dubaj|Dubai|Dubai",3800000],["Soul|Seoul|Seoul",9400000],["Hongkong|Hong Kong|Hongkong",7500000]]},
 {f:1,v:"vyska",c:"Stavby",s:"výška stavby včetně antény nebo špice (zaokrouhleno)|height including spire or antenna (rounded)|Höhe inklusive Spitze oder Antenne (gerundet)",min:1.15,l:"cs en de",i:[
  ["Sydneyská opera|Sydney Opera House|Opernhaus Sydney",65],["Katedrála Notre-Dame (věže)|Notre-Dame Cathedral (towers)|Notre-Dame (Türme)",69],
@@ -1922,7 +1923,7 @@ G:[
  ["Pečení chleba v troubě|Baking a loaf of bread|Ein Brot backen",45],["Uvaření hovězího vývaru|Simmering beef broth|Rinderbrühe kochen",180],
  ["Fotbalový zápas i s přestávkou|A football match including half-time|Ein Fußballspiel mit Halbzeitpause",105],
  ["Přestávka ve fotbalovém zápase|Half-time in football|Halbzeitpause im Fußball",15],
- ["Jedna třetina hokejového zápasu|One period of ice hockey|Ein Eishockeydrittel",20],
+ ["Jedna třetina hokejového zápasu (čistý čas)|One period of ice hockey (playing time)|Ein Eishockeydrittel (reine Spielzeit)",20],
  ["Jedno kolo boxu (profesionálové)|One round of professional boxing|Eine Runde im Profiboxen",3]]},
 {f:1,v:"teplo",c:"Věda",s:"běžné hodnoty|typical values|übliche Werte",a:1,min:1.3,l:"cs en de",i:[
  ["Pračka – praní bílého prádla|Washing machine – hot wash for whites|Waschmaschine – Kochwäsche",90],
@@ -2117,8 +2118,8 @@ G:[
  ["Brzdná dráha auta ze 100 km/h|Braking distance of a car from 100 km/h|Bremsweg eines Autos aus 100 km/h",40],
  ["Vzdálenost ujetá za 1 sekundu při 50 km/h|Distance covered in 1 second at 50 km/h|Strecke in 1 Sekunde bei 50 km/h",13.9]]},
 {f:1,v:"doba",c:"Každý den",s:"běžné hodnoty|typical values|übliche Werte",a:1,min:1.4,l:"cs en de",i:[
- ["Prodloužení ve fotbale|Extra time in football|Verlängerung im Fußball",30],
- ["Čtvrtina basketbalového zápasu (FIBA)|Quarter of a basketball game (FIBA)|Viertel im Basketball (FIBA)",10],
+ ["Prodloužení ve fotbale (oba poločasy dohromady)|Extra time in football (both halves together)|Verlängerung im Fußball (beide Halbzeiten zusammen)",30],
+ ["Čtvrtina basketbalového zápasu FIBA (čistý čas)|Quarter of a FIBA basketball game (playing time)|Viertel im Basketball nach FIBA (reine Spielzeit)",10],
  ["Poločas házené|Half of a handball match|Halbzeit im Handball",30],["Pečení muffinů|Baking muffins|Muffins backen",22],
  ["Let Londýn – New York|Flight London – New York|Flug London – New York",480],
  ["Eurostar Londýn – Paříž|Eurostar London – Paris|Eurostar London – Paris",140],
@@ -2322,7 +2323,7 @@ G:[
  ["Merkur|Mercury|Merkur",4879],["Venuše|Venus|Venus",12104],["Země|Earth|Erde",12742],["Mars|Mars|Mars",6779],["Jupiter|Jupiter|Jupiter",139820],
  ["Saturn|Saturn|Saturn",116460],["Uran|Uranus|Uranus",50724],["Neptun|Neptune|Neptun",49244],["Měsíc|Moon|Mond",3475],["Slunce|Sun|Sonne",1392700],
  ["Pluto|Pluto|Pluto",2377]]},
-{f:2,v:"obyv",c:"Města",s:"|ONS / US Census, city proper, rounded|",a:1,min:1.4,l:"en",i:[
+{f:2,v:"mesto",c:"Města",s:"|ONS / US Census, city proper, rounded|",a:1,min:1.4,l:"en",i:[
  ["Birmingham",1150000],["Manchester",570000],["Liverpool",500000],["Leeds",810000],["Glasgow",630000],["Sheffield",560000],["Bristol",470000],
  ["Cardiff",370000],["Belfast",350000],["Newcastle upon Tyne",300000],["Nottingham",320000],["Leicester",370000],["Oxford",160000],
  ["Cambridge",150000],["Southampton",250000],["Aberdeen",200000],["York",210000],["Houston",2300000],["Phoenix",1650000],["Philadelphia",1550000],
@@ -2343,7 +2344,7 @@ G:[
  ["||ICE Berlin – Frankfurt",240],["||ICE München – Nürnberg",65],["||ICE Köln – Düsseldorf",25],["||ICE Frankfurt – Stuttgart",80],
  ["||Railjet Wien – Salzburg",145],["||ICE Hamburg – Köln",240]]},
 {f:1,v:"doba",c:"Každý den",s:"běžné hodnoty|typical values|übliche Werte",a:1,min:1.4,l:"cs en de",i:[
- ["Hokejová třetina|Ice hockey period|Eishockey-Drittel",20],["Poločas fotbalu|Half of a football match|Halbzeit im Fußball",45],
+ ["Hokejová třetina (čistý čas)|Ice hockey period (playing time)|Eishockey-Drittel (reine Spielzeit)",20],["Poločas fotbalu|Half of a football match|Halbzeit im Fußball",45],
  ["Uvaření litru vody v rychlovarné konvici|Boiling a litre of water in a kettle|Einen Liter Wasser im Wasserkocher kochen",3],
  ["Rychlé kolo v pračce|Quick wash cycle|Kurzprogramm der Waschmaschine",30],
  ["Pečení krůty (5 kg)|Roasting a turkey (5 kg)|Truthahn braten (5 kg)",180]]},
@@ -2364,9 +2365,9 @@ X:[
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Írán|Iran|Iran",91000000],["Německo|Germany|Deutschland",84000000],"Írán je lidnatější než nejlidnatější země EU.|Iran has more people than the EU's most populous country.|Der Iran hat mehr Einwohner als das bevölkerungsreichste Land der EU.",{a:1,l:"cs en de"}],
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Kanada|Canada|Kanada",41000000],["Polsko|Poland|Polen",37500000],"Kanada je 32× větší než Polsko, ale obyvatel má jen o desetinu víc.|Canada is 32 times the size of Poland but has only about a tenth more people.|Kanada ist 32-mal so groß wie Polen, hat aber nur etwa ein Zehntel mehr Einwohner.",{a:1,l:"cs en de"}],
 ["Kde žije víc lidí?","obyvatel",["Island",390000],["Ostrava",283000],"Celý Island má jen asi o třetinu víc obyvatel než Ostrava.",{a:1,l:"cs"}],
-["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Mnichov|Munich|München",1510000],["Praha|Prague|Prag",1384000],"Mnichov je větší než Praha, i když se o něm tak nemluví.|Munich is bigger than Prague, even if it doesn't feel like it.|München ist größer als Prag – auch wenn man das oft nicht denkt.",{a:1,l:"cs en de"}],
-["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Vídeň|Vienna (around 1910)|Wien (um 1910)",2000000],["Praha|Prague|Prag",1384000],"Vídeň měla kolem roku 1910 přes 2 miliony obyvatel – víc než dnes Praha.|Around 1910 Vienna had over 2 million people – more than Prague has today.|Um 1910 hatte Wien über 2 Millionen Einwohner – mehr als Prag heute.",{a:1,l:"cs en de"}],
-["Kde žije víc lidí?","obyvatel",["Brno",402000],["Bratislava",475000],"Hlavní město Slovenska je lidnatější než Brno, ale jen asi o 70 tisíc.",{a:1,l:"cs"}],
+["Kde žije víc lidí (bez předměstí)?|Which has more people (city proper, without suburbs)?|Wo leben mehr Menschen (ohne Umland)?","obyvatel|people|Einwohner",["Mnichov|Munich|München",1510000],["Praha|Prague|Prag",1384000],"Mnichov je větší než Praha, i když se o něm tak nemluví.|Munich is bigger than Prague, even if it doesn't feel like it.|München ist größer als Prag – auch wenn man das oft nicht denkt.",{a:1,l:"cs en de"}],
+["Kde žije víc lidí (bez předměstí)?|Which has more people (city proper, without suburbs)?|Wo leben mehr Menschen (ohne Umland)?","obyvatel|people|Einwohner",["Vídeň (kolem roku 1910)|Vienna (around 1910)|Wien (um 1910)",2000000],["Praha|Prague|Prag",1384000],"Vídeň měla kolem roku 1910 přes 2 miliony obyvatel – víc než dnes Praha.|Around 1910 Vienna had over 2 million people – more than Prague has today.|Um 1910 hatte Wien über 2 Millionen Einwohner – mehr als Prag heute.",{a:1,l:"cs en de"}],
+["Kde žije víc lidí (bez předměstí)?","obyvatel",["Brno",402000],["Bratislava",475000],"Hlavní město Slovenska je lidnatější než Brno, ale jen asi o 70 tisíc.",{a:1,l:"cs"}],
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Vietnam",100000000],["Německo|Germany|Deutschland",84000000],"Vietnam je lidnatější než Německo.|Vietnam has more people than Germany.|Vietnam hat mehr Einwohner als Deutschland.",{a:1,l:"cs en de"}],
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Aglomerace Káhiry|Greater Cairo|Großraum Kairo",22000000],["Nizozemsko|Netherlands|Niederlande",18000000],"V aglomeraci Káhiry žije víc lidí než v celém Nizozemsku.|More people live in greater Cairo than in the whole of the Netherlands.|Im Großraum Kairo leben mehr Menschen als in den ganzen Niederlanden.",{a:1,l:"cs en de"}],
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Šanghaj|Shanghai|Shanghai",24900000],["Austrálie|Australia|Australien",27000000],"Jediné čínské město má skoro tolik obyvatel jako celá Austrálie.|A single Chinese city has almost as many people as all of Australia.|Eine einzige chinesische Stadt hat fast so viele Einwohner wie ganz Australien.",{a:1,l:"cs en de"}],
@@ -2499,7 +2500,7 @@ X:[
 ["Co je starší?","let",["Becherovka",1807],["Coca-Cola",1886],"Becherovka se vyrábí od roku 1807, Coca-Cola vznikla o 79 let později.",{y:1,l:"cs"}],
 // lidé a místa
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Moskva|Moscow|Moskau",13100000],["Česko|Czechia|Tschechien",10900000],"Moskva má víc obyvatel než celé Česko.|Moscow has more people than the whole of Czechia.|Moskau hat mehr Einwohner als ganz Tschechien.",{a:1,l:"cs en de"}],
-["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Rakousko|Austria|Österreich",9200000],["Město New York|New York City|Stadt New York",8300000],"New York má sice obrovskou aglomeraci, samotné město je ale menší než Rakousko.|New York's metro area is enormous, but the city itself has fewer people than Austria.|Der Großraum New York ist riesig, die Stadt selbst hat aber weniger Einwohner als Österreich.",{a:1,l:"cs en de"}],
+["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Rakousko|Austria|Österreich",9200000],["Město New York (bez předměstí)|New York City (city proper, excluding suburbs)|Stadt New York (ohne Umland)",8300000],"New York má sice obrovskou aglomeraci, samotné město je ale menší než Rakousko.|New York's metro area is enormous, but the city itself has fewer people than Austria.|Der Großraum New York ist riesig, die Stadt selbst hat aber weniger Einwohner als Österreich.",{a:1,l:"cs en de"}],
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Istanbul",15700000],["Belgie|Belgium|Belgien",11800000],"V Istanbulu žije víc lidí než v celé Belgii.|More people live in Istanbul than in the whole of Belgium.|In Istanbul leben mehr Menschen als in ganz Belgien.",{a:1,l:"cs en de"}],
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Egypt|Egypt|Ägypten",107000000],["Německo|Germany|Deutschland",84000000],"Egypt má o čtvrtinu víc obyvatel než Německo.|Egypt has a quarter more people than Germany.|Ägypten hat ein Viertel mehr Einwohner als Deutschland.",{a:1,l:"cs en de"}],
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Irák|Iraq|Irak",46000000],["Kanada|Canada|Kanada",41000000],"Irák má víc obyvatel než rozlehlá Kanada.|Iraq has more people than vast Canada.|Der Irak hat mehr Einwohner als das riesige Kanada.",{a:1,l:"cs en de"}],
@@ -2634,9 +2635,9 @@ X:[
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Nigérie|Nigeria|Nigeria",227000000],["Rusko|Russia|Russland",146000000],"V Nigérii žije o víc než 80 milionů lidí víc než v Rusku, největší zemi světa.|Nigeria has over 80 million more people than Russia, the largest country in the world.|In Nigeria leben über 80 Millionen Menschen mehr als in Russland, dem größten Land der Welt.",{a:1,l:"cs en de"}],
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Bangladéš|Bangladesh|Bangladesch",173000000],["Rusko|Russia|Russland",146000000],"Bangladéš je asi 115krát menší než Rusko, a přesto v něm žije víc lidí.|Bangladesh is about 115 times smaller than Russia, yet more people live there.|Bangladesch ist etwa 115-mal kleiner als Russland, hat aber mehr Einwohner.",{a:1,l:"cs en de"}],
 ["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Florida|Florida|Florida",23000000],["Nizozemsko|Netherlands|Niederlande",17900000],"Jediný americký stát Florida má víc obyvatel než celé Nizozemsko.|The single US state of Florida has more people than the whole of the Netherlands.|Der US-Bundesstaat Florida allein hat mehr Einwohner als die gesamten Niederlande.",{a:1,l:"cs en de"}],
-["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Řím (město)|Rome (city proper)|Rom (Stadtgebiet)",2750000],["Paříž (město)|Paris (city proper)|Paris (Stadtgebiet)",2100000],"Samotná Paříž bez předměstí má méně obyvatel než Řím.|Paris proper, without its suburbs, has fewer people than Rome.|Paris ohne Vororte hat weniger Einwohner als Rom.",{a:1,l:"cs en de"}],
-["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Berlín|Berlin|Berlin",3780000],["Paříž (město)|Paris (city proper)|Paris (Stadtgebiet)",2100000],"Berlín má skoro dvakrát víc obyvatel než Paříž bez předměstí.|Berlin has almost twice as many people as Paris without its suburbs.|Berlin hat fast doppelt so viele Einwohner wie Paris ohne Vororte.",{a:1,l:"cs en de"}],
-["Kde žije víc lidí?|Which has more people?|Wo leben mehr Menschen?","obyvatel|people|Einwohner",["Kolín nad Rýnem|Cologne|Köln",1080000],["Amsterdam|Amsterdam|Amsterdam",930000],"Kolín nad Rýnem má víc obyvatel než nizozemská metropole Amsterdam.|Cologne has more people than Amsterdam, the Dutch capital.|Köln hat mehr Einwohner als die niederländische Hauptstadt Amsterdam.",{a:1,l:"cs en de"}],
+["Kde žije víc lidí (bez předměstí)?|Which has more people (city proper, without suburbs)?|Wo leben mehr Menschen (ohne Umland)?","obyvatel|people|Einwohner",["Řím (město)|Rome (city proper)|Rom (Stadtgebiet)",2750000],["Paříž (město)|Paris (city proper)|Paris (Stadtgebiet)",2100000],"Samotná Paříž bez předměstí má méně obyvatel než Řím.|Paris proper, without its suburbs, has fewer people than Rome.|Paris ohne Vororte hat weniger Einwohner als Rom.",{a:1,l:"cs en de"}],
+["Kde žije víc lidí (bez předměstí)?|Which has more people (city proper, without suburbs)?|Wo leben mehr Menschen (ohne Umland)?","obyvatel|people|Einwohner",["Berlín|Berlin|Berlin",3780000],["Paříž (město)|Paris (city proper)|Paris (Stadtgebiet)",2100000],"Berlín má skoro dvakrát víc obyvatel než Paříž bez předměstí.|Berlin has almost twice as many people as Paris without its suburbs.|Berlin hat fast doppelt so viele Einwohner wie Paris ohne Vororte.",{a:1,l:"cs en de"}],
+["Kde žije víc lidí (bez předměstí)?|Which has more people (city proper, without suburbs)?|Wo leben mehr Menschen (ohne Umland)?","obyvatel|people|Einwohner",["Kolín nad Rýnem|Cologne|Köln",1080000],["Amsterdam|Amsterdam|Amsterdam",930000],"Kolín nad Rýnem má víc obyvatel než nizozemská metropole Amsterdam.|Cologne has more people than Amsterdam, the Dutch capital.|Köln hat mehr Einwohner als die niederländische Hauptstadt Amsterdam.",{a:1,l:"cs en de"}],
 ["Co má větší rozlohu?|Which is bigger by area?|Was ist flächenmäßig größer?","km²",["Alžírsko|Algeria|Algerien",2381741],["Grónsko|Greenland|Grönland",2166086],"Na mapách Grónsko vypadá obrovské, ale Alžírsko je ještě větší.|Greenland looks huge on maps, but Algeria is even bigger.|Auf Karten wirkt Grönland riesig, doch Algerien ist noch größer.",{l:"cs en de"}],
 ["Co má větší rozlohu?|Which is bigger by area?|Was ist flächenmäßig größer?","km²",["Slovensko|Slovakia|Slowakei",49035],["Dánsko|Denmark|Dänemark",42943],"Dánsko bez Grónska a Faerských ostrovů je menší než Slovensko.|Denmark without Greenland and the Faroe Islands is smaller than Slovakia.|Dänemark ohne Grönland und die Färöer ist kleiner als die Slowakei.",{l:"cs en de"}],
 ["Čeho je víc?|Which is more?|Wovon gibt es mehr?","",["Ovcí v Austrálii|Sheep in Australia|Schafe in Australien",75000000],["Lidí v Austrálii|People in Australia|Menschen in Australien",27000000],"Na každého Australana připadají asi tři ovce.|There are about three sheep for every Australian.|Auf jeden Australier kommen etwa drei Schafe.",{a:1,l:"cs en de"}],
@@ -2709,5 +2710,20 @@ X:[
 ["Co váží víc?|Which weighs more?|Was wiegt mehr?","t",["Běžný kupovitý mrak|An ordinary cumulus cloud|Eine gewöhnliche Quellwolke",500],["Plně naložený Boeing 747|A fully loaded Boeing 747|Eine voll beladene Boeing 747",400],"Voda v běžném kupovitém mraku váží kolem 500 tun – víc než plně naložený jumbo jet.|The water in an ordinary cumulus cloud weighs around 500 tonnes – more than a fully loaded jumbo jet.|Das Wasser in einer gewöhnlichen Quellwolke wiegt rund 500 Tonnen – mehr als ein voll beladener Jumbojet.",{a:1,l:"cs en de"}],
 ["|Which has more people?|","|people|",["|Greater London|",8900000],["|Scotland and Northern Ireland combined|",7400000],"|More people live in Greater London than in Scotland and Northern Ireland put together.|",{a:1,l:"en"}],
 ["||Was ist höher?","m",["||Kölner Dom",157],["||Freiheitsstatue (mit Sockel)",93],"||Der Kölner Dom ist über 60 Meter höher als die Freiheitsstatue samt Sockel.",{l:"de"}]
-]
+],
+// ID = stabilní ID přeformulovaných textů: nový výchozí text otázky nebo názvu položky → původní text, ze kterého se počítá ID
+// (paměť hráčů proti opakování zůstane; nová formulace se tak nepočítá jako nová otázka).
+ID:{
+ "Kde žije víc lidí (bez předměstí)?":"Kde žije víc lidí?",
+ "Prodloužení ve fotbale (oba poločasy dohromady)":"Prodloužení ve fotbale",
+ "Basketbalový zápas FIBA (čistý čas)":"Basketbalový zápas FIBA",
+ "Čtvrtina basketbalového zápasu FIBA (čistý čas)":"Čtvrtina basketbalového zápasu (FIBA)",
+ "Jedna třetina hokejového zápasu (čistý čas)":"Jedna třetina hokejového zápasu",
+ "Hokejová třetina (čistý čas)":"Hokejová třetina",
+ "Fotbalový zápas (bez přestávky a nastavení)":"Fotbalový zápas",
+ "Město New York (bez předměstí)":"Město New York",
+ "Vídeň (kolem roku 1910)":"Vídeň",
+ "Žeber člověka (jednotlivě, ne párů)":"Žeber člověka",
+ "Které město má víc obyvatel (bez předměstí)?":"Co má víc obyvatel?"
+}
 };

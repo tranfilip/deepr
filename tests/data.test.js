@@ -118,6 +118,28 @@ else {
   });
   for (const l of LANGS) if (count.est[l] < 1600) errs.push(`Odhad (${l}): jen ${count.est[l]} otázek, cíl je aspoň 1600`);
 }
+// mapy stabilních ID přeformulovaných textů (nový výchozí text → původní): klíč musí v datech existovat
+// a u odhadu původní text nesmí patřit jiné současné otázce (ID by splynulo); u vyšší/nižší se ID skládá z otázky
+// a názvu, takže původní text sdílet smí – jedinečnost ID položek hlídá tests/rotation.test.js
+{
+  const idMap = (m, cur, name, shared) => {
+    if (m === undefined) return;
+    if (!m || typeof m !== "object" || Array.isArray(m)) { errs.push(`${name}: musí být objekt`); return; }
+    const olds = new Set();
+    for (const [k, v] of Object.entries(m)) {
+      if (typeof v !== "string" || !v || v === k) errs.push(`${name}: „${k}“ musí mít jiný původní text`);
+      if (!cur.has(k)) errs.push(`${name}: „${k}“ v datech není (smaž ho z mapy)`);
+      if (!shared && cur.has(v)) errs.push(`${name}: původní text „${v}“ má i jiná současná otázka nebo položka`);
+      if (olds.has(v)) errs.push(`${name}: původní text „${v}“ je v mapě dvakrát`); olds.add(v);
+    }
+  };
+  if (Array.isArray(E)) idMap(window.KRILLION_EST_ID, new Set(E.map((r) => L10B(r[2]))), "KRILLION_EST_ID");
+  if (HL && HL.V && Array.isArray(HL.G)) {
+    const cur = new Set([...Object.values(HL.V).map((d) => L10B(d[0])), ...HL.G.flatMap((g) => g.i.map((x) => L10B(x[0]))),
+      ...(HL.X || []).flatMap((x) => [L10B(x[0]), L10B(x[2][0]), L10B(x[3][0])])]);
+    idMap(HL.ID, cur, "KRILLION_HL.ID", true);
+  }
+}
 // každý jazyk má zhruba stejně otázek (česká témata jsou v angličtině a němčině nahrazená jinými)
 for (const m of ["hl", "x", "est"]) for (const l of ["en", "de"]) {
   const r = count[m][l] / count[m].cs;

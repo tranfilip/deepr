@@ -17,13 +17,18 @@ const famOf=(g,n)=>g.k&&g.k.includes(n)?1:g.h&&g.h.includes(n)?3:g.f||2;
 // stabilní ID z obsahu (ne z pořadí v datech): hash textu otázky a názvu položky – přidání nebo přeskládání dat paměť nerozbije.
 // Stejná otázka se stejnou položkou má stejné ID i v překvapeních, takže pár „Rakousko × Česko“ je jeden a tentýž v obou seznamech.
 const hid=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0).toString(36)};
-const hlItemId=(q,n)=>hid(q+"\u0001"+n),pairId=(a,b)=>a.id<b.id?a.id+"."+b.id:b.id+"."+a.id;
+// Přeformulovaná otázka nebo název si nechá původní ID: data mají mapu „nový výchozí text → původní text“
+// (KRILLION_HL.ID, KRILLION_EST_ID); ID, starý formát paměti i překvapení se počítají z původního textu.
+const HIDA=HLD.ID||{},EIDA=window.KRILLION_EST_ID||{},hidA=t=>Object.hasOwn(HIDA,t)?HIDA[t]:t,eidA=t=>Object.hasOwn(EIDA,t)?EIDA[t]:t;
+const hlItemId=(q,n)=>hid(hidA(q)+"\u0001"+hidA(n)),pairId=(a,b)=>a.id<b.id?a.id+"."+b.id:b.id+"."+a.id;
 // jazyky otázky (příznak l v datech: „cs en de“, „cs“ = jen česky, „en de“ = jen anglicky a německy); bez příznaku = všechny.
 // Jazyk, ve kterém některý z textů chybí (prázdná část „…||…“), se vynechá – otázka bez textu se nikdy neukáže.
 const langSet=(l,...t)=>new Set((typeof l==="string"&&l.trim()?l.trim().split(/[\s,]+/):LANGS).filter(x=>LANGS.includes(x)&&t.every(s=>L10N(s,x))));
 // texty v datech jsou „česky|anglicky|německy“; ID se počítá z výchozího (českého) textu, takže je stejné ve všech jazycích
-const HLIA=[];for(const g of HLD.G||[]){const vb=L10B((HLD.V[g.v]||[g.v])[0]),ub=L10B((HLD.V[g.v]||[])[1]||"");
- for(const[n,val,note]of g.i){const nb=L10B(n);HLIA.push({id:hlItemId(vb,nb),oid:g.v+":"+nb,v:g.v,c:g.c,N:n,n:nb,NO:note||g.s||"",note:"",u:"",ub,val:g.y?YNOW-val:val,lv:Math.log(g.y?YNOW-val:val),yr:g.y?val:null,a:!!g.a,min:Math.max(1.05,g.min||1.05),f:famOf(g,nb),L:langSet(g.l,n,HLD.V[g.v][0])})}}
+// klíč veličiny pro starý formát paměti (oid) podle původní otázky – položka přesunutá do nové veličiny ho nezmění
+const HLVK=Object.create(null);for(const v in HLD.V){const q=L10B(HLD.V[v][0]);if(!(q in HLVK))HLVK[q]=v}
+const HLIA=[];for(const g of HLD.G||[]){const vb=L10B((HLD.V[g.v]||[g.v])[0]),ub=L10B((HLD.V[g.v]||[])[1]||""),ov=HLVK[hidA(vb)]||g.v;
+ for(const[n,val,note]of g.i){const nb=L10B(n);HLIA.push({id:hlItemId(vb,nb),oid:ov+":"+hidA(nb),v:g.v,c:g.c,N:n,n:nb,NO:note||g.s||"",note:"",u:"",ub,val:g.y?YNOW-val:val,lv:Math.log(g.y?YNOW-val:val),yr:g.y?val:null,a:!!g.a,min:Math.max(1.05,g.min||1.05),f:famOf(g,nb),L:langSet(g.l,n,HLD.V[g.v][0])})}}
 // položky a veličiny aktuálního jazyka (applyContentLang je naplní znovu při změně jazyka; jsou to pořád tytéž objekty)
 const HLI=[],HLV=new Map(),HLVQ={};
 /* obtížnost otázky 1–4 (Lehká–Expert): podle poměru hodnot (velký rozdíl = lehčí) a známosti méně známé položky */
@@ -31,10 +36,10 @@ const ratioLvl=lr=>lr>=Math.log(3)?1:lr>=Math.log(1.8)?2:lr>=Math.log(1.3)?3:4;
 const pairLevel=(lr,f)=>Math.max(1,Math.min(4,Math.round(ratioLvl(lr)+(f-1)*.75)));
 // překvapivá srovnání: pevné páry se zajímavostí, obtížnost o stupeň vyšší (intuice tu klame), nejméně Střední
 const HLXA=(HLD.X||[]).map(([q,u,A,B,fact,o])=>{o=o||{};const qb=L10B(q),mk=([n,val])=>{const v=o.y?YNOW-val:val;return{id:hlItemId(qb,L10B(n)),c:"x",N:n,n:L10B(n),val:v,lv:Math.log(v),yr:o.y?val:null,note:"",a:!!o.a,min:1.05,f:1,U:u,u:L10B(u),ub:L10B(u)}};
- const a=mk(A),b=mk(B),lr=Math.abs(a.lv-b.lv),key=pairId(a,b);a.v=b.v="x:"+key;return{key,ok:qb+"|"+L10B(A[0])+"|"+L10B(B[0]),Q:q,q:qb,F:fact,fact:L10B(fact),a,b,lr,lvl:Math.max(2,Math.min(4,ratioLvl(lr)+1)),L:langSet(o.l,q,fact,A[0],B[0])}});
+ const a=mk(A),b=mk(B),lr=Math.abs(a.lv-b.lv),key=pairId(a,b);a.v=b.v="x:"+key;return{key,ok:hidA(qb)+"|"+hidA(L10B(A[0]))+"|"+hidA(L10B(B[0])),Q:q,q:qb,F:fact,fact:L10B(fact),a,b,lr,lvl:Math.max(2,Math.min(4,ratioLvl(lr)+1)),L:langSet(o.l,q,fact,A[0],B[0])}});
 const HLX=[],HLXK=new Set();
 // odhad: [kategorie, jazyky, otázka, hodnota, jednotka, poznámka?]
-const ESTA=ESTD.map(([c,l,q,v,u,note])=>({id:hid(L10B(q)),qb:L10B(q),c,v,Q:q,q:L10B(q),U:u||"",u:L10B(u||""),NO:note||"",note:L10B(note||""),L:langSet(l,q)}));
+const ESTA=ESTD.map(([c,l,q,v,u,note])=>({id:hid(eidA(L10B(q))),qb:eidA(L10B(q)),c,v,Q:q,q:L10B(q),U:u||"",u:L10B(u||""),NO:note||"",note:L10B(note||""),L:langSet(l,q)}));
 const ESTQ=[];
 /* číslo od hráče podle jazyka hry: česky a německy „1 500“, „1,5 mil“ / „1,5 Mio.“, „2 tis.“ / „2 Tsd.“, „1.500.000“;
    anglicky „1,500“, „1.5 million“, „2.5bn“; všude „3k“ a „206 kostí“ (slovo za číslem, které není násobitel, se ignoruje).
