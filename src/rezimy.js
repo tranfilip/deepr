@@ -2,7 +2,7 @@
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- režim „Vyšší, nebo nižší?“ ---------- */
 // ch = výzva (src/vyzva.js): stejné otázky jako ostatní hráči, bez zápisu do paměti a rekordů, průběh se posílá na server
-function startHL(ch){ch=chRun(ch,"hl");track("game_start",{mode:"hl",lang:LANG,challenge:!!ch});run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:{},lastV:[],streak:0,bestStreak:0,ch};
+function startHL(ch){ch=chRun(ch,"hl");statGame("hl");track("game_start",{mode:"hl",lang:LANG,challenge:!!ch});run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:{},lastV:[],streak:0,bestStreak:0,ch};
  launch(`<div class="prog" id="prog"><i id="bar"></i></div><div class="panel hlq" id="pn"></div><div class="duel" id="duel"></div><div class="hint hln" id="h"></div>`,null,askHL)}
 function askHL(){busy=false;advT=null;card.onclick=null;run.n++;const p=run.ch?chPickHL(run):pickPair(ms,run);if(!run.ch)saveM();if(!p){endHL();return}run.p=p;
  if(run.n===1&&run.ch)chStarted(); // čas výzvy běží od první otázky
@@ -67,7 +67,7 @@ const withU=(v,u)=>fmtNum(v)+(u?" "+u:"");
 // tip = číslo z inputu × násobitel z tlačítek tis./mil./mld. (na mobilu numerická klávesnice písmena nemá); napsaný násobitel má přednost
 const estVal=()=>{const s=$("a").value,v=parseNum(s);return v>0?v*(numHasMul(s)?1:run.mul||1):NaN};
 function estPreview(){const g=estVal(),h=$("h");if(!h||advT)return;h.textContent=g>0&&(g>=1e4||run.mul>1)?"= "+(g>=1e15?fmtNum(g):nf(Math.round(g)))+(run.q&&SHORTU.has(run.q.u)?" "+run.q.u:""):""}
-function startEst(ch){ch=chRun(ch,"est");track("game_start",{mode:"est",lang:LANG,challenge:!!ch});run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1,ch};
+function startEst(ch){ch=chRun(ch,"est");statGame("est");track("game_start",{mode:"est",lang:LANG,challenge:!!ch});run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1,ch};
  // po změně jazyka: texty pevné části karty (pole, tlačítka násobitelů, jednotka, náhled čísla)
  run.statics=()=>{const a=$("a"),sb=$("sb"),un=$("un"),M=tt("est.mul");if(a){a.placeholder=tt("est.ph");a.setAttribute("aria-label",tt("est.ph"))}if(sb)sb.setAttribute("aria-label",tt("est.send"));
   card.querySelectorAll("#mu button").forEach((b,i)=>{b.textContent=M[i]});if(run.q&&un)un.textContent=SHORTU.has(run.q.u)?run.q.u:"";if(a)estPreview()};

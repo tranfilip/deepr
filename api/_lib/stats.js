@@ -1,0 +1,28 @@
+// Deepr – anonymní statistiky hraní (jen pro správce, /admin). Úsporně: denní agregace v Redisu, žádný záznam za otázku.
+// Klíče (předpona st:):
+//   st:d:<YYYY-MM-DD> = hash za den (čas Europe/Prague): g = her, c = nových výzev, cp = hráčů zapojených do výzev
+//   st:t              = hash za celou dobu: g:hl, g:est (hry podle režimu), l:cs/en/de (podle jazyka), c, cp
+//   st:u:<YYYY-MM-DD> = HyperLogLog anonymních ID hráčů za den, st:u = za celou dobu
+// Hráč = náhodné ID z localStorage (žádné jméno, IP ani jiný osobní údaj). Jedna hra = 5 příkazů v jedné pipeline.
+export const STAT_MODES = ["hl", "est"], STAT_LANGS = ["cs", "en", "de"];
+const DF = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit" });
+export const dayOf = (ms = Date.now()) => DF.format(new Date(ms)); // YYYY-MM-DD
+// posledních n dní (nejstarší první), krok po 24 h od poledne, ať přechod letního času nic nepřeskočí
+export function lastDays(n, now = Date.now()) {
+  const [y, m, d] = dayOf(now).split("-").map(Number), base = Date.UTC(y, m - 1, d, 12), out = [];
+  for (let i = n - 1; i >= 0; i--) out.push(new Date(base - i * 864e5).toISOString().slice(0, 10));
+  return out;
+}
+export const anonOk = (s) => typeof s === "string" && /^[A-Za-z0-9_-]{12,40}$/.test(s);
+export async function statGame(r, id, m, l, now = Date.now()) {
+  const d = dayOf(now);
+  await r.pipe([["hincrby", "st:d:" + d, "g", 1], ["hincrby", "st:t", "g:" + m, 1], ["hincrby", "st:t", "l:" + l, 1], ["pfadd", "st:u:" + d, id], ["pfadd", "st:u", id]]);
+}
+// výzva: nová (c) a/nebo zapojený hráč (cp); chyba statistiky nesmí shodit výzvu
+export async function statChallenge(r, created, now = Date.now()) {
+  try {
+    const d = dayOf(now), cmds = [["hincrby", "st:d:" + d, "cp", 1], ["hincrby", "st:t", "cp", 1]];
+    if (created) cmds.push(["hincrby", "st:d:" + d, "c", 1], ["hincrby", "st:t", "c", 1]);
+    await r.pipe(cmds);
+  } catch (e) { console.error("stat", e && e.message); }
+}

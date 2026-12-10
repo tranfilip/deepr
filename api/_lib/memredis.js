@@ -29,6 +29,15 @@ export function memRedis(clock = () => Date.now()) {
     async hmget(k, ...fs) { c("hmget"); fs = fs.flat(); const e = hash(k); return fs.map((f) => (e && e.v.has(f) ? e.v.get(f) : null)); },
     async hset(k, o) { c("hset"); const e = hash(k, true); let n = 0; for (const [f, v] of Object.entries(o)) { if (!e.v.has(f)) n++; e.v.set(f, String(v)); } return n; },
     async hsetnx(k, f, v) { c("hsetnx"); const e = hash(k, true); if (e.v.has(f)) return 0; e.v.set(f, String(v)); return 1; },
+    async hincrby(k, f, n) { c("hincrby"); const e = hash(k, true); const v = (parseInt(e.v.get(f), 10) || 0) + (+n || 0); e.v.set(f, String(v)); return v; },
+    // HyperLogLog jako přesná množina (stejné návratové hodnoty)
+    async pfadd(k, ...els) { c("pfadd"); let e = live(k); if (!e) { e = { v: new Set(), x: 0 }; kv.set(k, e); } if (!(e.v instanceof Set)) throw new Error("WRONGTYPE"); const n = e.v.size; for (const x of els.flat()) e.v.add(String(x)); return e.v.size > n ? 1 : 0; },
+    async pfcount(...ks) { c("pfcount"); const u = new Set(); for (const k of ks.flat()) { const e = live(k); if (e && e.v instanceof Set) for (const x of e.v) u.add(x); } return u.size; },
+    async scan(cur, o = {}) {
+      c("scan"); const re = new RegExp("^" + String(o.match || "*").replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+      const keys = [...kv.keys()].filter((k) => live(k)), i = +cur || 0, n = o.count || 10, part = keys.slice(i, i + n);
+      return [i + n >= keys.length ? "0" : String(i + n), part.filter((k) => re.test(k))];
+    },
     async hdel(k, ...fs) { c("hdel"); const e = hash(k); if (!e) return 0; let n = 0; for (const f of fs.flat()) if (e.v.delete(f)) n++; if (!e.v.size) kv.delete(k); return n; },
   };
 }
