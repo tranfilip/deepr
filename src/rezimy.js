@@ -2,7 +2,7 @@
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- režim „Vyšší, nebo nižší?“ ---------- */
 // ch = výzva (src/vyzva.js): stejné otázky jako ostatní hráči, bez zápisu do paměti a rekordů, průběh se posílá na server
-function startHL(ch){ch=chRun(ch,"hl");run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:{},lastV:[],streak:0,bestStreak:0,ch};
+function startHL(ch){ch=chRun(ch,"hl");track("game_start",{mode:"hl",lang:LANG,challenge:!!ch});run={mode:"hl",o2:3,pts:0,n:0,ok:0,res:[],items:new Set(),vc:{},lastV:[],streak:0,bestStreak:0,ch};
  launch(`<div class="prog" id="prog"><i id="bar"></i></div><div class="panel hlq" id="pn"></div><div class="duel" id="duel"></div><div class="hint hln" id="h"></div>`,null,askHL)}
 function askHL(){busy=false;advT=null;card.onclick=null;run.n++;const p=run.ch?chPickHL(run):pickPair(ms,run);if(!run.ch)saveM();if(!p){endHL();return}run.p=p;
  if(run.n===1&&run.ch)chStarted(); // čas výzvy běží od první otázky
@@ -40,7 +40,7 @@ function streakFx(k,bonus){const lv=Math.min(4,Math.max(1,Math.round((k||5)/5)))
  burst("#ffd36e",(MOBILE?40:60)+lv*(MOBILE?10:20));burst("#bfefff",(MOBILE?16:24)+lv*(MOBILE?6:10));ease=450;let n=0;const t=setInterval(()=>{kick=1;if(++n>6+lv*3)clearInterval(t)},130);buzz(lv>2?[30,40,30,40,30,40,80]:[30,40,30,40,60]);
  if(bonus){const o=document.createElement("div");o.className="sbig l"+lv;o.setAttribute("aria-hidden","true");o.innerHTML=`<b>+${esc(fmt(bonus))}</b><span>${esc(tt("hl.streakBig",{n:k}))}</span>`;document.body.appendChild(o);setTimeout(()=>o.remove(),RM?1200:1500)}}
 function advHL(){if(!advT)return;clearTimeout(advT);advT=null;card.onclick=null;if(run.o2<=0)endHL();else askHL()}
-function endHL(){stopT();card.onclick=null;stage.classList.remove("play");const h=ms.hl,m=run.pts,prev=h.best;if(!run.ch){if(m>h.best)h.best=m;h.runs++;pushScore(h,m);saveM();accDirty()}else chFinish();
+function endHL(){stopT();card.onclick=null;stage.classList.remove("play");const h=ms.hl,m=run.pts,prev=h.best;track("game_end",{mode:"hl",depth:Math.round(m/100)*100,challenge:!!run.ch});if(!run.ch){if(m>h.best)h.best=m;h.runs++;pushScore(h,m);saveM();accDirty()}else chFinish();
  const r0=run,rs=r0.res.slice(-40),acc=r0.res.length?Math.round(r0.ok/r0.res.length*100):0;
  const mk=()=>({title:r0.ch?tt("ch.endTitle",{mode:tt("mode.hl")}):tt("hl.endTitle"),m,prev,runs:h.runs,scores:h.scores,again:()=>startHL(),
   ch:r0.ch,
@@ -67,7 +67,7 @@ const withU=(v,u)=>fmtNum(v)+(u?" "+u:"");
 // tip = číslo z inputu × násobitel z tlačítek tis./mil./mld. (na mobilu numerická klávesnice písmena nemá); napsaný násobitel má přednost
 const estVal=()=>{const s=$("a").value,v=parseNum(s);return v>0?v*(numHasMul(s)?1:run.mul||1):NaN};
 function estPreview(){const g=estVal(),h=$("h");if(!h||advT)return;h.textContent=g>0&&(g>=1e4||run.mul>1)?"= "+(g>=1e15?fmtNum(g):nf(Math.round(g)))+(run.q&&SHORTU.has(run.q.u)?" "+run.q.u:""):""}
-function startEst(ch){ch=chRun(ch,"est");run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1,ch};
+function startEst(ch){ch=chRun(ch,"est");track("game_start",{mode:"est",lang:LANG,challenge:!!ch});run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1,ch};
  // po změně jazyka: texty pevné části karty (pole, tlačítka násobitelů, jednotka, náhled čísla)
  run.statics=()=>{const a=$("a"),sb=$("sb"),un=$("un"),M=tt("est.mul");if(a){a.placeholder=tt("est.ph");a.setAttribute("aria-label",tt("est.ph"))}if(sb)sb.setAttribute("aria-label",tt("est.send"));
   card.querySelectorAll("#mu button").forEach((b,i)=>{b.textContent=M[i]});if(run.q&&un)un.textContent=SHORTU.has(run.q.u)?run.q.u:"";if(a)estPreview()};
@@ -99,7 +99,7 @@ function submitEst(timeout){const a=$("a");if(!a||busy||!run||run.mode!=="est")r
  try{a.focus({preventScroll:true})}catch(e){}
  clearTimeout(advT);advT=setTimeout(advEst,5500)}
 function advEst(){if(!advT)return;clearTimeout(advT);advT=null;if(run.n>=EST_N)endEst();else askEst()}
-function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.classList.remove("play");const e=ms.est,m=run.pts,prev=e.best;if(!run.ch){if(m>e.best)e.best=m;e.runs++;pushScore(e,m);saveM();accDirty()}else chFinish();
+function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.classList.remove("play");const e=ms.est,m=run.pts,prev=e.best;track("game_end",{mode:"est",depth:Math.round(m/100)*100,challenge:!!run.ch});if(!run.ch){if(m>e.best)e.best=m;e.runs++;pushScore(e,m);saveM();accDirty()}else chFinish();
  const r0=run,ex=r0.res.filter(x=>x.s.k===0).length,good=r0.res.filter(x=>x.s.k<=1).length,ans=r0.res.filter(x=>x.g>0),dev=ans.length?Math.exp(ans.reduce((s,x)=>s+Math.log(x.s.q),0)/ans.length):0;
  const mk=()=>({title:r0.ch?tt("ch.endTitle",{mode:tt("mode.est")}):tt("est.endTitle"),m,prev,runs:e.runs,scores:e.scores,again:()=>startEst(),
   ch:r0.ch,

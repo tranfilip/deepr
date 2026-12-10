@@ -44,7 +44,7 @@ function chNew(){menuBase();view=chNew;
  <p class="aerr" role="alert"></p><button type="submit" hidden></button></form><button class="skip back" id="cbk" type="button">${tt("ch.back")}</button></div>`,()=>{
   const er=card.querySelector(".aerr");$("cbk").onclick=home;$("af").onsubmit=e=>e.preventDefault();
   for(const b of card.querySelectorAll(".mode"))b.onclick=async()=>{if(chNew.busy)return;er.textContent="";
-   try{const w=chWho();chNew.busy=1;b.classList.add("busy");chEnter(await api("/api/challenge",Object.assign({action:"create",m:b.dataset.m,l:LANG},w)))}
+   try{const w=chWho();chNew.busy=1;b.classList.add("busy");const r=await api("/api/challenge",Object.assign({action:"create",m:b.dataset.m,l:LANG},w));track("challenge_create",{mode:b.dataset.m,lang:LANG});chEnter(r)}
    catch(e){er.textContent=e.msg||errText(e);buzz([30,40,30])}finally{chNew.busy=0;b.classList.remove("busy")}}})}
 // „Mám kód“: pole na kód (velikost písmen a mezery jedno), odkaz ?kod= ho rovnou vyplní
 function chCode(pre){menuBase();view=()=>chCode(($("cc")||{}).value||pre);
@@ -54,7 +54,7 @@ function chCode(pre){menuBase();view=()=>chCode(($("cc")||{}).value||pre);
   $("cbk").onclick=home;const c=$("cc");c.oninput=()=>{const v=c.value.toUpperCase();if(v!==c.value)c.value=v};
   if(!MOBILE)try{(pre&&$("nk")||c).focus({preventScroll:true})}catch(e){}
   formGo($("af"),async()=>{const code=c.value.toUpperCase().replace(/\s+/g,"");if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))throw bad(tt("err.code.bad"));
-   chEnter(await api("/api/challenge",Object.assign({action:"join",c:code},chWho())))})})}
+   const r=await api("/api/challenge",Object.assign({action:"join",c:code},chWho()));track("challenge_join",{});chEnter(r)})})}
 // vstup do výzvy (po založení / připojení): jazyk výzvy (jen pro tuto výzvu), adresa ?kod=, lobby nebo rovnou tabulka
 function chEnter(j){if(CHS)chStop();const st=j.st;
  CHS={code:j.code,tok:j.tok,me:j.me,m:st.m,l:st.l,seed:st.seed,st,off:st.now-Date.now(),phase:"lobby",L:[],rv:{},seen:new Set(st.P.map(p=>p.id)),pt:0,it:0};
