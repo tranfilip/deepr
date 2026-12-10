@@ -1,8 +1,9 @@
 {
-  "name": "Ponor – trivia hra do hlubin",
-  "short_name": "Ponor",
-  "description": "Česká trivia hra o ponoru do hlubin: Vyšší, nebo nižší? a Odhad.",
+  "name": "Deepr – kvíz, který tě vezme do hloubky",
+  "short_name": "Deepr",
+  "description": "Deepr – kvízová hra o ponoru do hlubin: Vyšší, nebo nižší? a Odhad.",
   "lang": "cs",
+  "id": "/",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#05223a",

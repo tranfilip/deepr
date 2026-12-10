@@ -1,9 +1,9 @@
-// Ponor – synchronizace dat přihlášeného hráče mezi zařízeními.
+// Deepr – synchronizace dat přihlášeného hráče mezi zařízeními.
 // GET /api/sync → {data}: celá data účtu (jeden příkaz MGET: session + data).
 // POST /api/sync {data}: změny ze zařízení; server je sloučí s uloženými (src/slouceni.js) → MGET + SET.
 import { db, handler, send, fail, readJson, currentUser, memLimit, clientIp } from "./_lib/core.js";
 import "../src/slouceni.js";
-const SYNC = globalThis.PONOR_SYNC;
+const SYNC = globalThis.DEEPR_SYNC;
 
 export default handler(async (req, res) => {
   const r = await db();

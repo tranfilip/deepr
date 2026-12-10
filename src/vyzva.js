@@ -1,4 +1,4 @@
-// Ponor – Výzvy proti kamarádům přes kód (K7M4Q2) nebo odkaz …/?kod=K7M4Q2, se živým sledováním soupeřů.
+// Deepr – Výzvy proti kamarádům přes kód (K7M4Q2) nebo odkaz …/?kod=K7M4Q2, se živým sledováním soupeřů.
 // Zakladatel vybere režim, ostatní se připojí kódem do lobby; Start spustí všem odpočet 3-2-1 a hrají současně.
 // Kdo přijde později (výzva platí 7 dní), hraje proti „duchům“ – uloženým průběhům ostatních ve stejném tempu, jako hráli.
 // Všichni mají stejné otázky ve stejném pořadí: výběr ze seedu výzvy s prázdnou pamětí a jen z obsahu jazyka výzvy;

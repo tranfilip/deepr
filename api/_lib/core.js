@@ -1,4 +1,4 @@
-// Ponor – společné věci serverových funkcí (Vercel, Node.js, region fra1): Redis, HTTP, kryptografie, limity, session.
+// Deepr – společné věci serverových funkcí (Vercel, Node.js, region fra1): Redis, HTTP, kryptografie, limity, session.
 // Soubory v api/_lib nejsou samostatné endpointy (Vercel ignoruje složky začínající podtržítkem).
 import { scrypt as _scrypt, randomBytes, randomInt, timingSafeEqual, createHash, createHmac } from "node:crypto";
 import { promisify } from "node:util";
@@ -116,6 +116,7 @@ export const randCode = (n) => Array.from({ length: n }, () => CODE_ABC[randomIn
 export const recoveryCode = () => [randCode(4), randCode(4), randCode(4)].join("-");
 export const normRecovery = (s) => String(s || "").toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").slice(0, 40);
 // podpis tokenů výzvy (HMAC): tajemství z CHALLENGE_SECRET, jinak odvozené z tokenu databáze (nic dalšího se nemusí nastavovat)
+// Předpona „ponor|“ je interní (z dřívějšího názvu hry) – NEMĚNIT, jinak přestanou platit tokeny hráčů v běžících výzvách.
 export function secret() {
   const s = process.env.CHALLENGE_SECRET || (process.env.KV_REST_API_TOKEN ? "ponor|" + process.env.KV_REST_API_TOKEN : "ponor-dev-secret");
   return createHash("sha256").update(s).digest();

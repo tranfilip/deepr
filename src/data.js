@@ -1,4 +1,4 @@
-// Ponor – Nastavení hry (SET, localStorage „krillion-nastaveni“), čísla, hodnocení a výběr otázek režimů vyšší/nižší a odhad,
+// Deepr – Nastavení hry (SET, localStorage „krillion-nastaveni“), čísla, hodnocení a výběr otázek režimů vyšší/nižší a odhad,
 // paměť režimů (loadModes, localStorage „krillion-rezimy1“) a odložené ukládání later.
 // Blok mezi značkami testuje tests/modes.test.js – značky nepřejmenovávej.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).

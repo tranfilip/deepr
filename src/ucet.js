@@ -1,4 +1,4 @@
-// Ponor – Účty hráčů (volitelné): přihlášení, registrace se záchranným kódem, obnova a změna hesla, odhlášení, smazání účtu
+// Deepr – Účty hráčů (volitelné): přihlášení, registrace se záchranným kódem, obnova a změna hesla, odhlášení, smazání účtu
 // a synchronizace rekordů, počtu her, výsledků, paměti otázek, jazyka a viděných návodů mezi zařízeními (src/slouceni.js).
 // Hra bez přihlášení funguje jako dřív. Session je httpOnly cookie (JS ji nevidí); tady je jen jméno a stav synchronizace
 // v localStorage „krillion-ucet“. Odesílá se s odkladem jen po hře (a při změně jazyka); offline se pošle po připojení.

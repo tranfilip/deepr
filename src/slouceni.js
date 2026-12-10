@@ -1,6 +1,6 @@
-// Ponor – Synchronizace účtu: sloučení dat hráče z více zařízení (rekordy, počty her, poslední výsledky, paměť otázek,
+// Deepr – Synchronizace účtu: sloučení dat hráče z více zařízení (rekordy, počty her, poslední výsledky, paměť otázek,
 // jazyk, viděné návody). Stejný kód běží v prohlížeči (klasický skript, sdílí horní const) i na serveru
-// (api/sync.js ho načte jako modul a vezme si globalThis.PONOR_SYNC) – proto žádné import/export ani DOM.
+// (api/sync.js ho načte jako modul a vezme si globalThis.DEEPR_SYNC) – proto žádné import/export ani DOM.
 // Pravidla sloučení: rekord = maximum, počty her = součet přes zařízení (u každého zařízení maximum), výsledky = sjednocení
 // podle času, paměť otázek = sjednocení (u každého ID pozdější použití), jazyk = naposledy změněný. Nic se neztratí.
 const SYNC=(()=>{
@@ -41,4 +41,4 @@ const SYNC=(()=>{
   o.seq=Math.max(N(o.seq),s.seq);o[round]=s[round];o[map]=Object.assign(o[map]||{},s[map]);if(k==="hl")o.pl=Object.assign(o.pl||{},s.pl)}
   return d}
  return{clean,merge,shift,delta,fromLocal,toLocal,PL_KEEP}})();
-globalThis.PONOR_SYNC=SYNC;
+globalThis.DEEPR_SYNC=SYNC;

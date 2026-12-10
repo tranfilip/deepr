@@ -1,4 +1,4 @@
-// Ponor – účty hráčů: registrace, přihlášení, obnova hesla záchranným kódem, změna hesla, odhlášení, smazání účtu.
+// Deepr – účty hráčů: registrace, přihlášení, obnova hesla záchranným kódem, změna hesla, odhlášení, smazání účtu.
 // GET /api/auth → {user: {name} | null}; POST /api/auth {action, …}. Chyby vrací kód (texty má klient ve slovnících).
 // Redis: u:<jméno malými> = {n, ph (hash hesla), rh (hash záchranného kódu), ct, ss: {hash tokenu: platnost}},
 //        d:<jméno> = data synchronizace (api/sync.js), lf:<jméno> = neúspěšné pokusy, rl:* = limity podle IP.

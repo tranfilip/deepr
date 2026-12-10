@@ -1,4 +1,4 @@
-// Ponor – Režimy „Vyšší, nebo nižší?“ a „Odhad“ (otázky, odpovědi, konec hry), spuštění hry a napojení zvuků (src/audio.js) všech režimů a přístupnosti.
+// Deepr – Režimy „Vyšší, nebo nižší?“ a „Odhad“ (otázky, odpovědi, konec hry), spuštění hry a napojení zvuků (src/audio.js) všech režimů a přístupnosti.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- režim „Vyšší, nebo nižší?“ ---------- */
 // ch = výzva (src/vyzva.js): stejné otázky jako ostatní hráči, bez zápisu do paměti a rekordů, průběh se posílá na server

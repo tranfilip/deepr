@@ -1,4 +1,4 @@
-// Ponor – Rozvržení (klávesnice na telefonu, odlesk skla) a vykreslování oceánu na canvas: barvy vody podle hloubky, mořský sníh
+// Deepr – Rozvržení (klávesnice na telefonu, odlesk skla) a vykreslování oceánu na canvas: barvy vody podle hloubky, mořský sníh
 // s paralaxou, kaustiky, sluneční paprsky, vrstva lit (světlo prostředí na objektech), krajina podle hloubky, scéna u hladiny
 // (loď, seskok, výstup), hlavní smyčka draw a jiskry burst; omezení pohybu a vibrace. Živočichové jsou v src/zvirata.js,
 // potápěč a duchové v src/potapec.js (smyčku draw spouští až jeho konec).

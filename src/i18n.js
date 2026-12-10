@@ -1,4 +1,4 @@
-// Ponor – Jazyky hry (čeština, angličtina, němčina): slovníky všech textů rozhraní, výběr jazyka a jeho přepnutí bez reloadu.
+// Deepr – Jazyky hry (čeština, angličtina, němčina): slovníky všech textů rozhraní, výběr jazyka a jeho přepnutí bez reloadu.
 // Jazyk se ukládá do localStorage „krillion-nastaveni“ → „lang“; při první návštěvě se zvolí podle jazyka prohlížeče (jinak čeština).
 // Texty obsahu (otázky, položky, poznámky) jsou v datech jako „česky|anglicky|německy“ – vybírá je L10N(text).
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
@@ -9,10 +9,10 @@ const LANG_LABEL={cs:["CZ","Čeština"],en:["EN","English"],de:["DE","Deutsch"]}
    HTML ve slovnících je jen naše vlastní (<b>), hodnoty z dat a od hráče se do parametrů vkládají přes esc(). */
 const I18N={
 cs:{
- brand:"Ponor",
- "meta.title":"Ponor – trivia hra do hlubin",
- "meta.desc":"Česká trivia hra o ponoru do hlubin. Vyšší, nebo nižší? a Odhad – čím lepší odpověď, tím hlouběji.",
- "meta.ogAlt":"Loď s potápěčem na hladině a nápis Ponor",
+ brand:"Deepr",
+ "meta.title":"Deepr – kvíz, který tě vezme do hloubky",
+ "meta.desc":"Deepr je kvízová hra o ponoru do hlubin. Vyšší, nebo nižší? a Odhad – čím víc víš, tím hlouběji se dostaneš.",
+ "meta.ogAlt":"Loď s potápěčem na hladině a nápis Deepr",
  "hud.depth":"Hloubka","hud.o2":"Kyslík","hud.streak":"Série {n}",
  "zone.0":"Sluneční zóna","zone.1":"Soumraková zóna","zone.2":"Půlnoční zóna","zone.3":"Propastná zóna","zone.4":"Hadalská zóna","zone.5":"Hlouběji než Mariánský příkop",
  "toast.titanic":"V téhle hloubce ({d}) leží vrak Titanicu",
@@ -20,7 +20,7 @@ cs:{
  "mode.hl":"Vyšší, nebo nižší?","mode.est":"Odhad",
  "mode.hl.d":"Ťukni na to, čeho je víc. Každá chyba stojí bublinu kyslíku.",
  "mode.est.d":"Deset otázek, odpověď číslem. Čím přesnější tip, tím hlouběji.",
- "home.lede":"Vyber si, jak se dnes ponoříš.","home.rec":"Rekord <b>{m}</b>","home.norec":"Bez rekordu",
+ "home.lede":"Čím víc víš, tím hlouběji. Vyber si režim.","home.rec":"Rekord <b>{m}</b>","home.norec":"Bez rekordu",
  "set.title":"Nastavení","set.gear":"Nastavení",
  "set.anim":"Animace","set.anim.d":"Seskok z lodi, jiskry a přechody karet. Vypnuté = klidnější hra.",
  "set.vib":"Vibrace","set.vib.d":"Jemné zavibrování po odpovědi.",
@@ -70,7 +70,7 @@ cs:{
  "ch.new.d":"Vyber režim. Kamarádi se připojí kódem a dostanete stejné otázky – hrajete spolu živě, nebo později proti duchům.",
  "ch.nick":"Tvoje přezdívka","ch.code.d":"Zadej kód od kamaráda.","ch.code.ph":"Kód výzvy","ch.join":"Připojit se","ch.back":"Zpět",
  "ch.label":"Výzva","ch.code":"Kód výzvy","ch.copy":"Kopírovat","ch.share":"Sdílet","ch.copied":"Kód je ve schránce","ch.linkCopied":"Odkaz na výzvu je ve schránce",
- "ch.shareT.hl":"🤿 Vyzývám tě v Ponoru – „Vyšší, nebo nižší?“. Kód výzvy: {c}","ch.shareT.est":"🤿 Vyzývám tě v Ponoru – Odhad. Kód výzvy: {c}",
+ "ch.shareT.hl":"🤿 Vyzývám tě ve hře Deepr – „Vyšší, nebo nižší?“. Kód výzvy: {c}","ch.shareT.est":"🤿 Vyzývám tě ve hře Deepr – Odhad. Kód výzvy: {c}",
  "ch.players":"Hráči {n} / 20","ch.you":"ty","ch.hostTag":"zakládá","ch.alone":"Zatím tu nikdo další není – pošli kód kamarádům.",
  "ch.wait":"Čeká se, až {n} spustí hru…","ch.start":"Start","ch.startD":"Klidně začni hned – kdo přijde později, poplave proti tvému duchovi.","ch.noWait":"Nečekat a hrát hned",
  "ch.running":"Výzva už běží. Ostatní uvidíš jako duchy, kteří plavou ve stejném tempu jako oni.","ch.go":"Ponořit se","ch.leave":"Odejít","ch.ready":"Připrav se!",
@@ -92,7 +92,7 @@ cs:{
  "hl.endTitle":"Vyšší, nebo nižší?",
  "hl.st.ok":"správně","hl.st.acc":"úspěšnost","hl.st.streak":"nejdelší série",
  "hl.legend":"Odpovědi podle obtížnosti:","hl.wrong":"chyba",
- "hl.share":"🤿 Ponor · Vyšší, nebo nižší?\n🌊 {m} · {z}{rec}\n✅ {ok} správně · 🔥 nejdelší série {s}",
+ "hl.share":"🤿 Deepr · Vyšší, nebo nižší?\n🌊 {m} · {z}{rec}\n✅ {ok} správně · 🔥 nejdelší série {s}",
  "est.t0":"Přesně!","est.t1":"Skoro!","est.t2":"Blízko","est.t3":"Daleko","est.t4":"Úplně vedle","est.t5":"Bez odpovědi",
  "est.ph":"Tvůj odhad","est.send":"Odeslat","est.of":"z {n}",
  "est.mul":["tis.","mil.","mld."],
@@ -101,7 +101,7 @@ cs:{
  "est.endTitle":"Odhad",
  "est.st.ex":"přesně (±5 %)","est.st.good":"do ±25 %","est.st.dev":"průměrná odchylka","est.under5":"pod 5 %",
  "est.row":"tip <b>{g}</b> · skutečnost <b>{v}</b>",
- "est.share":"🤿 Ponor · Odhad\n🌊 {m} · {z}{rec}\n🎯 přesně {ex} · do ±25 % {good}",
+ "est.share":"🤿 Deepr · Odhad\n🌊 {m} · {z}{rec}\n🎯 přesně {ex} · do ±25 % {good}",
  "diff.none":"bez odpovědi","diff.exact":"přesně","diff.over":"přes 1 000× víc","diff.under":"přes 1 000× míň",
  "diff.xmore":"{r}× víc","diff.xless":"{r}× míň","diff.pmore":"o {p} % víc","diff.pless":"o {p} % míň",
  "num.big":[" bil."," mld."," mil."],
@@ -114,10 +114,10 @@ cs:{
  "parse.approx":"asi|cca|zhruba|přibližně|priblizne",
 },
 en:{
- brand:"Ponor",
- "meta.title":"Ponor – a trivia game that takes you deep",
- "meta.desc":"A trivia game about diving into the deep. Higher or Lower? and Estimate – the better your answer, the deeper you go.",
- "meta.ogAlt":"A dive boat on the surface with the word Ponor",
+ brand:"Deepr",
+ "meta.title":"Deepr – the trivia game where knowing more takes you deeper",
+ "meta.desc":"Deepr is a trivia game about diving into the deep. Higher or Lower? and Estimate – the more you know, the deeper you go.",
+ "meta.ogAlt":"A dive boat on the surface with the word Deepr",
  "hud.depth":"Depth","hud.o2":"Oxygen","hud.streak":"Streak {n}",
  "zone.0":"Sunlight zone","zone.1":"Twilight zone","zone.2":"Midnight zone","zone.3":"Abyssal zone","zone.4":"Hadal zone","zone.5":"Deeper than the Mariana Trench",
  "toast.titanic":"The wreck of the Titanic lies at this depth ({d})",
@@ -125,7 +125,7 @@ en:{
  "mode.hl":"Higher or Lower?","mode.est":"Estimate",
  "mode.hl.d":"Tap the one with more. Every mistake costs a bubble of oxygen.",
  "mode.est.d":"Ten questions, answer with a number. The closer you get, the deeper you dive.",
- "home.lede":"How do you want to dive today?","home.rec":"Best <b>{m}</b>","home.norec":"No best yet",
+ "home.lede":"Know more, dive deeper. Pick a mode.","home.rec":"Best <b>{m}</b>","home.norec":"No best yet",
  "set.title":"Settings","set.gear":"Settings",
  "set.anim":"Animations","set.anim.d":"The jump off the boat, sparkles and card transitions. Off = a calmer game.",
  "set.vib":"Vibration","set.vib.d":"A gentle buzz after each answer.",
@@ -172,7 +172,7 @@ en:{
  "ch.new.d":"Pick a mode. Friends join with a code and you all get the same questions – play live together, or later against ghosts.",
  "ch.nick":"Your nickname","ch.code.d":"Enter the code from your friend.","ch.code.ph":"Challenge code","ch.join":"Join","ch.back":"Back",
  "ch.label":"Challenge","ch.code":"Challenge code","ch.copy":"Copy","ch.share":"Share","ch.copied":"Code copied","ch.linkCopied":"Challenge link copied",
- "ch.shareT.hl":"🤿 I challenge you on Ponor – “Higher or Lower?”. Challenge code: {c}","ch.shareT.est":"🤿 I challenge you on Ponor – Estimate. Challenge code: {c}",
+ "ch.shareT.hl":"🤿 I challenge you on Deepr – “Higher or Lower?”. Challenge code: {c}","ch.shareT.est":"🤿 I challenge you on Deepr – Estimate. Challenge code: {c}",
  "ch.players":"Players {n} / 20","ch.you":"you","ch.hostTag":"host","ch.alone":"Nobody else is here yet – send the code to your friends.",
  "ch.wait":"Waiting for {n} to start the game…","ch.start":"Start","ch.startD":"Feel free to start now – anyone who joins later will race your ghost.","ch.noWait":"Don't wait, play now",
  "ch.running":"This challenge has already started. You'll see the others as ghosts swimming at the same pace they played.","ch.go":"Dive in","ch.leave":"Leave","ch.ready":"Get ready!",
@@ -194,7 +194,7 @@ en:{
  "hl.endTitle":"Higher or Lower?",
  "hl.st.ok":"correct","hl.st.acc":"accuracy","hl.st.streak":"longest streak",
  "hl.legend":"Answers by difficulty:","hl.wrong":"wrong",
- "hl.share":"🤿 Ponor · Higher or Lower?\n🌊 {m} · {z}{rec}\n✅ {ok} correct · 🔥 longest streak {s}",
+ "hl.share":"🤿 Deepr · Higher or Lower?\n🌊 {m} · {z}{rec}\n✅ {ok} correct · 🔥 longest streak {s}",
  "est.t0":"Spot on!","est.t1":"So close!","est.t2":"Close","est.t3":"Off","est.t4":"Way off","est.t5":"No answer",
  "est.ph":"Your estimate","est.send":"Submit","est.of":"of {n}",
  "est.mul":["thousand","million","billion"],
@@ -203,7 +203,7 @@ en:{
  "est.endTitle":"Estimate",
  "est.st.ex":"spot on (±5%)","est.st.good":"within ±25%","est.st.dev":"average error","est.under5":"under 5%",
  "est.row":"guess <b>{g}</b> · answer <b>{v}</b>",
- "est.share":"🤿 Ponor · Estimate\n🌊 {m} · {z}{rec}\n🎯 spot on {ex} · within ±25% {good}",
+ "est.share":"🤿 Deepr · Estimate\n🌊 {m} · {z}{rec}\n🎯 spot on {ex} · within ±25% {good}",
  "diff.none":"no answer","diff.exact":"spot on","diff.over":"over 1,000× too high","diff.under":"over 1,000× too low",
  "diff.xmore":"{r}× too high","diff.xless":"{r}× too low","diff.pmore":"{p}% too high","diff.pless":"{p}% too low",
  "num.big":[" trillion"," billion"," million"],
@@ -215,10 +215,10 @@ en:{
  "parse.approx":"about|around|approx|approximately|roughly|ca|circa",
 },
 de:{
- brand:"Ponor",
- "meta.title":"Ponor – das Quiz, das dich in die Tiefe führt",
- "meta.desc":"Ein Quiz über einen Tauchgang in die Tiefe. Höher oder tiefer? und Schätzen – je besser die Antwort, desto tiefer geht's.",
- "meta.ogAlt":"Ein Tauchboot auf dem Wasser mit dem Schriftzug Ponor",
+ brand:"Deepr",
+ "meta.title":"Deepr – das Quiz, das dich in die Tiefe führt",
+ "meta.desc":"Deepr ist ein Quiz über einen Tauchgang in die Tiefe. Höher oder tiefer? und Schätzen – je besser die Antwort, desto tiefer geht's.",
+ "meta.ogAlt":"Ein Tauchboot auf dem Wasser mit dem Schriftzug Deepr",
  "hud.depth":"Tiefe","hud.o2":"Sauerstoff","hud.streak":"Serie {n}",
  "zone.0":"Sonnenlichtzone","zone.1":"Dämmerungszone","zone.2":"Mitternachtszone","zone.3":"Abyssal","zone.4":"Hadal","zone.5":"Tiefer als der Marianengraben",
  "toast.titanic":"In dieser Tiefe ({d}) liegt das Wrack der Titanic",
@@ -226,7 +226,7 @@ de:{
  "mode.hl":"Höher oder tiefer?","mode.est":"Schätzen",
  "mode.hl.d":"Tippe auf das, wovon es mehr gibt. Jeder Fehler kostet eine Luftblase.",
  "mode.est.d":"Zehn Fragen, Antwort als Zahl. Je genauer dein Tipp, desto tiefer.",
- "home.lede":"Wie tauchst du heute ab?","home.rec":"Rekord <b>{m}</b>","home.norec":"Noch kein Rekord",
+ "home.lede":"Je mehr du weißt, desto tiefer. Wähl deinen Modus.","home.rec":"Rekord <b>{m}</b>","home.norec":"Noch kein Rekord",
  "set.title":"Einstellungen","set.gear":"Einstellungen",
  "set.anim":"Animationen","set.anim.d":"Sprung vom Boot, Funken und Kartenwechsel. Aus = ruhigeres Spiel.",
  "set.vib":"Vibration","set.vib.d":"Kurzes Vibrieren nach jeder Antwort.",
@@ -273,7 +273,7 @@ de:{
  "ch.new.d":"Wähle einen Modus. Deine Freunde treten mit einem Code bei und alle bekommen dieselben Fragen – live zusammen oder später gegen Geister.",
  "ch.nick":"Dein Spitzname","ch.code.d":"Gib den Code von deinen Freunden ein.","ch.code.ph":"Code","ch.join":"Beitreten","ch.back":"Zurück",
  "ch.label":"Herausforderung","ch.code":"Code der Herausforderung","ch.copy":"Kopieren","ch.share":"Teilen","ch.copied":"Code kopiert","ch.linkCopied":"Link zur Herausforderung kopiert",
- "ch.shareT.hl":"🤿 Ich fordere dich bei Ponor heraus – „Höher oder tiefer?“. Code: {c}","ch.shareT.est":"🤿 Ich fordere dich bei Ponor heraus – Schätzen. Code: {c}",
+ "ch.shareT.hl":"🤿 Ich fordere dich bei Deepr heraus – „Höher oder tiefer?“. Code: {c}","ch.shareT.est":"🤿 Ich fordere dich bei Deepr heraus – Schätzen. Code: {c}",
  "ch.players":"Spieler {n} / 20","ch.you":"du","ch.hostTag":"Host","ch.alone":"Noch ist niemand da – schick den Code an deine Freunde.",
  "ch.wait":"Warten, bis {n} das Spiel startet …","ch.start":"Start","ch.startD":"Du kannst gleich loslegen – wer später kommt, taucht gegen deinen Geist.","ch.noWait":"Nicht warten, gleich spielen",
  "ch.running":"Die Herausforderung läuft schon. Die anderen siehst du als Geister im selben Tempo, in dem sie gespielt haben.","ch.go":"Abtauchen","ch.leave":"Verlassen","ch.ready":"Mach dich bereit!",
@@ -295,7 +295,7 @@ de:{
  "hl.endTitle":"Höher oder tiefer?",
  "hl.st.ok":"richtig","hl.st.acc":"Trefferquote","hl.st.streak":"längste Serie",
  "hl.legend":"Antworten nach Schwierigkeit:","hl.wrong":"falsch",
- "hl.share":"🤿 Ponor · Höher oder tiefer?\n🌊 {m} · {z}{rec}\n✅ {ok} richtig · 🔥 längste Serie {s}",
+ "hl.share":"🤿 Deepr · Höher oder tiefer?\n🌊 {m} · {z}{rec}\n✅ {ok} richtig · 🔥 längste Serie {s}",
  "est.t0":"Volltreffer!","est.t1":"Fast!","est.t2":"Nah dran","est.t3":"Daneben","est.t4":"Weit daneben","est.t5":"Keine Antwort",
  "est.ph":"Deine Schätzung","est.send":"Senden","est.of":"von {n}",
  "est.mul":["Tsd.","Mio.","Mrd."],
@@ -304,7 +304,7 @@ de:{
  "est.endTitle":"Schätzen",
  "est.st.ex":"genau (±5 %)","est.st.good":"bis ±25 %","est.st.dev":"mittlere Abweichung","est.under5":"unter 5 %",
  "est.row":"Tipp <b>{g}</b> · richtig <b>{v}</b>",
- "est.share":"🤿 Ponor · Schätzen\n🌊 {m} · {z}{rec}\n🎯 genau {ex} · bis ±25 % {good}",
+ "est.share":"🤿 Deepr · Schätzen\n🌊 {m} · {z}{rec}\n🎯 genau {ex} · bis ±25 % {good}",
  "diff.none":"keine Antwort","diff.exact":"genau","diff.over":"über 1.000× zu viel","diff.under":"über 1.000× zu wenig",
  "diff.xmore":"{r}× zu viel","diff.xless":"{r}× zu wenig","diff.pmore":"{p} % zu viel","diff.pless":"{p} % zu wenig",
  "num.big":[" Bio."," Mrd."," Mio."],
@@ -339,7 +339,7 @@ const LANG_HOOKS=[];
 function applyDocLang(){if(typeof document==="undefined")return;const d=document;d.documentElement.lang=LANG;d.title=tt("brand");
  const meta=(sel,v)=>{const e=d.querySelector(sel);if(e)e.setAttribute("content",v)};
  meta('meta[name="description"]',tt("meta.desc"));meta('meta[property="og:description"]',tt("meta.desc"));meta('meta[property="og:title"]',tt("meta.title"));
- meta('meta[name="twitter:title"]',tt("meta.title"));meta('meta[property="og:image:alt"]',tt("meta.ogAlt"));meta('meta[property="og:locale"]',LOCALE[LANG].replace("-","_"));
+ meta('meta[name="twitter:title"]',tt("meta.title"));meta('meta[property="og:image:alt"]',tt("meta.ogAlt"));meta('meta[name="twitter:description"]',tt("meta.desc"));meta('meta[name="twitter:image:alt"]',tt("meta.ogAlt"));meta('meta[property="og:locale"]',LOCALE[LANG].replace("-","_"));
  for(const e of d.querySelectorAll("[data-i18n-aria]"))e.setAttribute("aria-label",tt(e.dataset.i18nAria))}
 function setLang(l){if(!LANGS.includes(l))return;LANG=l;PLR=new Intl.PluralRules(LOCALE[l]);applyDocLang();for(const f of LANG_HOOKS)try{f(l)}catch(e){console.error(e)}}
 applyDocLang();

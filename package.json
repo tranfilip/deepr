@@ -1,9 +1,9 @@
 {
-  "name": "krillion",
+  "name": "deepr",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Ponor – trivia hra do hlubin. Česká trivia hra: Vyšší, nebo nižší? a Odhad.",
+  "description": "Deepr – kvíz, který tě vezme do hloubky. Trivia hra v češtině, angličtině a němčině: Vyšší, nebo nižší? a Odhad.",
   "scripts": {
     "dev": "node scripts/dev-server.js",
     "test": "node tests/syntax.test.js && node tests/data.test.js && node tests/modes.test.js && node tests/rotation.test.js && node tests/challenge.test.js && node tests/api.test.js",
