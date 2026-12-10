@@ -1,4 +1,4 @@
-// Ponor – potápěč: postava s kostrou (trup, paže, stehna, lýtka, ploutve zvlášť), kop od kyčle s pružnými ploutvemi,
+// Deepr – potápěč: postava s kostrou (trup, paže, stehna, lýtka, ploutve zvlášť), kop od kyčle s pružnými ploutvemi,
 // dech v rytmu (nádech = pauza a mírné nadnesení, výdech = shluk bublin z automatiky), neutrální vztlak při stání,
 // rychlé zanoření, zaváhání po chybě, sprint při sérii, natočení hlavy ke zvířatům; bubliny; duchové soupeřů ve výzvě.
 // Navazuje na src/vykreslovani.js a src/zvirata.js; hlavní smyčku draw spouští až konec tohoto souboru.

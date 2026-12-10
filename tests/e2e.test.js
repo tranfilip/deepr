@@ -1,4 +1,4 @@
-// Ponor – end-to-end v prohlížeči (Playwright + lokální server s Redisem v paměti): npm run test:e2e
+// Deepr – end-to-end v prohlížeči (Playwright + lokální server s Redisem v paměti): npm run test:e2e
 // Registrace, přihlášení na dvou „zařízeních“ (dva kontexty = dva různé localStorage), synchronizace rekordů,
 // živá výzva dvou hráčů (lobby, Start, odpočet, hra, duch soupeře a panel), pozdější hráč proti duchům, opakovaný vstup,
 // prošlý kód (posun času serveru o 8 dní). Volitelně SHOTS=adresář uloží snímky obrazovky.

@@ -94,7 +94,7 @@ const A = device("10.0.0.1"), A2 = device("10.0.0.2");
 
 // 3) synchronizace: dvě zařízení, sloučení bez ztrát
 await import("../src/slouceni.js");
-const SYNC = globalThis.PONOR_SYNC;
+const SYNC = globalThis.DEEPR_SYNC;
 {
   const dA = { hl: { best: 1200, rb: { devAAAAAA: 3 }, sc: [[100, 500], [200, 1200]], seq: 30, xc: 0, il: { a1: 10, a2: 30 }, pl: { "a1.a2": 30 } }, est: { best: 3000, rb: { devAAAAAA: 1 }, sc: [[150, 3000]], seq: 10, cyc: 0, ql: { q1: 10 } }, lang: "en", langT: 1000, seen: { hl: 1 } };
   const r1 = await A.push(dA);

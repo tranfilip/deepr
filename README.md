@@ -1,6 +1,8 @@
-# Ponor – trivia hra do hlubin
+# Deepr – kvíz, který tě vezme do hloubky
 
-Trivia hra o ponoru do hlubin v češtině, angličtině a němčině. Na úvodní obrazovce si vybereš jeden ze dvou režimů – loď, moře, potápěč i seskok do vody jsou pro všechny stejné:
+Hra běží na **[playdeepr.app](https://playdeepr.app)**.
+
+Deepr je trivia hra o ponoru do hlubin v češtině, angličtině a němčině. Na úvodní obrazovce si vybereš jeden ze dvou režimů – loď, moře, potápěč i seskok do vody jsou pro všechny stejné:
 
 - **Vyšší, nebo nižší?** – dvě věci a otázka („Co má víc obyvatel – Brno, nebo Ostrava?“, „Co váží víc – plejtvák, nebo 10 slonů?“). Ťukneš na jednu z karet. Správně = hlouběji, chyba = −1 bublina kyslíku (máš 3). Hra je nekonečná a postupně přitvrzuje – od lehkých (velký rozdíl, známé věci) přes střední a těžké po expertní; za těžší otázku je víc metrů (×1 / ×1,5 / ×2 / ×3). Každých 6 správných v řadě dá bonusový ponor (série 6, 12, 18…). Občas padne překvapivé srovnání se zajímavostí. Po odpovědi uvidíš obě skutečné hodnoty i zdroj.
 - **Odhad** – 10 otázek s číselnou odpovědí („Kolik kostí má dospělý člověk?“). Čím přesnější odhad, tím víc metrů: do ±5 % maximum (1 000 m), 2× vedle asi polovina, 10× vedle kolem 50 m, 100× kolem 20 m, 1 000× pár metrů, dál nic. Číslo můžeš psát i jako „1,5 mil“, „2 tis.“ nebo „3k“.
@@ -93,9 +95,12 @@ Pak otevři adresu, kterou příkaz vypíše (obvykle http://localhost:3000). Ú
 1. Nahraj složku na GitHub (nový repozitář).
 2. Na [vercel.com](https://vercel.com) se přihlas přes GitHub → **Add New → Project** → vyber repozitář → **Deploy**.
 3. Pro účty a výzvy připoj v projektu **Storage → Upstash Redis** (free tier stačí). Vercel nastaví proměnné `KV_REST_API_URL` a `KV_REST_API_TOKEN`. Nepovinně přidej `CHALLENGE_SECRET` (náhodný řetězec na podepisování tokenů výzev; jinak se odvodí z tokenu Redisu). Funkce běží ve Frankfurtu (`vercel.json` → `fra1`).
-4. Hra běží na adrese typu `tvuj-projekt.vercel.app` – tu pošli kamarádům.
+4. Hra běží na adrese typu `tvuj-projekt.vercel.app`; ostrá verze je na vlastní doméně [playdeepr.app](https://playdeepr.app). Odkazy na výzvy a sdílení berou adresu z `window.location.origin`, takže fungují na jakékoli doméně. Absolutní `og:url`/`og:image` v `index.html` míří na playdeepr.app.
 
 ## Ukládání
+
+Hra se dřív jmenovala Ponor (a ještě dřív Krillion). Interní klíče úložiště (`krillion-*` v localStorage, klíče v Redisu, cookie `pn_s`) zůstávají beze změny, aby hráčům nezmizely účty, rekordy ani výzvy.
+
 
 Rekordy (zvlášť pro každý režim), paměť odehraných otázek a nastavení včetně jazyka se ukládají v prohlížeči každého hráče (localStorage). Safari maže data webů, které týden neotevřeš – hra proto žádá o trvalé úložiště, ale zaručené to není. Přihlášenému hráči se data navíc ukládají k účtu (Upstash Redis), takže o ně nepřijde.
 

@@ -1,4 +1,4 @@
-// Ponor – živočichové oceánu: ryby z předkreslených spritů (8 fází vlnění těla od hlavy k ocasu), hejna s chováním boids
+// Deepr – živočichové oceánu: ryby z předkreslených spritů (8 fází vlnění těla od hlavy k ocasu), hejna s chováním boids
 // (soudržnost, zarovnání, odstup, rozestoupení kolem potápěče), samotáři s plynulým zatáčením a změnami rychlosti, větší zvířata
 // kreslená cestami s uloženými gradienty, bioluminiscence (aditivní záře ze spritů po ztmavení hlubiny) a vzdálené siluety.
 // Navazuje na src/vykreslovani.js (cx, W, H, DPR, Q, RM, gcache, depth, col …); kreslí se z draw přes lifeFrame / lifeGlow / farLife.

@@ -1,4 +1,4 @@
-// Ponor – živé výzvy proti kamarádům přes kód (K7M4Q2) nebo odkaz …/?kod=K7M4Q2.
+// Deepr – živé výzvy proti kamarádům přes kód (K7M4Q2) nebo odkaz …/?kod=K7M4Q2.
 // Celá výzva je jeden hash v Redisu c:<KÓD> (TTL 7 dní od založení):
 //   meta = {m, l, seed, h (zakladatel), cr, x (konec platnosti)}, t0 = čas startu (odpočet), rm = kód odvety,
 //   p:<hráč> = průběh hráče jako jedno pole {n, a, j, s (začátek), L: [[správně, hloubka, životy, ms od začátku], …], e (konec), up}.

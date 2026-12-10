@@ -1,4 +1,4 @@
-// Ponor – měření plynulosti vykreslování oceánu v Playwrightu: iPhone 13 (pointer:coarse) se zpomaleným CPU (CDP CPU throttling).
+// Deepr – měření plynulosti vykreslování oceánu v Playwrightu: iPhone 13 (pointer:coarse) se zpomaleným CPU (CDP CPU throttling).
 // Spuštění: node scripts/fps-bench.js [zpomalení CPU, výchozí 4]   (BENCH_SECS=s = délka jedné scény)
 // Pro každou scénu vypíše průměrné FPS, 95. percentil délky snímku, průměrný čas funkce draw a úroveň kvality Q na konci.
 import { createRequire } from "node:module";

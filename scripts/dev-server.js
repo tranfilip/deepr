@@ -1,4 +1,4 @@
-// Ponor – lokální server pro vývoj: statické soubory hry + endpointy api/*.js jako na Vercelu.
+// Deepr – lokální server pro vývoj: statické soubory hry + endpointy api/*.js jako na Vercelu.
 // Bez proměnných KV_REST_API_URL / KV_REST_API_TOKEN běží Redis v paměti (data zmizí po ukončení).
 // Spuštění: npm run dev (port 3000, jiný přes PORT=8080 npm run dev)
 import http from "node:http";
@@ -24,5 +24,5 @@ export function devServer() {
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = +process.env.PORT || 3000;
-  devServer().listen(port, () => console.log(`Ponor běží na http://localhost:${port} (Redis: ${process.env.KV_REST_API_URL ? "Upstash" : "v paměti"})`));
+  devServer().listen(port, () => console.log(`Deepr běží na http://localhost:${port} (Redis: ${process.env.KV_REST_API_URL ? "Upstash" : "v paměti"})`));
 }

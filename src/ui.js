@@ -1,4 +1,4 @@
-// Ponor – Uživatelské rozhraní: výměna karty, HUD, úvodní obrazovka s výběrem režimu, společný seskok launch,
+// Deepr – Uživatelské rozhraní: výměna karty, HUD, úvodní obrazovka s výběrem režimu, společný seskok launch,
 // nastavení a návody, koncová karta se sdílením, časový pruh tick a společné pomocné funkce režimů.
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- hra ---------- */

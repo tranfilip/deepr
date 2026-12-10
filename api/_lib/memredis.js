@@ -1,4 +1,4 @@
-// Ponor – Redis v paměti pro testy a lokální vývoj (npm run dev bez proměnných KV_REST_API_URL/TOKEN).
+// Deepr – Redis v paměti pro testy a lokální vývoj (npm run dev bez proměnných KV_REST_API_URL/TOKEN).
 // Umí jen příkazy, které backend používá, se stejnými návratovými hodnotami jako @upstash/redis
 // (automaticDeserialization: false: hgetall dává pole [pole, hodnota, …]) a počítá příkazy (cmds) – testy podle toho odhadují spotřebu.
 export function memRedis(clock = () => Date.now()) {
