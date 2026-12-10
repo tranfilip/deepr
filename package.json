@@ -6,7 +6,7 @@
   "description": "Deepr – kvíz, který tě vezme do hloubky. Trivia hra v češtině, angličtině a němčině: Vyšší, nebo nižší? a Odhad.",
   "scripts": {
     "dev": "node scripts/dev-server.js",
-    "test": "node tests/syntax.test.js && node tests/data.test.js && node tests/modes.test.js && node tests/rotation.test.js && node tests/challenge.test.js && node tests/api.test.js",
+    "test": "node tests/syntax.test.js && node tests/data.test.js && node tests/localization.test.js && node tests/modes.test.js && node tests/rotation.test.js && node tests/challenge.test.js && node tests/api.test.js",
     "test:e2e": "node tests/e2e.test.js"
   },
   "dependencies": {
