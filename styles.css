@@ -9,6 +9,9 @@
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;background:#05223a;overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation}
 #sea{position:fixed;inset:0;width:100%;height:100%}
+/* přechod při automatickém obnovení na novou verzi (src/verze.js) */
+#vfade{position:fixed;inset:0;z-index:99;background:#05223a;opacity:0;pointer-events:none;transition:opacity .4s ease}
+#vfade.on{opacity:1;pointer-events:auto}
 .flash{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(80% 70% at 50% 40%,transparent 40%,rgba(255,70,60,.45));transition:opacity .6s}
 .flash.on{opacity:1;transition:none}
 
