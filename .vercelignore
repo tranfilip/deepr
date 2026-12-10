@@ -1,4 +1,6 @@
 tests
-scripts
 README.md
 CLAUDE.md
+# scripts/ se nevynechává: Vercel spouští scripts/build.js (npm run build)
+scripts/dev-server.js
+scripts/fps-bench.js

@@ -1,0 +1,40 @@
+// Deepr – build pro Vercel (npm run build → dist/): skripty a styly dostanou do názvu hash obsahu
+// (src/ui.3fa9c2b1.js), index.html na ně odkáže a dostane verzi, která se zapíše i do /version.json.
+// Hra si /version.json hlídá (src/verze.js) a po nasazení se sama obnoví. Hlavičky cache jsou ve vercel.json:
+// index.html a version.json bez cache, soubory s hashem v názvu na rok (immutable).
+// Lokálně: npm run build, pak např. DIR=dist npm run dev.
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const out = join(root, "dist");
+const hash = (b, n = 10) => createHash("sha256").update(b).digest("hex").slice(0, n);
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+
+let html = readFileSync(join(root, "index.html"), "utf8");
+const hashed = [];
+// každý místní skript a styl z index.html → kopie s hashem obsahu v názvu
+html = html.replace(/(<script[^>]*\ssrc="|<link[^>]*\shref=")([^"/:][^":]*\.(?:js|css))"/g, (all, pre, f) => {
+  const src = join(root, f);
+  if (!existsSync(src)) throw new Error("build: chybí " + f);
+  const b = readFileSync(src), name = f.replace(/\.(js|css)$/, `.${hash(b)}.$1`);
+  mkdirSync(dirname(join(out, name)), { recursive: true });
+  writeFileSync(join(out, name), b);
+  hashed.push(name);
+  return `${pre}${name}"`;
+});
+if (!hashed.length) throw new Error("build: v index.html nejsou žádné skripty");
+// ostatní statické soubory beze změny názvu (krátká cache, viz vercel.json)
+for (const f of ["icon.svg", "apple-touch-icon.png", "icon-512.png", "og-image.png", "manifest.webmanifest", "admin"]) cpSync(join(root, f), join(out, f), { recursive: true });
+
+// verze = hash výsledného obsahu: nové nasazení se stejnými soubory hráče zbytečně neobnoví
+const sha = (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7);
+const v = hash(html + hashed.join(","), 12);
+if (!html.includes('<meta name="deepr-version" content="dev">')) throw new Error("build: index.html bez <meta name=\"deepr-version\">");
+html = html.replace('<meta name="deepr-version" content="dev">', `<meta name="deepr-version" content="${v}">`);
+writeFileSync(join(out, "index.html"), html);
+writeFileSync(join(out, "version.json"), JSON.stringify({ v, sha, built: new Date().toISOString() }) + "\n");
+console.log(`Deepr build ${v}${sha ? " (" + sha + ")" : ""}: ${hashed.length} souborů s hashem → dist/`);

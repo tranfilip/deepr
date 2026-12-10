@@ -95,7 +95,8 @@ Pak otevři adresu, kterou příkaz vypíše (obvykle http://localhost:3000). Ú
 1. Nahraj složku na GitHub (nový repozitář).
 2. Na [vercel.com](https://vercel.com) se přihlas přes GitHub → **Add New → Project** → vyber repozitář → **Deploy**.
 3. Pro účty a výzvy připoj v projektu **Storage → Upstash Redis** (free tier stačí). Vercel nastaví proměnné `KV_REST_API_URL` a `KV_REST_API_TOKEN`. Nepovinně přidej `CHALLENGE_SECRET` (náhodný řetězec na podepisování tokenů výzev; jinak se odvodí z tokenu Redisu). Funkce běží ve Frankfurtu (`vercel.json` → `fra1`).
-4. Hra běží na adrese typu `tvuj-projekt.vercel.app`; ostrá verze je na vlastní doméně [playdeepr.app](https://playdeepr.app). Odkazy na výzvy a sdílení berou adresu z `window.location.origin`, takže fungují na jakékoli doméně. Absolutní `og:url`/`og:image` v `index.html` míří na playdeepr.app.
+4. Vercel při nasazení spustí `npm run build` (`vercel.json` → výstup `dist/`): soubory dostanou hash v názvu a `/version.json` novou verzi. Otevřená hra si verzi hlídá a po nasazení se sama obnoví, jakmile hráč nehraje (úvod, výsledky, skrytá záložka).
+5. Hra běží na adrese typu `tvuj-projekt.vercel.app`; ostrá verze je na vlastní doméně [playdeepr.app](https://playdeepr.app). Odkazy na výzvy a sdílení berou adresu z `window.location.origin`, takže fungují na jakékoli doméně. Absolutní `og:url`/`og:image` v `index.html` míří na playdeepr.app.
 
 ## Ukládání
 

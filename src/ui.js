@@ -22,7 +22,7 @@ function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm"
 // obrazovky mimo hru (úvod, nastavení, účet, výzvy): kamera u lodi, HUD skrytý, žádná otázka ani časovač
 function menuBase(){run=null;document.body.classList.remove("chal");document.body.classList.add("menu");o2();setDepth(0,true);stage.classList.remove("play");card.onclick=null;stopT();clearTimeout(advT);advT=null}
 function home(){if(CHS)chStop(); // odchod z výzvy: konec pollingu, duchů a jazyka výzvy
- view=null;if(LANG!==SET.lang)setLang(SET.lang);chSetUrl("");menuBase();view=home;
+ view=null;if(LANG!==SET.lang)setLang(SET.lang);chSetUrl("");menuBase();view=home;verMenu(); // kontrola nové verze (src/verze.js)
  const rec=b=>b?tt("home.rec",{m:fmt(b)}):tt("home.norec"),M=[["hl","#8ef0c6",ms.hl.best],["est","#63b6ff",ms.est.best]].map(([k,c,b])=>[k,c,tt("mode."+k),tt("mode."+k+".d"),b]);
  swap(`<button class="gear" id="gear" type="button" aria-label="${tt("set.gear")}" title="${tt("set.gear")}">${SLIDERS}</button><h1>${tt("brand")}</h1><p class="lede">${tt("home.lede")}</p><div class="modes">${M.map(([k,c,t,d,b],i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}">${modeTitle(k,t)}<span class="mr">${rec(b)}</span><span class="md">${d}</span></button>`).join("")}</div>
  <div class="hch"><button class="btn g sm" id="chn" type="button">${SWORDS}${tt("ch.btn")}</button><button class="btn g sm" id="chk" type="button">${KEYI}${tt("ch.have")}</button></div>`,
@@ -114,7 +114,8 @@ function copyText(t){try{const a=document.createElement("textarea");a.value=t;a.
 const pushScore=(o,m)=>{o.scores=(o.scores||[]).concat(Math.round(m)).slice(-20);o.st=(Array.isArray(o.st)?o.st:[]).concat(Date.now()).slice(-20)};
 /* koncová karta: výsledek, rekord (nový / dosavadní), statistiky, průběh hry, „Ponořit se znovu“ a „Jiný režim“.
    o.ch = výzva, kterou hráč právě hrál (src/vyzva.js) → místo rekordu pořadí, živá tabulka výzvy a odveta */
-function endCard(o){if(!o.re)view=re=>endCard(Object.assign(o.mk(),{re}));const{m,prev,ch}=o,rec=!ch&&m>prev&&m>0,z=zoneOf(m),L=o.scores.slice(-10),avg=L.length>1?L.reduce((a,b)=>a+b,0)/L.length:0;
+// view.end = výsledky: bezpečná chvíle pro obnovení na novou verzi (src/verze.js)
+function endCard(o){if(!o.re){view=re=>endCard(Object.assign(o.mk(),{re}));view.end=1;verMenu()}const{m,prev,ch}=o,rec=!ch&&m>prev&&m>0,z=zoneOf(m),L=o.scores.slice(-10),avg=L.length>1?L.reduce((a,b)=>a+b,0)/L.length:0;
  const badge=ch?"":rec?`<div class="rec">${tt("end.newrec")}${prev>0?`<span>${tt("end.prev",{m:fmt(prev)})}</span>`:""}</div>`:prev>0?`<div class="recn">${tt("end.rec",{m:fmt(prev),})}</div>`:"";
  const chOn=ch&&CHS;
  swap(`<div class="end${ch?" chend":""}"><div class="qn">${esc(o.title)}</div><div class="big">${fmt(m)}</div>${chOn?`<div class="zone" id="cpl">${chPlace()}</div>`:`<div class="zone">${esc(z)}</div>`}${badge}
