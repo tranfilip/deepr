@@ -39,6 +39,17 @@ function wrap(c) {
     hset: (k, o) => c.hset(k, o),
     hsetnx: (k, f, v) => c.hsetnx(k, f, v),
     hdel: (k, ...fs) => c.hdel(k, ...fs),
+    hincrby: (k, f, n) => c.hincrby(k, f, n),
+    pfadd: (k, ...els) => c.pfadd(k, ...els),
+    pfcount: (...ks) => c.pfcount(...ks),
+    scan: async (cur, match, count) => { const r = await c.scan(cur, { match, count }); return [String(r[0]), r[1]]; },
+    // víc příkazů jedním HTTP požadavkem (Upstash pipeline); každý se počítá jako samostatný příkaz
+    // cmds = [[název, ...argumenty], …] → pole výsledků
+    pipe: async (cmds) => {
+      if (!cmds.length) return [];
+      if (typeof c.pipeline === "function") { const p = c.pipeline(); for (const [n, ...a] of cmds) p[n](...a); return p.exec(); }
+      const out = []; for (const [n, ...a] of cmds) out.push(await c[n](...a)); return out;
+    },
   };
 }
 

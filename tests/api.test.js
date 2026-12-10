@@ -7,6 +7,8 @@ import { setDb, isRude } from "../api/_lib/core.js";
 import auth from "../api/auth.js";
 import sync from "../api/sync.js";
 import challenge, { checkLog } from "../api/challenge.js";
+import stats from "../api/stats.js";
+import admin from "../api/admin.js";
 
 let fail = 0;
 const check = (ok, msg) => { if (!ok) { fail++; console.log("✗ " + msg); } };
@@ -349,6 +351,50 @@ const gid = (n) => "g".repeat(16) + n;
   check(vs2.w === 3 && vs2.l === 1 && vs2.d === 1 && (await Ru.poll(n1.json.code)).json.sr.g === 1, "bilance napříč sériemi, nová série začíná od nuly");
   await Ru.auth({ action: "delete", old: "ruzena-heslo" });
   check(!R.dump().get("vs:ruzena"), "smazání účtu smaže i bilanci");
+}
+
+// 7) anonymní statistiky a přehled správce
+{
+  const S = device("10.0.9.1"), id1 = "anonA1234567890", id2 = "anonB1234567890";
+  const before = R.stats.cmds;
+  const s1 = await S.call(stats, "POST", "/api/stats", { i: id1, m: "hl", l: "cs" });
+  check(s1.status === 204 && R.stats.cmds - before <= 5, "statistika hry: 204 a nejvýš 5 příkazů: " + s1.status + " " + (R.stats.cmds - before));
+  await S.call(stats, "POST", "/api/stats", { i: id1, m: "est", l: "en" });
+  await S.call(stats, "POST", "/api/stats", { i: id2, m: "hl", l: "de" });
+  for (const b of [{ i: "x", m: "hl", l: "cs" }, { i: id1, m: "sn", l: "cs" }, { i: id1, m: "hl", l: "fr" }]) check((await S.call(stats, "POST", "/api/stats", b)).status === 400, "statistika: neplatný vstup " + JSON.stringify(b));
+  check((await S.call(stats, "GET", "/api/stats")).status === 405, "statistika jen POST");
+
+  const Adm = device("10.0.9.2");
+  delete process.env.ADMIN_PASSWORD;
+  check((await Adm.call(admin, "GET", "/api/admin")).status === 503, "bez ADMIN_PASSWORD je přehled vypnutý");
+  process.env.ADMIN_PASSWORD = "spravce-tajne-123";
+  check((await Adm.call(admin, "GET", "/api/admin")).status === 401, "bez přihlášení nic");
+  const bad = await Adm.call(admin, "POST", "/api/admin", { action: "login", pass: "spatne" });
+  check(bad.status === 401 && !bad.json.games && !bad.headers["set-cookie"], "špatné heslo: 401 bez dat");
+  check((await Adm.call(admin, "GET", "/api/admin", undefined)).status === 401 && !Adm.jar.pn_adm, "bez cookie stále nic");
+  const forged = device("10.0.9.3"); forged.jar.pn_adm = "eyJhZG0iOjEsIngiOjk5OTk5OTk5OTk5OTl9.xxxxxxxx";
+  check((await forged.call(admin, "GET", "/api/admin")).status === 401, "podvržená cookie neplatí");
+  const ok = await Adm.call(admin, "POST", "/api/admin", { action: "login", pass: "spravce-tajne-123" });
+  const sc = ok.headers["set-cookie"] || "";
+  check(ok.status === 200 && /HttpOnly/.test(sc) && /Secure/.test(sc) && /SameSite=Strict/.test(sc) && /Path=\/api\/admin/.test(sc), "přihlášení správce, cookie: " + sc);
+  check(!ok.text.includes("spravce-tajne-123") && !sc.includes("spravce-tajne-123"), "heslo se nikam nevrací");
+  const g = await Adm.call(admin, "GET", "/api/admin"), st = g.json;
+  check(g.status === 200 && /noindex/.test(g.headers["x-robots-tag"] || ""), "přehled s cookie, noindex");
+  check(st.players.today === 2 && st.players.total === 2 && st.games.today === 3 && st.games.total === 3 && st.byMode.hl === 2 && st.byMode.est === 1 && st.byLang.en === 1, "počty hráčů a her: " + JSON.stringify([st.players, st.games, st.byMode, st.byLang]));
+  check(st.days.length === 30 && st.days[29].g === 3 && st.days[29].u === 2, "graf 30 dní");
+  check(st.accounts.total > 0 && st.accounts.total === [...R.dump().keys()].filter((k) => k.startsWith("u:")).length, "účty se počítají zpětně z databáze: " + JSON.stringify(st.accounts));
+  check(st.challenges.total > 0 && st.challenges.players >= st.challenges.total, "výzvy a zapojení hráči: " + JSON.stringify(st.challenges));
+  check(Array.isArray(st.best.hl) && st.best.hl.length <= 10 && st.best.hl.every((p, i, a) => typeof p.n === "string" && p.d > 0 && (!i || a[i - 1].d >= p.d) && Object.keys(p).length === 2), "žebříček: jen jméno a hloubka, seřazený: " + JSON.stringify(st.best));
+  // limit pokusů o heslo
+  const Brute = device("10.0.9.4"); let last;
+  for (let i = 0; i < 6; i++) last = await Brute.call(admin, "POST", "/api/admin", { action: "login", pass: "x" + i });
+  check(last.status === 429, "po 5 pokusech limit: " + last.status);
+  check((await Brute.call(admin, "POST", "/api/admin", { action: "login", pass: "spravce-tajne-123" })).status === 429, "limit platí i pro správné heslo");
+  process.env.ADMIN_PASSWORD = "jine-heslo-456";
+  check((await Adm.call(admin, "GET", "/api/admin")).status === 401, "změna hesla zneplatní přihlášení");
+  process.env.ADMIN_PASSWORD = "spravce-tajne-123";
+  await Adm.call(admin, "POST", "/api/admin", { action: "logout" });
+  check(!Adm.jar.pn_adm && (await Adm.call(admin, "GET", "/api/admin")).status === 401, "odhlášení správce");
 }
 
 console.log(fail ? `${fail} chyb v testech endpointů` : "Testy endpointů v pořádku (účty, synchronizace, výzvy)");

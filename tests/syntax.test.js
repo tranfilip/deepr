@@ -10,5 +10,9 @@ for (const f of FILES) { try { new Function(readFileSync(root + f, "utf8")); } c
 try { new Function(FILES.filter((f) => f.startsWith("src/") && f !== "src/audio.js").map((f) => readFileSync(root + f, "utf8")).join("\n")); } catch (e) { fail++; console.log("✗ skripty dohromady: " + e.message); }
 const order = FILES.map((f) => html.indexOf(`src="${f}"`));
 if (order.some((x, i) => i && x < order[i - 1])) { fail++; console.log("✗ pořadí skriptů v index.html neodpovídá"); }
+// přehled správce: samostatná stránka, nesmí být ve hře odkazovaná
+try { new Function(readFileSync(root + "admin/admin.js", "utf8")); } catch (e) { fail++; console.log("✗ admin/admin.js: " + e.message); }
+for (const f of ["index.html", ...FILES]) if (/\/admin\b|api\/admin/.test(readFileSync(root + f, "utf8"))) { fail++; console.log(`✗ ${f} odkazuje na /admin`); }
+if (!/noindex/.test(readFileSync(root + "admin/index.html", "utf8"))) { fail++; console.log("✗ admin/index.html bez noindex"); }
 console.log(fail ? `${fail} chyb syntaxe` : "Syntaxe skriptů v pořádku");
 process.exit(fail ? 1 : 0);

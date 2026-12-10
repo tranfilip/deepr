@@ -14,6 +14,7 @@
 // Hráč s účtem má navíc uc:<jméno> = {KÓD: konec platnosti} – podle toho smazání účtu odstraní jeho průběh ze všech výzev.
 import { randomInt } from "node:crypto";
 import { db, handler, send, fail, readJson, query, clientIp, limit, memLimit, currentUser, checkNick, sha, sign, unsign, randCode } from "./_lib/core.js";
+import { statChallenge } from "./_lib/stats.js";
 
 export const MAXP = 20, TTL_S = 7 * 86400, COUNTDOWN = 4000, MODES = ["hl", "est"], LANGS = ["cs", "en", "de"];
 export const HL_MAX = 400, EST_N = 10, HL_PTS = [100, 150, 200, 300];
@@ -131,6 +132,7 @@ async function create(r, m, l, id, now, sid) {
     }
     await r.expireat(K(code), Math.ceil(meta.x / 1000) + 5); // klíč žije o chvilku déle než tokeny (žádný zápis do prošlé výzvy)
     await noteUser(r, id, code, meta.x);
+    await statChallenge(r, true, now); // nová výzva + zakladatel (i odveta)
     return { code, tok: tokFor(code, meta, id, now, 0, true), me: id.pid, st: state(code, { meta: JSON.stringify(meta), ["p:" + id.pid]: JSON.stringify(p), ...(sr ? { sr } : {}) }, now) };
   }
   fail(503, "busy");
@@ -179,6 +181,7 @@ export default handler(async (req, res) => {
     h["p:" + id.pid] = JSON.stringify(p);
     await r.hset(K(code), { ["p:" + id.pid]: h["p:" + id.pid] });
     await noteUser(r, id, code, meta.x);
+    await statChallenge(r, false, now);
     return send(res, 200, { code, tok: tokFor(code, meta, id, now, 0, false), me: id.pid, st: state(code, h, now) });
   }
 
