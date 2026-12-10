@@ -83,9 +83,9 @@ function authCard(tab,back){back=back||home;view=()=>authCard(tab,back);
   const f=$("af"),a1=$("al1");if(a1)a1.onclick=()=>authCard("recover",back);$("al2").onclick=()=>authCard(tab==="login"?"register":"login",back);$("al3").onclick=back;
   if(!MOBILE)try{$("an").focus({preventScroll:true})}catch(e){}
   formGo(f,async()=>{const name=val("an").trim(),pass=val("ap");
-   if(tab==="login"){const j=await api("/api/auth",{action:"login",name,pass});accLogin(j.user,j.data);toast(tt("acc.hello",{n:j.user.name}));back();return}
+   if(tab==="login"){const j=await api("/api/auth",{action:"login",name,pass});track("login",{});accLogin(j.user,j.data);toast(tt("acc.hello",{n:j.user.name}));back();return}
    if(pass.length<6)throw bad(tt("err.pass.len"));if(pass!==val("ap2"))throw bad(tt("acc.mismatch"));
-   if(tab==="register"){const j=await api("/api/auth",{action:"register",name,pass});accLogin(j.user,null);codeCard(j.code,back);return}
+   if(tab==="register"){const j=await api("/api/auth",{action:"register",name,pass});track("register",{});accLogin(j.user,null);codeCard(j.code,back);return}
    const j=await api("/api/auth",{action:"recover",name,code:val("ac"),pass}),d=await api("/api/sync").catch(()=>null);accLogin(j.user,d&&d.data||{});codeCard(j.code,back)})})}
 // záchranný kód se ukáže jen jednou (po registraci a po obnově hesla)
 function codeCard(code,back){view=()=>codeCard(code,back);
