@@ -1,5 +1,6 @@
 // Deepr – měření plynulosti vykreslování oceánu v Playwrightu: iPhone 13 (pointer:coarse) se zpomaleným CPU (CDP CPU throttling).
-// Spuštění: node scripts/fps-bench.js [zpomalení CPU, výchozí 4]   (BENCH_SECS=s = délka jedné scény)
+// Spuštění: node scripts/fps-bench.js [zpomalení CPU, výchozí 4]   (BENCH_SECS=s = délka jedné scény,
+// BENCH_CAS=HH:MM = denní doba scény přes ?cas=, např. BENCH_CAS=23:00 pro noc)
 // Pro každou scénu vypíše průměrné FPS, 95. percentil délky snímku, průměrný čas funkce draw a úroveň kvality Q na konci.
 import { createRequire } from "node:module";
 import { devServer } from "./dev-server.js";
@@ -7,7 +8,7 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 const RATE = +process.argv[2] || 4, SECS = +process.env.BENCH_SECS || 5;
 const srv = devServer(); await new Promise((r) => srv.listen(0, r));
-const URL0 = `http://localhost:${srv.address().port}/`;
+const URL0 = `http://localhost:${srv.address().port}/` + (process.env.BENCH_CAS ? "?cas=" + process.env.BENCH_CAS : "");
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ ...devices["iPhone 13"], locale: "cs-CZ" });
 const p = await ctx.newPage();

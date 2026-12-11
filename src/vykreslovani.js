@@ -43,6 +43,10 @@ addEventListener("resize",rs);rs();
 const CS=[[0,[96,214,238]],[40,[64,190,226]],[120,[32,150,200]],[250,[20,114,170]],[500,[13,82,140]],[900,[9,57,106]],[1500,[6,38,78]],[2500,[4,24,54]],[4000,[3,14,34]],[7000,[1,5,14]],[12000,[0,2,6]]];
 function col(m){for(let i=1;i<CS.length;i++)if(m<=CS[i][0]){const[a,ca]=CS[i-1],[b,cb]=CS[i],t=(m-a)/(b-a);return ca.map((v,k)=>Math.round(v+(cb[k]-v)*t))}return CS.at(-1)[1]}
 const rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+// barva vody podle denní doby (DAY ze src/obloha.js): v noci tmavší mělčina, při východu a západu teplejší tón u hladiny;
+// od ~1 800 m beze změny (tam je tma vždy)
+function colT(m){const c=col(m),k=DAY.wd*.92*Math.max(0,1-m/1800),w=DAY.warm*.17*Math.max(0,1-m/260);if(k<.004&&w<.004)return c;
+ const r=c[0]*(1-.9*k),g=c[1]*(1-.82*k),b=c[2]*(1-.72*k);return[Math.round(r+(255-r)*w),Math.round(g+(176-g)*w),Math.round(b+(150-b)*w)]}
 // barva vody od horního po dolní okraj (se zákalem uprostřed): nový gradient jen když se barvy opravdu změní (na místě se nemění vůbec)
 function waterG(a,m,b){const k=a+"|"+m+"|"+b+"|"+H;if(k!==WGK){WGK=k;WG=cx.createLinearGradient(0,0,0,H);WG.addColorStop(0,rgb(a));WG.addColorStop(.45,rgb(m));WG.addColorStop(1,rgb(b))}return WG}
 const glowP=Array.from({length:55},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6,c:Math.random()<.5?"#8ff7ff":"#a9ffcf"}));
@@ -78,24 +82,26 @@ function cauGen(){if(cauN>=CF)return;
  const c=document.createElement("canvas");c.width=c.height=CT;c.getContext("2d").putImageData(J.im,0,0);CAU[J.f]=c;cauN++;cauJob=null}
 const cauPat=f=>CAUP[f]||(CAUP[f]=CX0.createPattern(CAU[f],"repeat"));
 // vyplní obdélník (ve světových souřadnicích) animovanou sítí kotvenou k hladině oy; sq = svislé stlačení (pohled na hladinu zespodu)
-function causticFill(c,x,y,w,h,al,t,oy,sq){if(cauN<CF||al<.01||w<1||h<1)return;const ft=(RM?2:t/105)%CF,f0=ft|0,f1=(f0+1)%CF,k=ft-f0,sc=1.3,sy=sc*(sq||1),ox=(t*.004)%(CT*sc);
+function causticFill(c,x,y,w,h,al,t,oy,sq){al*=DAY.cau;if(cauN<CF||al<.01||w<1||h<1)return;const ft=(RM?2:t/105)%CF,f0=ft|0,f1=(f0+1)%CF,k=ft-f0,sc=1.3,sy=sc*(sq||1),ox=(t*.004)%(CT*sc);
  c.save();c.translate(-ox,oy);c.scale(sc,sy);const X=(x+ox)/sc,Y=(y-oy)/sy,Wd=w/sc,Hd=h/sy;c.globalAlpha=al*(1-k);c.fillStyle=cauPat(f0);c.fillRect(X,Y,Wd,Hd);
  if(k>.03){c.globalAlpha=al*k;c.fillStyle=cauPat(f1);c.fillRect(X,Y,Wd,Hd)}c.restore();
  if(Q>=2&&!sq){const g=(f0+7)%CF,s2=2.1;c.save();c.translate(ox*.6,oy);c.scale(-s2,s2);c.globalAlpha=al*.4;c.fillStyle=cauPat(g);c.fillRect(-(x+w+ox*.6)/s2,(y-oy)/s2,w/s2,h/s2);c.restore()}}
 /* ---------- sluneční paprsky: měkký předkreslený sprite, pomalu se vlní a s hloubkou slábnou (sahají ~450 m pod hladinu) ---------- */
 const RAY=mkc(64,256,b=>{const g=b.createLinearGradient(0,0,0,256);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.3,"rgba(255,255,255,.55)");g.addColorStop(1,"rgba(255,255,255,0)");b.fillStyle=g;b.fillRect(0,0,64,256);
  b.globalCompositeOperation="destination-in";const h=b.createLinearGradient(0,0,64,0);h.addColorStop(0,"rgba(0,0,0,0)");h.addColorStop(.3,"rgba(0,0,0,.65)");h.addColorStop(.5,"rgba(0,0,0,1)");h.addColorStop(.7,"rgba(0,0,0,.65)");h.addColorStop(1,"rgba(0,0,0,0)");b.fillStyle=h;b.fillRect(0,0,64,256)});
-function godRays(t,sY){const a=Math.pow(Math.max(0,1-depth/450),1.5)*.21,len=H*.85,n=Q>=2?9:Q>=1?5:3;if(a<.004||sY+len<0)return;cx.save();cx.globalCompositeOperation="lighter";
+function godRays(t,sY){const a=Math.pow(Math.max(0,1-depth/450),1.5)*.21*DAY.ray,RY=skySprites().ray,len=H*.85,n=Q>=2?9:Q>=1?5:3;if(a<.004||sY+len<0)return;cx.save();cx.globalCompositeOperation="lighter";
  for(let i=0;i<n;i++){const u=(i+.5)/n,x=W*(u*1.25-.12)+Math.sin(t/6100+i*2.3)*26,w=24+((i*53)%58),ang=.2+Math.sin(t/5200+i*1.9)*.045+(u-.5)*.1;
-  cx.globalAlpha=a*(.5+.5*Math.sin(t/1900+i*2.1))*(.55+.45*((i*7)%3)/2);cx.translate(x,sY);cx.rotate(ang);cx.drawImage(RAY,-w/2,0,w,len);cx.setTransform(DPR,0,0,DPR,0,0)}cx.restore()}
+  cx.globalAlpha=a*(.5+.5*Math.sin(t/1900+i*2.1))*(.55+.45*((i*7)%3)/2);cx.translate(x,sY);cx.rotate(ang);cx.drawImage(RY,-w/2,0,w,len);cx.setTransform(DPR,0,0,DPR,0,0)}cx.restore()}
 /* ---------- vrstva „lit“: objekt se nakreslí do vlastní vrstvy, přes jeho pixely (source-atop) se přidá světlo prostředí
    (pohlcení barev vodou, kaustiky v mělčině, tma a světlo čelovky v hlubině) a pak jedním drawImage na plátno ---------- */
 const LYC=document.createElement("canvas"),ly=LYC.getContext("2d");
-function lit(x0,y0,w,h,fn,ov){const pw=Math.ceil(w*DPR)+2,ph=Math.ceil(h*DPR)+2;if(LYC.width<pw+4||LYC.height<ph+4){LYC.width=Math.max(LYC.width,pw+4);LYC.height=Math.max(LYC.height,ph+4)}
- ly.setTransform(1,0,0,1,0,0);ly.globalCompositeOperation="source-over";ly.globalAlpha=1;ly.clearRect(0,0,pw+4,ph+4);
- const c0=cx,bx=BX,by=BY,ga=c0.globalAlpha;cx=ly;BX=-x0;BY=-y0;ly.setTransform(DPR,0,0,DPR,-x0*DPR,-y0*DPR);
+// litTo vykreslí vrstvu do plátna C (vrací její velikost v px); lit ji hned nakreslí na plátno
+function litTo(C,x0,y0,w,h,fn,ov){const l=C.getContext("2d"),pw=Math.ceil(w*DPR)+2,ph=Math.ceil(h*DPR)+2;if(C.width<pw+4||C.height<ph+4){C.width=Math.max(C.width,pw+4);C.height=Math.max(C.height,ph+4)}
+ l.setTransform(1,0,0,1,0,0);l.globalCompositeOperation="source-over";l.globalAlpha=1;l.clearRect(0,0,pw+4,ph+4);
+ const c0=cx,bx=BX,by=BY;cx=l;BX=-x0;BY=-y0;l.setTransform(DPR,0,0,DPR,-x0*DPR,-y0*DPR);
  try{fn()}finally{cx=c0;BX=bx;BY=by}
- ly.save();ly.globalCompositeOperation="source-atop";ov(ly);ly.restore();cx.globalAlpha=ga;cx.drawImage(LYC,0,0,pw,ph,x0,y0,pw/DPR,ph/DPR)}
+ l.save();l.globalCompositeOperation="source-atop";ov(l);l.restore();return[pw,ph]}
+function lit(x0,y0,w,h,fn,ov){const ga=cx.globalAlpha,[pw,ph]=litTo(LYC,x0,y0,w,h,fn,ov);cx.globalAlpha=ga;cx.drawImage(LYC,0,0,pw,ph,x0,y0,pw/DPR,ph/DPR)}
 
 /* ---------- krajina podle hloubky (kreslí se za živočichy): korálový útes, šelf s vrakem, hydrotermální průduchy,
    vrak zaoceánské lodi, propastná pláň a hadalský příkop. Statické části jsou předkreslené sprity, v každém snímku
@@ -260,16 +266,19 @@ const SUN=sprite(240,240,b=>{const g=b.createRadialGradient(120,120,0,120,120,12
 const CLOUD=sprite(260,104,b=>{for(const[x,y,r]of[[64,70,30],[104,52,40],[150,48,44],[196,64,32],[38,80,20],[128,78,30],[226,80,18]]){const g=b.createRadialGradient(x-r*.2,y-r*.35,r*.1,x,y,r);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.75,"rgba(246,251,255,.92)");g.addColorStop(1,"rgba(235,246,252,0)");b.fillStyle=g;b.beginPath();b.arc(x,y,r,0,7);b.fill()}
  b.globalCompositeOperation="source-atop";const g=b.createLinearGradient(0,50,0,104);g.addColorStop(0,"rgba(190,222,238,0)");g.addColorStop(1,"rgba(160,200,224,.45)");b.fillStyle=g;b.fillRect(0,0,260,104)});
 const FOAM=sprite(64,64,b=>{const g=b.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(.5,"rgba(240,252,255,.45)");g.addColorStop(1,"rgba(240,252,255,0)");b.fillStyle=g;b.fillRect(0,0,64,64)});
-let SKY=null,SKYH=0;function skyG(){if(SKYH!==H){SKYH=H;SKY=cx.createLinearGradient(0,-H,0,0);SKY.addColorStop(0,"#2a8fcd");SKY.addColorStop(.45,"#5db6e3");SKY.addColorStop(.8,"#a6dcf0");SKY.addColorStop(.95,"#e2f6f8");SKY.addColorStop(1,"#f6fcf6")}return SKY}
-let SEA=null,SEAB=-1;function seaG(b){b=Math.round(b);if(SEAB!==b){SEAB=b;SEA=cx.createLinearGradient(0,0,0,b+6);SEA.addColorStop(0,"#8fd3e4");SEA.addColorStop(.1,"#46aad2");SEA.addColorStop(.55,"#2a93c4");SEA.addColorStop(1,"#1878ad")}return SEA}
+// barvy oblohy a moře podle denní doby (paleta DAY.P ze src/obloha.js): nový gradient jen při změně výšky nebo palety (jednou za minutu)
+let SKY=null,SKYH="";function skyG(){const k=H+"|"+DAY.k;if(SKYH!==k){SKYH=k;const s=DAY.P.s;SKY=cx.createLinearGradient(0,-H,0,0);[0,.45,.8,.95,1].forEach((o,i)=>SKY.addColorStop(o,rgbA(s[i],1)))}return SKY}
+let SEA=null,SEAB="";function seaG(b){const k=Math.round(b)+"|"+DAY.k;if(SEAB!==k){SEAB=k;const e=DAY.P.e;SEA=cx.createLinearGradient(0,0,0,Math.round(b)+6);[0,.1,.55,1].forEach((o,i)=>SEA.addColorStop(o,rgbA(e[i],1)))}return SEA}
 let UNB=null;function undG(){if(!UNB){UNB=cx.createLinearGradient(0,0,0,60);UNB.addColorStop(0,"rgba(235,252,255,.4)");UNB.addColorStop(1,"rgba(235,252,255,0)")}return UNB}
 // nápis na lodi = název hry ze slovníku
 let BOATNAME=tt("brand").toLocaleUpperCase(LOCALE[LANG]);LANG_HOOKS.push(()=>{BOATNAME=tt("brand").toLocaleUpperCase(LOCALE[LANG])});
 let BG=null,BGL=0;function boatG(L){if(BGL===L)return BG;BGL=L;const H1=L*.16,g=(a,b,c)=>{const x=cx.createLinearGradient(0,a,0,b);for(const[o,col]of c)x.addColorStop(o,col);return x};
  BG={hull:g(-H1,L*.07,[[0,"#f4fbff"],[.45,"#d6e6ef"],[.62,"#1c3550"],[1,"#0e1f33"]]),cab:g(-H1-L*.17,-H1,[[0,"#ffffff"],[1,"#cfdde6"]]),win:g(-H1-L*.15,-H1-L*.06,[[0,"#e5fdff"],[.4,"#6fd8ef"],[1,"#155d80"]]),
   under:g(0,L*.08,[[0,"rgba(20,120,170,.55)"],[1,"rgba(10,70,120,.75)"]])};return BG}
-/* loď (lokálně: čára vody y=0, záď vlevo); ponořená část prosvítá vodou */
-function boat(t){const L=S.L,H1=L*.16,G=boatG(L);cx.save();cx.translate(S.bx,S.by);cx.rotate(S.r);
+/* loď (lokálně: čára vody y=0, záď vlevo); ponořená část prosvítá vodou. Nepohyblivé části jsou předkreslený sprite
+   (boatSprite, nasvícený podle denní doby; mění se jen se změnou velikosti, palety nebo jazyka), v každém snímku se jen
+   natočí podle vln a dokreslí se vlající vlajka a pěna u trupu */
+function boatBody(L){const H1=L*.16,G=boatG(L);
  const hull=()=>{cx.beginPath();cx.moveTo(-L*.5,-H1);cx.lineTo(L*.36,-H1);cx.quadraticCurveTo(L*.5,-H1-L*.02,L*.53,-H1-L*.05);cx.quadraticCurveTo(L*.44,L*.02,L*.3,L*.07);cx.lineTo(-L*.46,L*.07);cx.quadraticCurveTo(-L*.5,L*.03,-L*.5,-H1)};
  // konzole s předním sklem, stožár s vlajkou „potápěč pod vodou“
  cx.fillStyle=G.cab;cx.beginPath();cx.moveTo(-L*.02,-H1);cx.lineTo(L*.03,-H1-L*.17);cx.lineTo(L*.2,-H1-L*.17);cx.lineTo(L*.27,-H1);cx.closePath();cx.fill();
@@ -277,8 +286,6 @@ function boat(t){const L=S.L,H1=L*.16,G=boatG(L);cx.save();cx.translate(S.bx,S.b
  cx.fillStyle="rgba(255,255,255,.8)";cx.beginPath();cx.moveTo(L*.06,-H1-L*.145);cx.lineTo(L*.09,-H1-L*.145);cx.lineTo(L*.06,-H1-L*.07);cx.fill();
  cx.fillStyle="#2a3b50";cx.fillRect(L*.03,-H1-L*.185,L*.17,L*.018);
  cx.strokeStyle="#3b4a58";cx.lineWidth=2;cx.beginPath();cx.moveTo(L*.12,-H1-L*.17);cx.lineTo(L*.12,-H1-L*.36);cx.stroke();
- const fw=Math.sin(t/260)*2,fw2=Math.sin(t/260+1.3)*2;cx.fillStyle="#e8402f";cx.beginPath();cx.moveTo(L*.12,-H1-L*.36);cx.quadraticCurveTo(L*.18,-H1-L*.36+fw2,L*.24,-H1-L*.355+fw);cx.lineTo(L*.24,-H1-L*.275+fw);cx.quadraticCurveTo(L*.18,-H1-L*.28+fw2,L*.12,-H1-L*.28);cx.closePath();cx.fill();
- cx.strokeStyle="#fff";cx.lineWidth=2.6;cx.beginPath();cx.moveTo(L*.125,-H1-L*.352);cx.lineTo(L*.235,-H1-L*.283+fw);cx.stroke();
  // náhradní láhve v lodi
  cx.fillStyle="#f4cb55";for(const o of[0,.055]){cx.beginPath();cx.roundRect(-L*(.24-o),-H1-L*.1,L*.042,L*.11,L*.02);cx.fill()}cx.fillStyle="#3b3f45";cx.fillRect(-L*.228,-H1-L*.118,L*.018,L*.022);cx.fillRect(-L*.173,-H1-L*.118,L*.018,L*.022);
  // trup: bílý nahoře, tmavé dno, oranžový pruh, okénka
@@ -296,10 +303,20 @@ function boat(t){const L=S.L,H1=L*.16,G=boatG(L);cx.save();cx.translate(S.bx,S.b
  // žebřík na zádi (po něm potápěč vyleze zpátky)
  cx.strokeStyle="#b9c7d1";cx.lineWidth=1.8;cx.beginPath();cx.moveTo(-L*.47,-H1-L*.025);cx.quadraticCurveTo(-L*.53,-H1-L*.03,-L*.53,-H1+L*.01);cx.lineTo(-L*.53,L*.07);cx.stroke();
  cx.lineWidth=1.4;cx.beginPath();for(let y=-H1+L*.03;y<L*.07;y+=L*.03){cx.moveTo(-L*.53,y);cx.lineTo(-L*.555,y)}cx.stroke();
- // pěna u trupu na čáře vody
- cx.fillStyle=`rgba(255,255,255,${.45+Math.sin(t/300)*.15})`;cx.beginPath();cx.ellipse(L*.36,1,L*.07,2.2,0,0,7);cx.ellipse(-L*.48,1,L*.05,1.8,0,0,7);cx.fill();
  // ponořená část trupu prosvítá vodou
  cx.save();cx.beginPath();cx.rect(-L,0,L*2,L*.2);cx.clip();cx.fillStyle=G.under;hull();cx.fill();cx.restore();
+}
+const BSP={c:null,k:""};
+function boatSprite(L){const d=DPR,k=Math.round(L*2)+"|"+DAY.k+"|"+d+"|"+BOATNAME;if(BSP.k===k)return BSP.c;BSP.k=k;
+ const c=BSP.c||document.createElement("canvas");c.width=Math.ceil(L*1.24*d)+2;c.height=Math.ceil(L*.84*d)+2;const b=c.getContext("2d");b.setTransform(d,0,0,d,L*.62*d,L*.64*d);
+ const c0=cx;cx=b;try{boatBody(L)}finally{cx=c0}
+ const tn=DAY.P.t;if(tn[3]>.02){b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation="source-atop";b.globalAlpha=tn[3];b.fillStyle=rgbA(tn,1);b.fillRect(0,0,c.width,c.height);b.globalCompositeOperation="source-over";b.globalAlpha=1}
+ c._w=c.width/d;c._h=c.height/d;BSP.c=c;return c}
+function boat(t){const L=S.L,H1=L*.16,B=boatSprite(L);cx.save();cx.translate(S.bx,S.by);cx.rotate(S.r);cx.drawImage(B,-L*.62,-L*.64,B._w,B._h);
+ const fw=Math.sin(t/260)*2,fw2=Math.sin(t/260+1.3)*2;cx.fillStyle=tintC("#e8402f");cx.beginPath();cx.moveTo(L*.12,-H1-L*.36);cx.quadraticCurveTo(L*.18,-H1-L*.36+fw2,L*.24,-H1-L*.355+fw);cx.lineTo(L*.24,-H1-L*.275+fw);cx.quadraticCurveTo(L*.18,-H1-L*.28+fw2,L*.12,-H1-L*.28);cx.closePath();cx.fill();
+ cx.strokeStyle=tintC("#fff");cx.lineWidth=2.6;cx.beginPath();cx.moveTo(L*.125,-H1-L*.352);cx.lineTo(L*.235,-H1-L*.283+fw);cx.stroke();
+ // pěna u trupu na čáře vody
+ cx.fillStyle=`rgba(255,255,255,${(.45+Math.sin(t/300)*.15)*(.35+.65*DAY.crest)})`;cx.beginPath();cx.ellipse(L*.36,1,L*.07,2.2,0,0,7);cx.ellipse(-L*.48,1,L*.05,1.8,0,0,7);cx.fill();
  cx.restore()}
 /* místo, kde je na úvodní / koncové obrazovce hladina a jak velká je loď: v prostoru mezi HUD a kartou */
 function deckLayout(){const top=vTop+64,ct=vTop+Math.max(geo().top,150),free=ct-top,L=Math.max(130,Math.min(W*.6,300,free*1.25));
@@ -356,33 +373,36 @@ function sceneStep(t,dt,dxp,dyp,tilt){if(S.m!=="roll")S.lay=deckLayout();const l
 /* obloha, slunce, mraky, moře k obzoru, čára hladiny, loď; při a<1 pohled zespodu (stříbřitá hladina) */
 /* obloha, slunce, mraky, moře k obzoru (vlnky v perspektivě, sluneční třpyt), čára hladiny, loď a pěna kolem ní;
    při pohledu zespodu světlý pás a síť odlesků na hladině */
-function surfaceLayer(t,sY){const band=S.band,hz=sY-band,lay=S.lay;
+function surfaceLayer(t,sY){const band=S.band,hz=sY-band,lay=S.lay,SK=skySprites(),P=DAY.P;
  cx.save();cx.translate(0,hz);cx.fillStyle=skyG();cx.fillRect(-2,-hz-2,W+4,hz+3);cx.restore();
- // slunce a mraky (kreslí se z hotových spritů)
- const sunH=Math.max(56,(lay.wl-band-vTop-70)*.58),sx=W*.82,sy=hz-sunH;cx.drawImage(SUN,sx-120,sy-120);
- for(let i=0;i<3;i++){const s=[.85,.6,.42][i],cw=260*s,x=((i*.39+t/(90000+i*30000))%1)*(W+cw*2)-cw,y=hz-sunH*[1.15,.62,.3][i]-52*s;cx.globalAlpha=[.92,.8,.7][i];cx.drawImage(CLOUD,x,y,cw,104*s)}cx.globalAlpha=1;
+ // hvězdy, záře u obzoru na straně slunce, měsíc, slunce podle skutečné polohy a mraky (vše z hotových spritů, src/obloha.js)
+ skyStars(t,hz);const[sx,sy]=skyXY(DAY.sunAz,DAY.h,hz);
+ if(SK.glow){const gw=W*.8,gh=Math.max(60,Math.min(hz*.95,320));cx.globalAlpha=P.g[3];cx.drawImage(SK.glow,sx-gw/2,hz-gh,gw,gh);cx.globalAlpha=1}
+ const mx=skyMoon(hz);
+ if(DAY.h>-1.5){const k=1+.35*(1-sat(DAY.h/10,0,1));cx.drawImage(SK.sun,sx-120*k,sy-120*k,240*k,240*k)}
+ const sunH=Math.max(56,(lay.wl-band-vTop-70)*.58);
+ for(let i=0;i<3;i++){const s=[.85,.6,.42][i],cw=260*s,x=((i*.39+t/(90000+i*30000))%1)*(W+cw*2)-cw,y=hz-sunH*[1.15,.62,.3][i]-52*s;cx.globalAlpha=[.92,.8,.7][i];cx.drawImage(SK.cloud,x,y,cw,104*s)}cx.globalAlpha=1;
  // moře až k obzoru
  cx.save();cx.translate(0,hz);cx.fillStyle=seaG(band);cx.beginPath();cx.moveTo(-2,0);cx.lineTo(W+2,0);for(let x=W+2;x>-16;x-=16)cx.lineTo(x,band+wave(x,t));cx.lineTo(-16,band+wave(-16,t));cx.closePath();cx.fill();
- cx.fillStyle="rgba(240,250,252,.6)";cx.fillRect(0,0,W,1.2);cx.fillStyle="rgba(225,244,250,.16)";cx.fillRect(0,1.2,W,band*.14);
+ const cr=DAY.crest;cx.fillStyle=`rgba(240,250,252,${.6*cr})`;cx.fillRect(0,0,W,1.2);cx.fillStyle=`rgba(225,244,250,${.16*cr})`;cx.fillRect(0,1.2,W,band*.14);
  // vlnky v perspektivě: u obzoru drobné a husté, blíž větší; tmavé údolí a světlý hřbet každé řady
  const rows=Q>=2?10:Q>=1?8:5,stp=Q>=1?8:14;
  for(let j=0;j<rows;j++){const u=(j+1)/(rows+1),yy=band*Math.pow(u,1.3),amp=.25+u*1.6,wl=7+u*30,sp=620-u*250,ph=j*1.9,st=stp+u*8,wv=(x,o)=>yy+Math.sin(x/wl+t/sp+ph+o)*amp+Math.sin(x/(wl*.47)-t/(sp*.8)+ph*1.3+o)*amp*.45;
   cx.strokeStyle=`rgba(6,58,100,${.1+u*.16})`;cx.lineWidth=.5+u*1.1;cx.beginPath();for(let x=-8;x<=W+st;x+=st){const y=wv(x,0);x>-8?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
-  cx.strokeStyle=`rgba(240,252,255,${.08+u*.2})`;cx.lineWidth=.4+u*.7;cx.beginPath();for(let x=-8;x<=W+st;x+=st){const y=wv(x,.7)-amp*.9;x>-8?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
- // sluneční třpyt: jiskry ve sloupci pod sluncem, blíž k divákovi širší a větší
- const ng=Q>=2?64:Q>=1?42:22;cx.fillStyle="#fffbe8";for(let i=0;i<ng;i++){const u=(i*.618)%1,fl=Math.sin(t/(110+(i%7)*23)+i*2.7);if(fl<.5)continue;const yy=1.5+u*(band-4),spread=5+u*u*72,xx=sx+(((i*.377)%1)-.5)*2*spread+Math.sin(t/1300+i)*3,w=1.4+u*6.5;
-  cx.globalAlpha=(fl-.5)*2*(.55+u*.45);cx.fillRect(xx-w/2,yy,w,.7+u*1.2)}cx.globalAlpha=1;
+  cx.strokeStyle=`rgba(240,252,255,${(.08+u*.2)*cr})`;cx.lineWidth=.4+u*.7;cx.beginPath();for(let x=-8;x<=W+st;x+=st){const y=wv(x,.7)-amp*.9;x>-8?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
+ // třpyt: jiskry ve sloupci pod sluncem (u obzoru oranžové) a v noci pod měsícem, blíž k divákovi širší a větší
+ const ng=Q>=2?64:Q>=1?42:22;if(DAY.sunG>.02)glitter(t,sx,band,ng,SK.gc,DAY.sunG);if(mx!==null&&DAY.moonL>.02)glitter(t,mx,band,ng*.7|0,"#e2ebff",Math.min(1,DAY.moonL*1.1));
  cx.restore();
  // kroužky na hladině po šplouchnutí
  for(const r of rings){if(r.a<=0)continue;const k=r.a/1600,rx=(r.big?14:8)+k*(r.big?100:50),ry=2.2+k*(r.big?8:5);cx.strokeStyle=`rgba(255,255,255,${.75*(1-k)*(1-k)})`;cx.lineWidth=1.6*(1-k)+.6;cx.beginPath();cx.ellipse(r.x,sY+wave(r.x,t)*.6,rx,ry,0,0,7);cx.stroke()}
  // čára hladiny a světlý pás těsně pod ní (hladina nad hlavou, když kamera sjíždí pod vodu); zespodu síť odlesků vln
- undG();cx.save();cx.translate(0,sY);cx.fillStyle=UNB;cx.fillRect(0,0,W,60);cx.strokeStyle="rgba(255,255,255,.9)";cx.lineWidth=1.8;cx.beginPath();for(let x=-16;x<=W+16;x+=12){const y=wave(x,t);x>-16?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
- cx.strokeStyle="rgba(255,255,255,.22)";cx.lineWidth=1.2;for(let j=1;j<3;j++){cx.beginPath();for(let x=0;x<=W+20;x+=20){const y=j*13+Math.sin(x/(30+j*9)+t/(600-j*90)+j)*3;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}cx.restore();
+ undG();cx.save();cx.translate(0,sY);cx.fillStyle=UNB;cx.globalAlpha=DAY.uw;cx.fillRect(0,0,W,60);cx.globalAlpha=1;cx.strokeStyle=`rgba(255,255,255,${.25+.65*DAY.uw})`;cx.lineWidth=1.8;cx.beginPath();for(let x=-16;x<=W+16;x+=12){const y=wave(x,t);x>-16?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
+ cx.strokeStyle=`rgba(255,255,255,${.22*DAY.uw})`;cx.lineWidth=1.2;for(let j=1;j<3;j++){cx.beginPath();for(let x=0;x<=W+20;x+=20){const y=j*13+Math.sin(x/(30+j*9)+t/(600-j*90)+j)*3;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}cx.restore();
  if(Q>=1&&S.m!=="deck"){cx.save();cx.globalCompositeOperation="lighter";causticFill(cx,0,sY+3,W,30,.3,t,sY,.3);causticFill(cx,0,sY+33,W,28,.13,t,sY,.3);cx.restore()}
- boat(t);
+ boat(t);boatLights(t,sY); // loď nasvícená podle denní doby a večer rozsvícená světla
  // pěna kolem trupu: měkké skvrny u přídě a zádě, které dýchají s vlnami, a krajka drobných ovál
- const L=S.L;for(const[o,s]of[[.42,1],[-.5,.8],[.15,.55],[-.22,.5]]){const x=S.bx+L*o,y=sY+wave(x,t)*.6+1.2,r=L*.075*s*(1+.18*Math.sin(t/380+o*7));cx.globalAlpha=.5+.22*Math.sin(t/420+o*5);cx.drawImage(FOAM,x-r*1.7,y-r*.32,r*3.4,r*.64)}cx.globalAlpha=1;
- cx.fillStyle="rgba(255,255,255,.55)";cx.beginPath();for(let i=0;i<16;i++){const u=i/15,x=S.bx+L*(-.6+u*1.2)+Math.sin(t/900+i*2)*4,y=sY+wave(x,t)*.6+1.5+Math.sin(i*3.1+t/700)*1.1,w=1.6+((i*7)%5)*.8;cx.moveTo(x+w,y);cx.ellipse(x,y,w,.65,0,0,7)}cx.fill();
+ const L=S.L;for(const[o,s]of[[.42,1],[-.5,.8],[.15,.55],[-.22,.5]]){const x=S.bx+L*o,y=sY+wave(x,t)*.6+1.2,r=L*.075*s*(1+.18*Math.sin(t/380+o*7));cx.globalAlpha=(.5+.22*Math.sin(t/420+o*5))*(.35+.65*cr);cx.drawImage(FOAM,x-r*1.7,y-r*.32,r*3.4,r*.64)}cx.globalAlpha=1;
+ cx.fillStyle=`rgba(255,255,255,${.55*(.35+.65*cr)})`;cx.beginPath();for(let i=0;i<16;i++){const u=i/15,x=S.bx+L*(-.6+u*1.2)+Math.sin(t/900+i*2)*4,y=sY+wave(x,t)*.6+1.5+Math.sin(i*3.1+t/700)*1.1,w=1.6+((i*7)%5)*.8;cx.moveTo(x+w,y);cx.ellipse(x,y,w,.65,0,0,7)}cx.fill();
  for(const f of foam){cx.fillStyle=`rgba(255,255,255,${.7*f.l})`;cx.beginPath();cx.ellipse(f.x,sY+wave(f.x,t)*.6,f.w,2+f.w*.12,0,0,7);cx.fill()}}
 function splashFx(t,dt,sY){
  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=.0011*dt;if(d.y>1&&d.vy>0)drops.splice(i,1)}
@@ -394,11 +414,18 @@ function splashFx(t,dt,sY){
  if(drops.length){cx.fillStyle="rgba(245,253,255,.95)";cx.beginPath();for(const d of drops){const y=sY+d.y;cx.moveTo(d.x+d.r,y);cx.arc(d.x,y,d.r,0,7)}cx.fill()}}
 /* potápěč přes vrstvu lit: pod vodou ho zabarví voda (pohlcení), v mělčině po něm běží kaustiky, v hlubině je tmavý
    a nasvícený jen rozptýleným světlem vlastní čelovky; nad hladinou (na lodi) se kreslí přímo */
+const DDV={c:document.createElement("canvas"),t:-1e9,k:-1,R:0,d:0,wh:null};
 function drawDiver(t,dv,dxp,dyp,tilt,sY,deep,hx,hy){const x=dv?dv.x:dxp,y=dv?dv.y:dyp,sc=dv?dv.sc:1,under=y>sY+16&&S.m!=="deck";
  const fn=dv?()=>{cx.save();cx.translate(dv.x,dv.y);cx.scale(dv.sc,dv.sc);diver(0,0,t,dv.rot,dv.P);cx.restore()}:()=>diver(dxp,dyp,t,tilt);
- if(!under||Q<1){fn();return}
+ if(!under||Q<1){const R=130*sc,tn=DAY.P.t[3];
+  // nad hladinou: nasvícení podle denní doby a večer rozsvícená čelovka
+  // na palubě (skoro nehybná póza) se vrstva překreslí jen 10× za sekundu a mezi tím se jen posouvá s lodí
+  if(!under&&tn>.02){const ov=c=>{c.globalAlpha=tn;c.fillStyle=skySprites().tint;c.fillRect(x-R,y-R,R*2,R*2)};
+   if(S.m==="deck"&&dv){const C=DDV;if(t-C.t>100||t<C.t||C.k!==DAY.k||C.R!==R||C.d!==DPR){C.t=t;C.k=DAY.k;C.R=R;C.d=DPR;C.wh=litTo(C.c,x-R,y-R,R*2,R*2,fn,ov)}cx.drawImage(C.c,0,0,C.wh[0],C.wh[1],x-R,y-R,C.wh[0]/DPR,C.wh[1]/DPR)}
+   else lit(x-R,y-R,R*2,R*2,fn,ov)}else fn();
+  if(dv&&!under&&DAY.lamp>.02){const[lx,ly,la]=lampAt(dv);deckLamp(t,lx,ly,la,DAY.lamp)}return}
  const R=130*sc,tk=Math.min(.36,depth/520)+.05,ca=depth<120?(1-depth/120)*.42:0,dk=deep*.45;
- lit(x-R,y-R,R*2,R*2,fn,c=>{c.globalAlpha=tk;c.fillStyle=rgb(col(depth+30));c.fillRect(x-R,y-R,R*2,R*2);
+ lit(x-R,y-R,R*2,R*2,fn,c=>{c.globalAlpha=tk;c.fillStyle=rgb(colT(depth+30));c.fillRect(x-R,y-R,R*2,R*2);
   if(ca>0)causticFill(c,x-R,y-R,R*2,R*2,ca,t,sY);
   if(dk>0){c.globalAlpha=dk;c.fillStyle="#020812";c.fillRect(x-R,y-R,R*2,R*2);c.globalAlpha=deep*.5;c.translate(hx,hy);
    c.fillStyle=gcache("dspill",()=>{const g=c.createRadialGradient(0,0,0,0,0,80);g.addColorStop(0,"rgba(255,246,220,.55)");g.addColorStop(1,"rgba(255,246,220,0)");return g});c.fillRect(-80,-80,160,160)}})}
@@ -418,7 +445,7 @@ function draw(t){const dt=Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;la
  const sY=sceneStep(t,dt,dxp,dyp,tilt),co=S.co,dco=co-S.coP;S.coP=co;
  if(dco)for(const b of bub){b.y+=dco;if(b.y0!==undefined)b.y0+=dco}
  const mp=H/900,yOf=d=>dyS+40+(d-depth)*mp+co,yFar=d=>dyS+40+(d-depth)*mp*.45+co*.45,wdy=-v*mp+dco;
- cx.fillStyle=waterG(col(Math.max(0,depth-160)),col(depth+300),col(depth+750));cx.fillRect(0,0,W,H);
+ cx.fillStyle=waterG(colT(Math.max(0,depth-160)),colT(depth+300),colT(depth+750));cx.fillRect(0,0,W,H);
  // na palubě (úvod, konec hry) kryje vodu karta: při nižší kvalitě bez vzdálené krajiny a paprsků
  const lite=S.m==="deck"&&Q<2;
  if(!lite){farScenery(t,yFar,sY);farLife(t,yFar,sY)} // vzdálené hřbety a siluety velryb a žraloků v oparu
@@ -428,33 +455,36 @@ function draw(t){const dt=Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;la
  cx.font="600 11px -apple-system,Inter,sans-serif";cx.textBaseline="middle";
  for(let m=Math.max(500,Math.floor((depth-500)/500)*500);m<depth+900;m+=500){const y=yOf(m);if(y<0||y>H)continue;cx.strokeStyle="rgba(255,255,255,.12)";cx.setLineDash([3,6]);cx.beginPath();cx.moveTo(0,y);cx.lineTo(W*.22,y);cx.stroke();cx.setLineDash([]);cx.fillStyle="rgba(255,255,255,.35)";cx.fillText(mLabel(m),10,y-9)}
  const deep=Math.min(1,Math.max(0,(depth-600)/1800));
+ // noc (src/obloha.js): pod hladinou tma a čelovka už od hladiny (camU = jak moc je kamera pod vodou), víc bioluminiscence
+ const camU=sat((vTop+80-sY)/150,0,1),dD=Math.max(deep,DAY.wd*.5*camU),lampK=Math.max(deep,DAY.lamp*camU),bio=Math.max(deep,DAY.wd*.65);
  // živočichové (hejna uhýbají potápěči: poloha hlavy a vektor k ploutvím)
  DIV.on=S.m==="dive";DIV.x=dxp;DIV.y=dyp;DIV.sp=Math.abs(tiltV);{const[a,b]=rot2(-75,0,tilt);DIV.bx=a;DIV.by=b}
  lifeFrame(t,dt,yOf,sY,S.m==="dive"||S.m==="roll",Q>=1&&depth<230?(1-depth/230)*.5:0);
  snowLayer(SNOW[1],t,dt,wdy,sY,deep);
- const[hx,hy]=head(dxp,dyp,tilt);
+ // čelovka: při plavání z pózy v draw, při seskoku a výstupu na loď z pózy scény (S.dv)
+ const sdv=S.dv,LA=sdv?lampAt(sdv):null,[hx,hy]=LA||head(dxp,dyp,tilt),bx0=sdv?sdv.x:dxp,by0=sdv?sdv.y:dyp;
  // tma v hlubině s kuželem čelovky (poloviční rozlišení); gradienty jsou uložené a posouvají se na hlavu / tělo potápěče
- if(deep>0){dx.globalCompositeOperation="copy";dx.fillStyle="rgb(0,3,10)";dx.globalAlpha=.84*deep;dx.fillRect(0,0,W,H);dx.globalAlpha=1;dx.globalCompositeOperation="destination-out";
-  const ang=tilt+.32+DV.look*.8+Math.sin(t/2300)*.08,len=Math.max(W,H)*.8,spr=.34;dx.save();dx.translate(hx,hy);dx.fillStyle=gcache("lamp"+len,()=>{const lg=dx.createRadialGradient(0,0,0,0,0,len);lg.addColorStop(0,"rgba(0,0,0,1)");lg.addColorStop(.5,"rgba(0,0,0,.78)");lg.addColorStop(1,"rgba(0,0,0,0)");return lg});dx.beginPath();dx.moveTo(0,0);dx.arc(0,0,len,ang-spr,ang+spr);dx.closePath();dx.fill();dx.restore();
-  dx.save();dx.translate(dxp,dyp);dx.fillStyle=gcache("halo",()=>{const hg=dx.createRadialGradient(0,0,0,0,0,130);hg.addColorStop(0,"rgba(0,0,0,.92)");hg.addColorStop(1,"rgba(0,0,0,0)");return hg});dx.beginPath();dx.arc(0,0,130,0,7);dx.fill();dx.restore();
-  cx.drawImage(dk,0,0,W,H);
-  cx.save();cx.globalCompositeOperation="lighter";cx.translate(hx,hy);cx.globalAlpha=deep;cx.fillStyle=gcache("beam"+len,()=>{const g=cx.createRadialGradient(0,0,0,0,0,len*.85);g.addColorStop(0,"rgba(225,250,255,.17)");g.addColorStop(1,"rgba(225,250,255,0)");return g});cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,len*.85,ang-spr*.8,ang+spr*.8);cx.closePath();cx.fill();
-  cx.fillStyle="#fff";for(let i=0;i<(Q>=1?16:8);i++){const a=ang+(((i*.37)%1)-.5)*spr*1.4,r=((t/40+i*61)%(len*.7))+30;cx.globalAlpha=.35*deep*(1-r/(len*.7));cx.beginPath();cx.arc(Math.cos(a)*r,Math.sin(a)*r,1.2,0,7);cx.fill()}cx.restore()}
- if(deep>.05){cx.save();cx.globalCompositeOperation="lighter";cx.globalAlpha=deep*.55;for(const c of["#8ff7ff","#a9ffcf"]){cx.fillStyle=c;cx.beginPath();for(const p of glowP){if(p.c!==c||Math.sin(t/700+p.p)<0)continue;const x=p.x*W,y=((p.y-depth/4000)%1+1)%1*H;cx.moveTo(x+1.7,y);cx.arc(x,y,1.7,0,7)}cx.fill()}cx.restore();cx.globalAlpha=1}
- lifeGlow(t,deep); // bioluminiscence přes tmu
- if(swim){const[fx,fy]=finTip(dxp,dyp,tilt,1);plankton(t,dt,fx,fy,deep);diverLook(hx,hy,tilt,dt)}else DV.look=smooth(DV.look,0,dt/400);
+ if(dD>0){dx.globalCompositeOperation="copy";dx.fillStyle="rgb(0,3,10)";dx.globalAlpha=.84*dD;dx.fillRect(0,0,W,H);dx.globalAlpha=Math.min(1,lampK/dD);dx.globalCompositeOperation="destination-out";
+  const ang=(LA?LA[2]:tilt+.32+DV.look*.8)+Math.sin(t/2300)*.08,len=Math.max(W,H)*.8,spr=.34;dx.save();dx.translate(hx,hy);dx.fillStyle=gcache("lamp"+len,()=>{const lg=dx.createRadialGradient(0,0,0,0,0,len);lg.addColorStop(0,"rgba(0,0,0,1)");lg.addColorStop(.5,"rgba(0,0,0,.78)");lg.addColorStop(1,"rgba(0,0,0,0)");return lg});dx.beginPath();dx.moveTo(0,0);dx.arc(0,0,len,ang-spr,ang+spr);dx.closePath();dx.fill();dx.restore();
+  dx.save();dx.translate(bx0,by0);dx.fillStyle=gcache("halo",()=>{const hg=dx.createRadialGradient(0,0,0,0,0,130);hg.addColorStop(0,"rgba(0,0,0,.92)");hg.addColorStop(1,"rgba(0,0,0,0)");return hg});dx.beginPath();dx.arc(0,0,130,0,7);dx.fill();dx.restore();
+  dx.globalAlpha=1;cx.drawImage(dk,0,0,W,H);
+  if(lampK>.01){cx.save();cx.globalCompositeOperation="lighter";cx.translate(hx,hy);cx.globalAlpha=lampK;cx.fillStyle=gcache("beam"+len,()=>{const g=cx.createRadialGradient(0,0,0,0,0,len*.85);g.addColorStop(0,"rgba(225,250,255,.17)");g.addColorStop(1,"rgba(225,250,255,0)");return g});cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,len*.85,ang-spr*.8,ang+spr*.8);cx.closePath();cx.fill();
+  cx.fillStyle="#fff";for(let i=0;i<(Q>=1?16:8);i++){const a=ang+(((i*.37)%1)-.5)*spr*1.4,r=((t/40+i*61)%(len*.7))+30;cx.globalAlpha=.35*lampK*(1-r/(len*.7));cx.beginPath();cx.arc(Math.cos(a)*r,Math.sin(a)*r,1.2,0,7);cx.fill()}cx.restore()}}
+ if(bio>.05){cx.save();cx.globalCompositeOperation="lighter";cx.globalAlpha=bio*.55;for(const c of["#8ff7ff","#a9ffcf"]){cx.fillStyle=c;cx.beginPath();for(const p of glowP){if(p.c!==c||Math.sin(t/700+p.p)<0)continue;const x=p.x*W,y=((p.y-depth/4000)%1+1)%1*H;cx.moveTo(x+1.7,y);cx.arc(x,y,1.7,0,7)}cx.fill()}cx.restore();cx.globalAlpha=1}
+ lifeGlow(t,bio); // bioluminiscence přes tmu (v noci i v mělčině)
+ if(swim){const[fx,fy]=finTip(dxp,dyp,tilt,1);plankton(t,dt,fx,fy,bio);diverLook(hx,hy,tilt,dt)}else DV.look=smooth(DV.look,0,dt/400);
  // dech: shluky bublin z výdechového ventilu při výdechu, jen pod vodou
  const dv=S.dv;let mx,my;if(dv){const[a,b]=rot2(38.8*DSC*dv.sc,5.5*DSC*dv.sc,dv.rot);mx=dv.x+a;my=dv.y+b}else[mx,my]=mouth(dxp,dyp,tilt);
  breathe(mx,my,my>sY+12&&S.m!=="deck",dt);bubbles(t,dt,sY);
  if(sY>-90)surfaceLayer(t,sY);
  if(RIV.length&&S.m==="dive"&&g0.play)rivals(t,dt,dxp,dyS); // duchové soupeřů ve výzvě (za hráčem)
- drawDiver(t,dv,dxp,dyp,tilt,sY,deep,hx,hy);
+ drawDiver(t,dv,dxp,dyp,tilt,sY,dD,hx,hy);
  snowLayer(SNOW[2],t,dt,wdy,sY,deep); // blízké rozostřené vločky před potápěčem
  if(sY>-120)splashFx(t,dt,sY);
- afterDark(t,deep,swim,hx,hy,yOf,sY); // popisky zón, záře čelovky, světélkování za Mariánským příkopem
- if(deep>0&&swim){cx.save();cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,250,220,.95)";cx.beginPath();cx.arc(hx,hy,2.6,0,7);cx.fill();cx.restore()}
+ afterDark(t,lampK,swim,hx,hy,yOf,sY); // popisky zón, záře čelovky, světélkování za Mariánským příkopem
+ if(lampK>.05&&swim){cx.save();cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,250,220,.95)";cx.beginPath();cx.arc(hx,hy,2.6,0,7);cx.fill();cx.restore()}
  cx.save();cx.globalCompositeOperation="lighter";for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=s.vx*dt/16;s.y+=s.vy*dt/16;s.vy+=.02;s.l-=dt/950;if(s.l<=0){sparks.splice(i,1);continue}cx.globalAlpha=s.l;cx.fillStyle=s.c;cx.shadowBlur=12;cx.shadowColor=s.c;cx.beginPath();cx.arc(s.x,s.y,s.r*s.l+.4,0,7);cx.fill()}cx.restore();
- cx.globalAlpha=.22*Math.min(1,Math.max(.25,(vTop-sY)/H))+deep*.3;cx.drawImage(VIG,0,0,W,H);cx.globalAlpha=1;
+ cx.globalAlpha=.22*Math.min(1,Math.max(.25,(vTop-sY)/H))+Math.max(deep*.3,DAY.wd*.12*camU);cx.drawImage(VIG,0,0,W,H);cx.globalAlpha=1;
  // HUD: text hloubky se přepíše jen při změně (formátování čísla i zápis do DOM stojí čas)
  const dr=Math.round(depth);if(dr!==hudD){hudD=dr;dmEl.textContent=fmt(dr)}
  if(FPS)fpsMeter(t,performance.now()-t0);
