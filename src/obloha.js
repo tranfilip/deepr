@@ -145,16 +145,24 @@ function glitter(t,x,band,n,col,al){cx.fillStyle=col;for(let i=0;i<n;i++){const 
  cx.globalAlpha=(fl-.5)*2*(.55+u*.45)*al;cx.fillRect(xx-w/2,yy,w,.7+u*1.2)}cx.globalAlpha=1}
 
 /* ---------- světla lodi (kajuta, okénka, poziční světla) a jejich odlesk na vodě; kreslí se přes ztmavenou loď ---------- */
-function boatLights(t,sY){const a=DAY.lights;if(a<.02)return;const L=S.L,H1=L*.16;cx.save();cx.translate(S.bx,S.by);cx.rotate(S.r);
+function boatLights(t,sY){if(DAY.lights<.02)return;cx.save();cx.translate(S.bx,S.by);cx.rotate(S.r);boatLamps(t,S.L);cx.restore();lightsOnWater(t,sY)}
+// světla na lodi v souřadnicích lodi (čára vody y=0)
+function boatLamps(t,L,noStern){const a=DAY.lights;if(a<.02)return;const H1=L*.16;cx.save();
  cx.fillStyle=`rgba(255,212,140,${.85*a})`;cx.beginPath();cx.moveTo(L*.045,-H1-L*.15);cx.lineTo(L*.19,-H1-L*.15);cx.lineTo(L*.23,-H1-L*.06);cx.lineTo(L*.025,-H1-L*.06);cx.closePath();cx.fill();
  cx.fillStyle=`rgba(255,225,160,${.9*a})`;for(const x of[.1,.18,.26]){cx.beginPath();cx.arc(L*x,-H1*.78,L*.012,0,7);cx.fill()}
  cx.globalCompositeOperation="lighter";const f=.85+.15*Math.sin(t/900);
  glow(L*.13,-H1-L*.1,L*.16,"255,190,110",.35*a);for(const x of[.1,.18,.26])glow(L*x,-H1*.78,L*.04,"255,200,130",.5*a);
  glow(L*.12,-H1-L*.375,L*.05,"255,255,240",a*f);glow(L*.12,-H1-L*.375,L*.015,"255,255,255",a);   // vrcholové světlo na stožáru
  glow(L*.25,-H1-L*.02,L*.045,"80,255,140",a*f);glow(L*.25,-H1-L*.02,L*.013,"200,255,210",a);      // zelené boční (pravobok)
- glow(-L*.47,-H1-L*.08,L*.04,"255,250,235",.9*a);glow(-L*.47,-H1-L*.08,L*.012,"255,255,255",a); // záďové bílé
- cx.restore();
- // odlesky světel na vlnách: krátké chvějící se pruhy pod lodí
+ if(!noStern)sternLight(L,false); // záďové bílé
+ cx.restore();cx.globalAlpha=1}
+// záďové bílé světlo; under = pod už nakresleného potápěče (destination-over, jádro se proto kreslí první)
+function sternLight(L,under){const a=DAY.lights,H1=L*.16;if(a<.02)return;cx.save();
+ if(under){cx.globalCompositeOperation="destination-over";glow(-L*.47,-H1-L*.08,L*.012,"255,255,255",a);glow(-L*.47,-H1-L*.08,L*.04,"255,250,235",.9*a)}
+ else{cx.globalCompositeOperation="lighter";glow(-L*.47,-H1-L*.08,L*.04,"255,250,235",.9*a);glow(-L*.47,-H1-L*.08,L*.012,"255,255,255",a)}
+ cx.restore();cx.globalAlpha=1}
+// odlesky světel na vlnách: krátké chvějící se pruhy pod lodí
+function lightsOnWater(t,sY){const a=DAY.lights;if(a<.02)return;const L=S.L;
  cx.save();cx.globalCompositeOperation="lighter";for(const[o,c,s]of[[.25,"80,255,140",1],[.12,"255,240,210",.8],[-.47,"255,245,225",.8],[.18,"255,200,130",.7]]){const[rx]=rot2(L*o,0,S.r),x=S.bx+rx;
   for(let j=0;j<3;j++){const y=sY+5+j*5+Math.sin(t/400+j*2+o*9)*1.2,w=(4+j*3)*s*(1+.3*Math.sin(t/300+j+o*5));cx.globalAlpha=a*(.42-j*.1);cx.fillStyle=`rgb(${c})`;cx.fillRect(x-w/2+Math.sin(t/520+j*1.7)*2,y,w,1.4)}}cx.restore();cx.globalAlpha=1}
 // čelovka potápěče mimo hloubku (paluba, seskok, výstup): poloha a směr z pózy dv (stejný řetězec transformací jako diver)
