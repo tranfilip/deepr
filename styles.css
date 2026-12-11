@@ -9,7 +9,11 @@
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;background:#05223a;overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation}
 #sea{position:fixed;inset:0;width:100%;height:100%}
-#deck,#deckw{position:fixed;left:0;top:0;pointer-events:none;visibility:hidden}
+/* ostré vrstvy lodi: obal přes celé okno, který je ořízne. Plátna, která při houpání a seskoku přesahují okraj okna, jinak
+   iOS Safari při načtení započítá do šířky obsahu a stránku mírně oddálí (měřítko < 1) – plátna kreslená 1:1 v devicePixelRatio
+   se pak převzorkují a rozmažou, dokud hráč stránku prsty nepřiblíží a neoddálí */
+#decks{position:fixed;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+#deck,#deckw{position:absolute;left:0;top:0;pointer-events:none;visibility:hidden}
 /* přechod při automatickém obnovení na novou verzi (src/verze.js) */
 #vfade{position:fixed;inset:0;z-index:99;background:#05223a;opacity:0;pointer-events:none;transition:opacity .4s ease}
 #vfade.on{opacity:1;pointer-events:auto}

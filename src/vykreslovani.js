@@ -39,6 +39,8 @@ const BUB=document.createElement("canvas");BUB.width=BUB.height=48;{const b=BUB.
 let VIG=null;function vignette(){VIG=document.createElement("canvas");VIG.width=Math.ceil(W/2);VIG.height=Math.ceil(H/2);const v=VIG.getContext("2d"),gg=v.createRadialGradient(W/4,H/5,Math.min(W,H)*.17,W/4,H/4,Math.max(W,H)*.4);gg.addColorStop(0,"rgba(0,6,18,0)");gg.addColorStop(1,"rgba(0,6,18,1)");v.fillStyle=gg;v.fillRect(0,0,W,H)}
 function rs(){GC.clear();WGK="";const d=DPR=Math.min(devicePixelRatio||1,MOBILE?1.25:2)*(Q<1?.85:1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);dk.width=Math.ceil(W/2);dk.height=Math.ceil(H/2);dx.setTransform(.5,0,0,.5,0,0);vignette()}
 addEventListener("resize",rs);rs();
+// změna devicePixelRatio (jiný displej, přiblížení prohlížeče) nemusí vyvolat resize: plátno se přestaví i tak
+(function dprWatch(){try{const m=matchMedia(`(resolution: ${devicePixelRatio||1}dppx)`);m.addEventListener("change",()=>{rs();dprWatch()},{once:true})}catch(e){}})();
 // barva vody podle hloubky: tyrkysová mělčina, modrá, soumrak, půlnoc a černá hlubina (plynulé přechody mezi zónami)
 const CS=[[0,[96,214,238]],[40,[64,190,226]],[120,[32,150,200]],[250,[20,114,170]],[500,[13,82,140]],[900,[9,57,106]],[1500,[6,38,78]],[2500,[4,24,54]],[4000,[3,14,34]],[7000,[1,5,14]],[12000,[0,2,6]]];
 function col(m){for(let i=1;i<CS.length;i++)if(m<=CS[i][0]){const[a,ca]=CS[i-1],[b,cb]=CS[i],t=(m-a)/(b-a);return ca.map((v,k)=>Math.round(v+(cb[k]-v)*t))}return CS.at(-1)[1]}
@@ -447,9 +449,15 @@ const HC=$("deck"),HCX=HC.getContext("2d"),HW=$("deckw"),HWX=HW.getContext("2d")
 const hiShow=(c,v)=>{c.style.visibility=v?"visible":"hidden"};
 function hiBegin(on,sY,t){if(!on){if(HI.on){HI.on=false;hiShow(HC,0);hiShow(HW,0)}return}
  if(!HI.on){HI.on=true;hiShow(HC,1)}
- const rig=S.m==="deck"&&!drops.length&&!crown&&!foam.length,d=Math.min(devicePixelRatio||1,3);
+ const rig=S.m==="deck"&&!drops.length&&!crown&&!foam.length,d=hiDpr();
  if(rig!==HI.rig){HI.rig=rig;hiShow(HW,rig);HI.y=NaN;HI.rk="";HI.dk=""}
  rig?hiRigid(t,d,S.L,sY):hiFree(sY,d,S.L)}
+/* skutečné měřítko ostrých vrstev = fyzické pixely na CSS pixel: devicePixelRatio × měřítko stránky (visualViewport.scale), když
+   je stránka oddálená (< 1), nejvýš 3. Plátna, sprite lodi (klíč BSP.k) i potápěč (HDC) se kreslí v tomto měřítku a při jeho změně
+   (otočení, změna velikosti, jiný displej, oddálení stránky) se samy přestaví – hiBegin ho čte v každém snímku. */
+function hiDpr(){const s=vv&&vv.scale>0&&vv.scale<1?vv.scale:1;return Math.min(3,Math.round((devicePixelRatio||1)*s*1000)/1000)}
+// nápis na lodi: po načtení písem se sprite lodi jednou přestaví (kdyby se nejdřív nakreslil náhradním písmem)
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{BSP.k=""}).catch(()=>{});
 // kreslení na ostrou vrstvu stejným kódem jako na hlavní plátno (cx, DPR a posun vrstvy BX/BY se dočasně přepnou)
 function onHi(c,X,Y,fn){const c0=cx,d0=DPR,bx=BX,by=BY;cx=c;DPR=HI.d;BX=X;BY=Y;try{fn()}finally{cx=c0;DPR=d0;BX=bx;BY=by}}
 const hiMove=(X,Y)=>{const tf=`translate3d(${X}px,${Y}px,0)`;if(tf!==HI.tf){HI.tf=tf;HC.style.transform=tf}};
