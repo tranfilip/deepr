@@ -429,3 +429,6 @@ body.menu .rv,body:has(.stage.intro) .rv{opacity:0;visibility:hidden}
 @keyframes sfade{0%,80%{opacity:1}100%{opacity:0}}
 .streak{position:relative}.streak .snext{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:750;line-height:1;color:rgba(255,220,160,.85);font-variant-numeric:tabular-nums;white-space:nowrap}
 .streak.off .snext{color:var(--mut)}
+/* noc (cyklus dne a noci, src/obloha.js → html.sky-n): tmavší sklo, ať text zůstane čitelný a sklo nesvítí mléčně nad tmavou oblohou a vodou */
+html.sky-n .stage:not(.play) .card{--tint:rgba(0,24,52,.42)}
+@media(pointer:coarse){html.sky-n :is(.pill,.toast){background:linear-gradient(180deg,rgba(110,170,215,.3),rgba(14,48,90,.55))}html.sky-n .stage:not(.play) .card{background:linear-gradient(180deg,rgba(12,56,96,.58),rgba(8,42,80,.64) 45%,rgba(4,22,48,.74))}html.sky-n .play .card{background:linear-gradient(180deg,rgba(90,160,210,.32),rgba(16,58,104,.55) 50%,rgba(4,22,50,.66))}}
