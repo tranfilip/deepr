@@ -28,7 +28,7 @@ html = html.replace(/(<script[^>]*\ssrc="|<link[^>]*\shref=")([^"/:][^":]*\.(?:j
 });
 if (!hashed.length) throw new Error("build: v index.html nejsou žádné skripty");
 // ostatní statické soubory beze změny názvu (krátká cache, viz vercel.json)
-for (const f of ["icon.svg", "apple-touch-icon.png", "icon-512.png", "og-image.png", "manifest.webmanifest", "admin"]) cpSync(join(root, f), join(out, f), { recursive: true });
+for (const f of ["icon.svg", "apple-touch-icon.png", "icon-512.png", "og-image.png", "manifest.webmanifest", "robots.txt", "admin"]) cpSync(join(root, f), join(out, f), { recursive: true });
 
 // verze = hash výsledného obsahu: nové nasazení se stejnými soubory hráče zbytečně neobnoví
 const sha = (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7);
@@ -37,4 +37,10 @@ if (!html.includes('<meta name="deepr-version" content="dev">')) throw new Error
 html = html.replace('<meta name="deepr-version" content="dev">', `<meta name="deepr-version" content="${v}">`);
 writeFileSync(join(out, "index.html"), html);
 writeFileSync(join(out, "version.json"), JSON.stringify({ v, sha, built: new Date().toISOString() }) + "\n");
+// sitemap pro vyhledávače: jen hlavní stránka (ne /admin), lastmod = datum buildu
+writeFileSync(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://playdeepr.app/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>
+</urlset>
+`);
 console.log(`Deepr build ${v}${sha ? " (" + sha + ")" : ""}: ${hashed.length} souborů s hashem → dist/`);

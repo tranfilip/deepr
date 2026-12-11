@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 // DIR=dist → servíruje výstup buildu (npm run build), jinak zdrojové soubory (verze "dev", bez kontroly aktualizací)
 const root = fileURLToPath(new URL("..", import.meta.url)) + (process.env.DIR ? process.env.DIR.replace(/^\/+|\/+$/g, "") + "/" : "");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".json": "application/json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8" };
 const API = {};
 for (const n of ["auth", "sync", "challenge", "stats", "admin"]) API["/api/" + n] = (await import(new URL(`../api/${n}.js`, import.meta.url))).default;
 
