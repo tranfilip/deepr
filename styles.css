@@ -9,6 +9,7 @@
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;background:#05223a;overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation}
 #sea{position:fixed;inset:0;width:100%;height:100%}
+#deck,#deckw,#deckd{position:fixed;left:0;top:0;pointer-events:none;visibility:hidden}
 /* přechod při automatickém obnovení na novou verzi (src/verze.js) */
 #vfade{position:fixed;inset:0;z-index:99;background:#05223a;opacity:0;pointer-events:none;transition:opacity .4s ease}
 #vfade.on{opacity:1;pointer-events:auto}
@@ -115,7 +116,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sndb svg{width:20px;height:20px}.sndb[aria-pressed="false"]{color:var(--mut)}.sndb:active{transform:scale(.9)}
 body:has(.stage.intro) .sndb{opacity:0;pointer-events:none}
 @media(max-width:380px){.sndb{width:38px;height:38px}}
-@media(pointer:coarse){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(150,215,240,.34),rgba(40,110,160,.30) 45%,rgba(10,40,80,.42));will-change:auto}.play .card{background:linear-gradient(180deg,rgba(120,195,230,.38),rgba(20,70,120,.55) 50%,rgba(6,28,60,.62))}.pill{background:linear-gradient(180deg,rgba(150,215,240,.38),rgba(20,70,120,.5))}#sea{will-change:transform}.card.in{animation-duration:.35s}.glass::after{animation:none}.o2.low i:not(.off){animation:none;box-shadow:inset 0 0 0 1px #ffb3a8,0 0 14px #ff8a7a}}
+@media(pointer:coarse){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(150,215,240,.34),rgba(40,110,160,.30) 45%,rgba(10,40,80,.42));will-change:auto}.play .card{background:linear-gradient(180deg,rgba(120,195,230,.38),rgba(20,70,120,.55) 50%,rgba(6,28,60,.62))}.pill{background:linear-gradient(180deg,rgba(150,215,240,.38),rgba(20,70,120,.5))}#sea,#deck,#deckw,#deckd{will-change:transform}.card.in{animation-duration:.35s}.glass::after{animation:none}.o2.low i:not(.off){animation:none;box-shadow:inset 0 0 0 1px #ffb3a8,0 0 14px #ff8a7a}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 /* úvodní skok z lodi: karta je už v DOM (kvůli fokusu inputu na iOS), ale ještě není vidět */
 .stage.intro .card{opacity:0;transform:translateY(14px);pointer-events:none;transition:none}
