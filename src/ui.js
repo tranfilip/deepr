@@ -13,7 +13,7 @@ function swap(html,after){clearTimeout(swap.t);
  card.classList.add("out");swap.t=setTimeout(()=>{swap.t=0;stage.scrollTop=0;card.innerHTML=html;CG.dirty=true;card.classList.remove("out","in");void card.offsetWidth;card.classList.add("in");after&&after()},170)}
 function o2(effect){const e=$("o2"),qc=(n,N)=>`<span class="qc">${Math.max(1,Math.min(n,N))}<small> / ${N}</small></span>`;
  if(run&&run.mode==="est"){e.classList.remove("low");e.innerHTML=qc(run.n,EST_N);return}
- const n=run?run.o2:3;e.innerHTML=[0,1,2].map(i=>`<i class="${i>=n?"off":""}${effect&&effect.i===i?" "+effect.c:""}"></i>`).join("");e.classList.toggle("low",n===1);
+ const n=run?run.o2:HL_O2;e.innerHTML=[...Array(HL_O2).keys()].map(i=>`<i class="${i>=n?"off":""}${effect&&effect.i===i?" "+effect.c:""}"></i>`).join("");e.classList.toggle("low",n===1);
  if(run&&run.mode==="hl"){const k=run.streak||0;e.insertAdjacentHTML("beforeend",`<span class="streak${k?"":" off"}${effect&&effect.hot?" hot":""}" aria-label="${esc(tt("hud.streak",{n:k}))}">${FLAME}<b>${k}</b><small class="snext" aria-hidden="true">${k%STREAK_N}/${STREAK_N}</small></span>`)}}
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
 function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm");d.classList.add("bump");setTimeout(()=>d.classList.remove("bump"),350)}target=m;
@@ -54,7 +54,7 @@ function relang(){const x=window.KRILLION_SFX;if(x&&x.paint)x.paint();o2();
 LANG_HOOKS.push(relang);
 let ms=loadModes(localStorage);const saveM=later(()=>saveModes(localStorage,ms),700);
 const flushAll=()=>saveM.flush();addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushAll()});
-const HL_T=15,EST_N=10,EST_T=30;
+const HL_T=15,HL_O2=3,EST_N=10,EST_T=30;
 /* časový pruh: zbývající čas z performance.now() (konec = start + limit), kreslí se v requestAnimationFrame přes
    transform: scaleX. Během vyhodnocování (busy) se čas zastaví a konec se posune o dobu pauzy. Smyčka skončí s otázkou. */
 let tm=null;
@@ -79,13 +79,14 @@ const MODE_ICON={hl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const modeTitle=(k,t)=>`<span class="mt"><span class="mi" aria-hidden="true">${MODE_ICON[k]}</span><span>${t}</span></span>`;
 const SLIDERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
 const MODE_START={hl:c=>startHL(c),est:c=>startEst(c)}; // c = výzva {m, s: seed} (src/vyzva.js), jinak nic
-// návody: [název, barva, body, poznámka, text tlačítka?] – texty ze slovníku v jazyce hry
+// návody: [název, barva, body, text tlačítka?]; čísla z konfigurace hry – texty ze slovníku v jazyce hry
 const HELPC={hl:"#8ef0c6",est:"#63b6ff"};
-const HELP=k=>[tt("mode."+k),HELPC[k],[1,2,3].map(i=>tt(`help.${k}.${i}`)),k==="hl"?tt(MOBILE?"help.hl.mobile":"help.hl.desktop"):tt("help.est.note")];
+const HELPP={hl:{s:STREAK_N,n:HL_O2},est:{n:EST_N}};
+const HELP=k=>[tt("mode."+k),HELPC[k],[1,2,3].map(i=>tt(`help.${k}.${i}`,k==="est"&&i===3?{n:EST_T}:HELPP[k]))];
 function openMode(k){if(SET.seen[k])MODE_START[k]();else helpCard(k)}
 // tlačítko „Ponořit se“ spouští hru přímo v tapnutí → iOS otevře klávesnici (viz launch)
-function helpCard(k,back){view=()=>helpCard(k,back);const[ti,c,P,note,go]=HELP(k);
- swap(`<div class="help" style="--c:${c}"><div class="qn">${tt("help.head")}</div><h2>${ti}</h2><ol>${P.map((x,i)=>`<li style="--i:${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></li>`).join("")}</ol><p class="hnote">${note}</p>
+function helpCard(k,back){view=()=>helpCard(k,back);const[ti,c,P,go]=HELP(k);
+ swap(`<div class="help" style="--c:${c}"><div class="qn">${tt("help.head")}</div><h2>${ti}</h2><ol>${P.map((x,i)=>`<li style="--i:${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></li>`).join("")}</ol>
  <div class="row"><button class="btn" id="hgo" type="button">${go||tt("help.go")}</button></div><button class="skip${back?" back":""}" id="hbk" type="button">${tt(back?"help.back":"help.other")}</button></div>`,()=>{
   $("hgo").onclick=()=>{SET.seen[k]=1;saveSet();accDirty();MODE_START[k]()};$("hbk").onclick=back||home;if(!MOBILE)try{$("hgo").focus({preventScroll:true})}catch(e){}})}
 // přepínač jazyka vpravo nahoře (mimo kartu): přepne hned bez reloadu (setLang → LANG_HOOKS → relang), uloží se do nastavení
