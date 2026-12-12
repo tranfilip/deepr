@@ -98,8 +98,10 @@ if (!Array.isArray(E)) errs.push("KRILLION_EST chybí");
 else {
   const seenQ = new Set(), seenB = new Set();
   E.forEach((row, n) => {
-    const [c, l, q, v, u, note] = row;
-    if (row.length < 5 || row.length > 6) { errs.push(`odhad ${n}: špatný formát`); return; }
+    const [c, l, q, v, u, note0, meta] = row;
+    // 7. prvek = metadata dávky {b, d, z} (kontroluje scripts/validate-data.js); poznámka je pak null, když chybí
+    if (row.length < 5 || row.length > 7 || (row.length === 7 && (!meta || typeof meta !== "object" || Array.isArray(meta)))) { errs.push(`odhad ${n}: špatný formát`); return; }
+    const note = row.length === 7 && note0 === null ? undefined : note0;
     const at = `odhad ${n} (${L10B(q)})`, L = langsOf(l, at);
     if (typeof c !== "string" || !c) errs.push(`${at}: chybí kategorie`);
     if (typeof q !== "string") { errs.push(`${at}: otázka musí být text`); return; }

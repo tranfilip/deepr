@@ -7,10 +7,20 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateData } from "./validate-data.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const out = join(root, "dist");
 const hash = (b, n = 10) => createHash("sha256").update(b).digest("hex").slice(0, n);
+// nejdřív validace herních dat: chyba (chybějící překlad, duplicita, jednotka, poměr, obtížnost, zdroj) = build selže
+{
+  const { errors } = validateData(root);
+  if (errors.length) {
+    for (const e of errors) console.error("✗ " + e);
+    console.error(`\nbuild: validace dat selhala (${errors.length} chyb), nic se nesestavilo`);
+    process.exit(1);
+  }
+}
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
