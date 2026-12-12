@@ -363,7 +363,7 @@ body.chal .lsw{opacity:0;visibility:hidden;pointer-events:none}
 .btn.sm{min-height:44px;font-size:15px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn.sm svg{flex:none;width:18px;height:18px}
 .hch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.hch .btn{padding:0 10px;min-width:0;line-height:1.15;hyphens:manual}
 @media(max-width:360px){.hch .btn{font-size:14px;gap:5px;padding:0 8px}.hch .btn svg{display:none}}
-.chm{margin-top:12px}.chm .mode{grid-template-columns:1fr}
+.chm{margin-top:12px}
 .ccin{text-align:center;font-size:26px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;padding-left:calc(16px + .28em)}
 .lob .qn{margin-bottom:4px}
 .ccode{font-size:clamp(42px,13vw,62px);font-weight:800;letter-spacing:.14em;line-height:1.05;margin-right:-.14em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 30px color-mix(in srgb,var(--c) 55%,transparent);user-select:all;-webkit-user-select:all}
@@ -455,3 +455,4 @@ html.sky-n .stage:not(.play) .card{--tint:rgba(0,24,52,.42)}
 @media(max-width:560px){.hm{gap:8px;margin-top:14px}.hm .mode{padding:14px 13px 12px;border-radius:22px;min-height:150px}.hm .mn{font-size:20px;margin:12px 0 10px}.hm .mr{font-size:12px}.hm .mr b{font-size:18px}.hm .mi{width:42px;height:42px}.hm .mi svg{width:22px;height:22px}}
 @media(max-width:560px) and (max-height:620px){.hm .mode{min-height:128px;padding:12px}.hm .mi{width:36px;height:36px}.hm .mi svg{width:19px;height:19px}.hm .mn{font-size:18px;margin:9px 0 8px}}
 @media(max-width:350px){.hm .mode{padding-left:12px;padding-right:10px}.hm .mn{font-size:18px}.hm .mr b{font-size:17px}}
+@media(max-height:620px){.chn .qn{display:none}.chn h2{font-size:26px;margin-bottom:6px}.chn .anote{font-size:13px;margin-bottom:4px}.chn .hm{margin-top:10px}}

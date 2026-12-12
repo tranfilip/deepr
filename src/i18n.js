@@ -18,8 +18,8 @@ cs:{
  "toast.titanic":"V téhle hloubce ({d}) leží vrak Titanicu",
  "lvl.1":"Lehká","lvl.2":"Střední","lvl.3":"Těžká","lvl.4":"Expert",
  "mode.hl":"Vyšší, nebo nižší?","mode.est":"Odhad",
- "mode.hl.d":"Ťukni na to, čeho je víc. Každá chyba stojí bublinu kyslíku.",
- "mode.est.d":"Deset otázek, odpověď číslem. Čím přesnější tip, tím hlouběji.",
+ 
+ 
  "home.lede":"Vyber si, jak se dnes potopíš","home.rec":"Rekord <b>{m}</b>","home.norec":"Bez rekordu",
  "set.title":"Nastavení","set.gear":"Nastavení",
  "set.anim":"Animace","set.anim.d":"Seskok z lodi, jiskry a přechody karet.",
@@ -120,8 +120,8 @@ en:{
  "toast.titanic":"The wreck of the Titanic lies at this depth ({d})",
  "lvl.1":"Easy","lvl.2":"Medium","lvl.3":"Hard","lvl.4":"Expert",
  "mode.hl":"Higher or Lower?","mode.est":"Estimate",
- "mode.hl.d":"Tap the one with more. Every mistake costs a bubble of oxygen.",
- "mode.est.d":"Ten questions, answer with a number. The closer you get, the deeper you dive.",
+ 
+ 
  "home.lede":"How will you dive today?","home.rec":"Best <b>{m}</b>","home.norec":"No best yet",
  "set.title":"Settings","set.gear":"Settings",
  "set.anim":"Animations","set.anim.d":"Boat jump, sparkles and card transitions.",
@@ -218,8 +218,8 @@ de:{
  "toast.titanic":"In dieser Tiefe ({d}) liegt das Wrack der Titanic",
  "lvl.1":"Leicht","lvl.2":"Mittel","lvl.3":"Schwer","lvl.4":"Experte",
  "mode.hl":"Höher oder tiefer?","mode.est":"Schätzen",
- "mode.hl.d":"Tippe auf das, wovon es mehr gibt. Jeder Fehler kostet eine Luftblase.",
- "mode.est.d":"Zehn Fragen, Antwort als Zahl. Je genauer dein Tipp, desto tiefer.",
+ 
+ 
  "home.lede":"Wie tauchst du heute ab?","home.rec":"Rekord <b>{m}</b>","home.norec":"Noch kein Rekord",
  "set.title":"Einstellungen","set.gear":"Einstellungen",
  "set.anim":"Animationen","set.anim.d":"Sprung vom Boot, Funken und Kartenwechsel.",

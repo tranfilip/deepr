@@ -24,7 +24,7 @@ function menuBase(){run=null;document.body.classList.remove("chal");document.bod
 function home(){if(CHS)chStop(); // odchod z výzvy: konec pollingu, duchů a jazyka výzvy
  view=null;if(LANG!==SET.lang)setLang(SET.lang);chSetUrl("");menuBase();view=home;verMenu(); // kontrola nové verze (src/verze.js)
  const rec=b=>b?tt("home.rec",{m:fmt(b)}):tt("home.norec"),M=[["hl","#8ef0c6",ms.hl.best],["est","#63b6ff",ms.est.best]].map(([k,c,b])=>[k,c,tt("mode."+k),b]);
- swap(`<button class="gear" id="gear" type="button" aria-label="${tt("set.gear")}" title="${tt("set.gear")}">${SLIDERS}</button><h1>${tt("brand")}</h1><p class="lede">${tt("home.lede")}</p><div class="modes hm">${M.map(([k,c,t,b],i)=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mi" aria-hidden="true">${MODE_ICON[k]}</span><span class="mn">${t}</span><span class="mr${b?"":" no"}">${rec(b)}</span></button>`).join("")}</div>
+ swap(`<button class="gear" id="gear" type="button" aria-label="${tt("set.gear")}" title="${tt("set.gear")}">${SLIDERS}</button><h1>${tt("brand")}</h1><p class="lede">${tt("home.lede")}</p><div class="modes hm">${M.map(([k,c,t,b],i)=>modeTile(k,c,i,`<span class="mr${b?"":" no"}">${rec(b)}</span>`)).join("")}</div>
  <div class="hch"><button class="btn g sm" id="chn" type="button">${SWORDS}${tt("ch.btn")}</button><button class="btn g sm" id="chk" type="button">${KEYI}${tt("ch.have")}</button></div>`,
   ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings;$("chn").onclick=chNew;$("chk").onclick=()=>chCode("")})}
 // dva zkřížené meče (plná silueta): čepel se špičkou, záštita, rukojeť, kulatá hlavice; spodní meč má mezeru kolem horního (maska)
@@ -77,7 +77,8 @@ function ascendLater(){const r0=run;setTimeout(()=>{if(run===r0&&S.m==="dive")be
 // ikony režimů na kartách výběru (úvod, nová výzva): obrysové, stejná čára jako SWORDS/KEYI; v kulatém skleněném odznaku .mi s barvou režimu --c
 const MODE_ICON={hl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19.5V4.5M4 8.5l4-4 4 4M16 4.5v15M12 15.5l4 4 4-4"/></svg>',
  est:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 8.4a3.9 3.9 0 0 1 7.6 1.3c0 2.7-3.8 3.3-3.8 5.8M12 19.6h.01"/></svg>'};
-const modeTitle=(k,t)=>`<span class="mt"><span class="mi" aria-hidden="true">${MODE_ICON[k]}</span><span>${t}</span></span>`;
+// dlaždice režimu (úvod i výběr režimu výzvy): odznak s ikonou, název, volitelně rekord
+const modeTile=(k,c,i,x="")=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mi" aria-hidden="true">${MODE_ICON[k]}</span><span class="mn">${tt("mode."+k)}</span>${x}</button>`;
 const SLIDERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
 const MODE_START={hl:c=>startHL(c),est:c=>startEst(c)}; // c = výzva {m, s: seed} (src/vyzva.js), jinak nic
 // návody: [název, barva, body, text tlačítka?]; čísla z konfigurace hry – texty ze slovníku v jazyce hry
