@@ -4,13 +4,19 @@
 // potápěč a duchové v src/potapec.js (smyčku draw spouští až jeho konec).
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- klávesnice a sklo ---------- */
-const stage=$("stage"),hud=$("hud"),vv=window.visualViewport;let vTop=0,vH=innerHeight;
+const stage=$("stage"),hud=$("hud"),vv=window.visualViewport;let vTop=0,vH=innerHeight,SAT=0;
+/* edge-to-edge: scéna se kreslí přes celou plochu displeje (100lvh – i pod status bar, Dynamic Island a průhlednou lištu Safari);
+   sonda měří velký viewport (výška se nemění, když se lišta Safari zmenší/zvětší) a horní safe-area (status bar / Dynamic Island) */
+const LVP=document.createElement("div");LVP.setAttribute("aria-hidden","true");LVP.style.cssText="position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;padding-top:env(safe-area-inset-top);box-sizing:content-box;visibility:hidden;pointer-events:none";document.body.appendChild(LVP);
+const lvh=()=>Math.max(innerHeight,LVP.offsetHeight-SAT|0);
 /* poloha a výška karty pro kreslení (loď, potápěč): čte se z DOM jen po změně (ResizeObserver / MutationObserver), ne v každém snímku */
 const CG={top:150,h:0,play:false,dirty:true};
 function geo(){if(CG.dirty){CG.dirty=!window.ResizeObserver;CG.top=card.offsetTop;CG.h=card.offsetHeight;CG.play=stage.classList.contains("play")}return CG}
 if(window.ResizeObserver){const dirty=()=>{CG.dirty=true};const ro=new ResizeObserver(dirty);ro.observe(card);ro.observe(stage);const mo=new MutationObserver(dirty);mo.observe(stage,{attributes:true,attributeFilter:["class","style"]});mo.observe(document.body,{attributes:true,attributeFilter:["class"]})}
-function fit(){CG.dirty=true;vH=vv?vv.height:innerHeight;vTop=vv?vv.offsetTop:0;stage.style.top=vTop+"px";stage.style.height=vH+"px";hud.style.transform=`translateY(${vTop}px)`;document.body.classList.toggle("kb",!!vv&&innerHeight-vH>140);document.body.style.setProperty("--vb",vTop+vH+"px")}
+function fit(){CG.dirty=true;SAT=parseFloat(getComputedStyle(LVP).paddingTop)||0;vH=vv?vv.height:innerHeight;vTop=vv?vv.offsetTop:0;stage.style.top=vTop+"px";stage.style.height=vH+"px";hud.style.transform=`translateY(${vTop}px)`;document.body.classList.toggle("kb",!!vv&&innerHeight-vH>140);document.body.style.setProperty("--vb",vTop+vH+"px")}
 if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}addEventListener("resize",fit);fit();
+// otočení displeje: iOS hlásí nové rozměry někdy až chvíli po události – rozvržení i plátno se ověří ještě jednou (rs bez změny nic nedělá)
+addEventListener("orientationchange",()=>{setTimeout(()=>{fit();rs()},120);setTimeout(()=>{fit();rs()},450)});
 addEventListener("scroll",()=>{if(!document.body.classList.contains("kb"))scrollTo(0,0)});
 // odlesk skla za myší: nejvýš jednou za snímek a nejdřív všechna měření, pak zápisy (střídání čtení a zápisu nutí prohlížeč přepočítávat layout)
 if(!matchMedia("(pointer: coarse)").matches){let pe=null,praf=0;addEventListener("pointermove",e=>{pe=e;if(!praf)praf=requestAnimationFrame(()=>{praf=0;const gs=[...document.querySelectorAll(".glass")],rs=gs.map(g=>g.getBoundingClientRect());
@@ -30,14 +36,18 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacI
 const HAPT=!navigator.vibrate&&IOS?(()=>{const l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;l.setAttribute("aria-hidden","true");l.style.cssText="position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none";l.appendChild(i);document.body.appendChild(l);return l})():null;
 const CANBUZZ=MOBILE&&!!navigator.vibrate||!!HAPT;
 function buzz(p){if(!SET.vib||!CANBUZZ)return;try{if(navigator.vibrate){navigator.vibrate(p);return}const a=document.activeElement;if(!(a&&a.tagName==="INPUT"))HAPT.click()}catch(e){}}
-function coolQ(){draw.cool=1;setTimeout(()=>draw.cool=0,3000);rs()}
+function coolQ(){draw.cool=1;setTimeout(()=>draw.cool=0,3000);RSK="";rs()}
 // gradienty se vytvoří jednou a pak se jen posouvají přes translate (na iPhonu je vytváření gradientů v každém snímku drahé)
 let DPR=1,BX=0,BY=0; // DPR plátna; BX/BY = posun při kreslení do vrstvy (lit)
 let WG=null,WGK="";const GC=new Map();let GCX=GC;const gcache=(k,f)=>{let g=GCX.get(k);if(!g){g=f();GCX.set(k,g)}return g};
 function sbkCtx(c){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,"shadowBlur");Object.defineProperty(c,"shadowBlur",{get(){return d.get.call(this)},set(v){d.set.call(this,v*SBK)}})}sbkCtx(cx);
 const BUB=document.createElement("canvas");BUB.width=BUB.height=48;{const b=BUB.getContext("2d"),gg=b.createRadialGradient(17,17,0,24,24,24);gg.addColorStop(0,"rgba(255,255,255,.85)");gg.addColorStop(.7,"rgba(255,255,255,.08)");gg.addColorStop(.92,"rgba(255,255,255,.55)");gg.addColorStop(1,"rgba(255,255,255,0)");b.fillStyle=gg;b.fillRect(0,0,48,48)}
 let VIG=null;function vignette(){VIG=document.createElement("canvas");VIG.width=Math.ceil(W/2);VIG.height=Math.ceil(H/2);const v=VIG.getContext("2d"),gg=v.createRadialGradient(W/4,H/5,Math.min(W,H)*.17,W/4,H/4,Math.max(W,H)*.4);gg.addColorStop(0,"rgba(0,6,18,0)");gg.addColorStop(1,"rgba(0,6,18,1)");v.fillStyle=gg;v.fillRect(0,0,W,H)}
-function rs(){GC.clear();WGK="";const d=DPR=Math.min(devicePixelRatio||1,MOBILE?1.25:2)*(Q<1?.85:1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);dk.width=Math.ceil(W/2);dk.height=Math.ceil(H/2);dx.setTransform(.5,0,0,.5,0,0);vignette()}
+/* plátno = velký viewport (lvh): změna lišty Safari při posunu ani klávesnice ho nepřestaví; přestaví se jen při skutečné změně
+   rozměru nebo měřítka (otočení, okno, DPR, kvalita) – nastavení cv.width maže plátno a stojí čas */
+let RSK="";
+function rs(){const d=Math.min(devicePixelRatio||1,MOBILE?1.25:2)*(Q<1?.85:1),w=innerWidth,h=lvh(),k=w+"x"+h+"@"+d;if(k===RSK)return;RSK=k;
+ GC.clear();WGK="";DPR=d;W=w;H=h;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);dk.width=Math.ceil(W/2);dk.height=Math.ceil(H/2);dx.setTransform(.5,0,0,.5,0,0);vignette()}
 addEventListener("resize",rs);rs();
 // změna devicePixelRatio (jiný displej, přiblížení prohlížeče) nemusí vyvolat resize: plátno se přestaví i tak
 (function dprWatch(){try{const m=matchMedia(`(resolution: ${devicePixelRatio||1}dppx)`);m.addEventListener("change",()=>{rs();dprWatch()},{once:true})}catch(e){}})();
@@ -531,6 +541,14 @@ function drawDiver(t,dv,dxp,dyp,tilt,sY,deep,hx,hy){const x=dv?dv.x:dxp,y=dv?dv.
   if(ca>0)causticFill(c,x-R,y-R,R*2,R*2,ca,t,sY);
   if(dk>0){c.globalAlpha=dk;c.fillStyle="#020812";c.fillRect(x-R,y-R,R*2,R*2);c.globalAlpha=deep*.5;c.translate(hx,hy);
    c.fillStyle=gcache("dspill",()=>{const g=c.createRadialGradient(0,0,0,0,0,80);g.addColorStop(0,"rgba(255,246,220,.55)");g.addColorStop(1,"rgba(255,246,220,0)");return g});c.fillRect(-80,-80,160,160)}})}
+/* barva okrajů podle scény (nahoře obloha nebo voda): theme-color a pozadí html – podle nich prohlížeč obarví status bar a lištu
+   (Safari před iOS 26, Chrome, přidaná na plochu); jen při změně a nejvýš 2,5× za sekundu, žádné čtení pixelů z plátna */
+const THM=document.querySelector('meta[name="theme-color"]'),SKO=[0,.45,.8,.95,1];let EDT=-1e9,EDK="";
+function edgeTint(t,sY,dD){if(t-EDT<400)return;EDT=t;let c;
+ if(sY>vTop+2){const s=DAY.P.s,o=sat(1-(sY-S.band)/H,0,1);let i=1;while(i<4&&o>SKO[i])i++;const f=sat((o-SKO[i-1])/(SKO[i]-SKO[i-1]),0,1);c=s[i-1].map((v,j)=>v+(s[i][j]-v)*f)}
+ else{const w=colT(Math.max(0,depth-160)),k=(1-.84*dD)*.88;c=w.map(v=>v*k)}
+ const hx="#"+c.map(v=>(sat(Math.round(v),0,255)|0).toString(16).padStart(2,"0")).join("");if(hx===EDK)return;EDK=hx;
+ if(THM)THM.setAttribute("content",hx);document.documentElement.style.backgroundColor=hx}
 function draw(t){const dt=Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;lastT=t;frameAvg=frameAvg*.95+dt*.05;
  // adaptivní kvalita: při dlouhodobě pomalých snímcích sníží (méně ryb, částic a efektů), po 15 s plynulého běhu ji (nejvýš dvakrát) zase vrátí
  if(t>8000&&!draw.cool){if(frameAvg>24&&Q>0){Q--;SBK=0;draw.good=0;coolQ()}
@@ -538,7 +556,7 @@ function draw(t){const dt=Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;la
  const prev=depth;if(S.m==="asc"){S.e+=dt;depth=S.aD*(1-eIO(seg(S.e,0,S.aT)));if(S.e>=S.aT){depth=0;S.m="surf";S.e=0;S.s0=null;S.pop=false}}else depth+=(target-depth)*(RM?1:Math.min(1,dt/ease));const v=depth-prev;
  kick=Math.max(0,kick-dt/1400);hurt=Math.max(0,hurt-dt/700);if(S.m!=="deck"&&depth<400)cauGen();LF.bud=2;
  // potápěč v prostoru mezi HUD a kartou; svět je kotvený k dyS, potápěč se vůči němu vznáší a pohybuje (DV.dy)
- const g0=geo(),freeTop=vTop+66,freeBot=vTop+Math.max(g0.top,140);const playing=g0.play;const want=playing?Math.min(vTop+g0.top+g0.h+95,H-70):Math.max(freeTop+40,Math.min(freeTop+(freeBot-freeTop)*.42,vTop+230));dyS+=(want-dyS)*Math.min(1,dt/350);
+ const g0=geo(),freeTop=vTop+Math.max(66,SAT+54),freeBot=vTop+Math.max(g0.top,140);const playing=g0.play;const want=playing?Math.min(vTop+g0.top+g0.h+95,vTop+vH-70):Math.max(freeTop+40,Math.min(freeTop+(freeBot-freeTop)*.42,vTop+230));dyS+=(want-dyS)*Math.min(1,dt/350);
  const swim=S.m==="dive"||S.m==="asc";
  tiltV+=((dt>0?v/dt*1000:0)-tiltV)*Math.min(1,dt/220); // rychlost klesání v m/s, vyhlazená (stejně při 60 i 120 Hz)
  const tilt0=.16+Math.sin(t/1300)*.05*(1-DV.hover*.6)+Math.max(-.4,Math.min(tiltV*.0005,.55))+kick*.22-(target<depth-5?1:0);
@@ -592,6 +610,7 @@ function draw(t){const dt=Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;la
  if(HI.on&&!HI.rig)onHi(HCX,-HI.x,-HI.y,()=>{deckLayer(t,sY);if(dHi)drawDiver(t,dv,dxp,dyp,tilt,sY,dD,hx,hy);splashTop(sY)});
  // HUD: text hloubky se přepíše jen při změně (formátování čísla i zápis do DOM stojí čas)
  const dr=Math.round(depth);if(dr!==hudD){hudD=dr;dmEl.textContent=fmt(dr)}
+ edgeTint(t,sY,dD);
  if(FPS)fpsMeter(t,performance.now()-t0);
  requestAnimationFrame(draw)}
 const FPS=/[?&]fps\b/.test(location.search);let fpsEl=null,fpsN=0,fpsT0=0,fpsMax=0,fpsJs=0;
