@@ -56,8 +56,8 @@ new MutationObserver(()=>{const pn=$("pn");if(pn&&!pn.hasAttribute("aria-live"))
  const d=$("duel");if(d)d.setAttribute("aria-label",tt("hl.pick"));
  if(MOBILE||stage.classList.contains("play"))return;const a=document.activeElement;if(a&&a!==document.body&&card.contains(a))return;
  const b=card.querySelector(".mode,.btn");if(b)try{b.focus({preventScroll:true})}catch(e){}}).observe(card,{childList:true});
-addEventListener("keydown",e=>{if(stage.classList.contains("play")||!(e.key==="ArrowDown"||e.key==="ArrowUp"))return;const m=[...card.querySelectorAll(".mode")],i=m.indexOf(document.activeElement);
- if(i<0)return;e.preventDefault();m[(i+(e.key==="ArrowDown"?1:m.length-1))%m.length].focus()});
+addEventListener("keydown",e=>{const k=e.key,fw=k==="ArrowDown"||k==="ArrowRight";if(stage.classList.contains("play")||!(fw||k==="ArrowUp"||k==="ArrowLeft"))return;const m=[...card.querySelectorAll(".mode")],i=m.indexOf(document.activeElement);
+ if(i<0)return;e.preventDefault();m[(i+(fw?1:m.length-1))%m.length].focus()});
 
 /* ---------- režim „Odhad“ ---------- */
 // nadpisy hodnocení odhadu (Přesně! … Bez odpovědi): název ze slovníku est.t0–t5, barva
