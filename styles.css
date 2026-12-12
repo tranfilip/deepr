@@ -202,7 +202,7 @@ body:has(.stage.intro) .hud{opacity:0}
 .help li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;min-height:56px;box-sizing:border-box;padding:11px 14px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:15px;line-height:1.38;animation:rise .45s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(.06s + var(--i)*.07s)}
 .help li i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#05304a;background:radial-gradient(circle at 32% 28%,#fff 0 18%,var(--c) 75%);box-shadow:0 0 14px -2px var(--c)}
 .hnote{color:var(--mut);font-size:14px;margin:12px 0 0;text-wrap:balance}
-.sets{display:grid;gap:8px;text-align:left}
+.sets{display:grid;gap:8px;text-align:left;grid-auto-rows:1fr}
 /* výběr jazyka v nastavení: segmentový přepínač CZ / EN / DE */
 .lng{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:5px 5px 5px 16px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);text-align:left}
 .lng span{font-size:16px;font-weight:700}.lng>div{display:flex;gap:4px;padding:3px;border-radius:99px;background:rgba(0,20,45,.28)}
@@ -214,8 +214,8 @@ body:has(.stage.intro) .hud{opacity:0}
 /* němčina má dlouhá slova: dělení slov a zalomení i uprostřed slova, ať nic nepřeteče z karty */
 .stage{overflow-wrap:break-word}:lang(de) .stage{-webkit-hyphens:auto;hyphens:auto}
 :lang(de) .stage :is(.btn,.chip,.lng,.skip,h1,h2){-webkit-hyphens:manual;hyphens:manual} /* tlačítka a nadpisy nedělit („Tei-len“) */
-.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 14px 12px 16px;border:0;border-radius:18px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-.sw b{display:block;font-size:16px;font-weight:700}.sw small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:2px}
+.sw{display:flex;align-items:center;height:100%;box-sizing:border-box;justify-content:space-between;gap:14px;width:100%;padding:12px 14px 12px 16px;border:0;border-radius:18px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.sw>span{flex:1;min-width:0}.sw b{display:block;font-size:16px;font-weight:700}.sw small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:2px}
 .sw i{flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);transition:background .25s}
 .sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,10,30,.35);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
 .sw[aria-checked="true"] i{background:#5fd3a6}.sw[aria-checked="true"] i::after{transform:translateX(20px)}
@@ -313,7 +313,8 @@ body.menu .hud .pill{opacity:0;visibility:hidden;transition:opacity .3s ease,vis
 .no-anim .opt::after,.no-anim .mode::after,.no-anim .btn::after,.no-anim .skip::after{display:none}
 @media(prefers-reduced-motion:reduce){.opt::after,.mode::after,.btn::after,.skip::after{display:none}}
 
-@media(max-height:720px){.setc .qn{display:none}.setc h2{margin-bottom:10px}.setc .hlp{margin-top:10px}.setc .row{margin-top:16px}}
+@media(max-height:720px){.setc .qn{display:none}.setc h2{margin-bottom:10px}.setc .hlp{margin-top:10px}.setc .row{margin-top:16px}.setc .sets{gap:6px}.setc .sw{padding:8px 12px 8px 14px}.setc .sw small{font-size:12.5px;line-height:1.25}}
+@media(max-height:620px){.card:has(>.setc){padding:18px 16px}.setc h2{font-size:26px;margin-bottom:8px}.setc .sw{padding:7px 12px 7px 14px}.setc .sw b{font-size:15px}.setc .hlp{margin-top:8px;gap:6px}.setc .hlp .chip{padding-left:12px;padding-right:12px}.setc .row{margin-top:10px}}
 
 /* přepínač jazyka vpravo nahoře; zvuk pod ním (na úvodu), ve hře je jazyk skrytý a zvuk se posune nahoru */
 .lsw{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:4;display:flex;gap:2px;padding:3px;--r:99px;transition:opacity .3s,visibility 0s}
@@ -353,8 +354,6 @@ body:not(.menu) .accb,body.chal .accb,body:has(.stage.intro) .accb{opacity:0;vis
 .btn.red{color:#fff;background:radial-gradient(140% 120% at 30% 0%,#ff9d8f,#e5533f 70%);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 10px 26px -8px rgba(60,0,0,.5)}
 .chip.red{color:#ffd0c8;box-shadow:inset 0 0 0 1px rgba(255,140,120,.55)}
 .btn.busy,.mode.busy{opacity:.6;cursor:progress}
-.accs{margin-top:12px;text-align:left;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-.accs .acch{font-size:16px;font-weight:800}.accs .anote{margin:4px 0 8px;text-align:left}.accs .hlp{justify-content:flex-start;margin-top:0}
 .accb2{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 /* ---------- výzvy (src/vyzva.js): tlačítka na úvodu, lobby s kódem, odpočet, panel soupeřů ve hře, tabulka ---------- */
 body.chal .lsw{opacity:0;visibility:hidden;pointer-events:none}
