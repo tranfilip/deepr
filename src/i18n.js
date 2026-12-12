@@ -4,7 +4,7 @@
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 // Soubor nesmí při načtení sahat na document ani localStorage bez kontroly – testy ho spouštějí v Node.
 const LANGS=["cs","en","de"],LOCALE={cs:"cs-CZ",en:"en-GB",de:"de-DE"};
-const LANG_LABEL={cs:["CZ","Čeština"],en:["EN","English"],de:["DE","Deutsch"]};
+const LANG_LABEL={cs:["cs","Čeština"],en:["en","English"],de:["de","Deutsch"]};
 /* Slovníky. {x} = parametr; hodnota může být objekt s tvary podle čísla (Intl.PluralRules: one / few / many / other).
    HTML ve slovnících je jen naše vlastní (<b>), hodnoty z dat a od hráče se do parametrů vkládají přes esc(). */
 const I18N={
