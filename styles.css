@@ -6,18 +6,21 @@
 @property --a{syntax:"<angle>";inherits:false;initial-value:210deg}
 :root{color-scheme:dark;--ink:#f6fcff;--mut:rgba(240,250,255,.82);--r:34px;--tint:rgba(255,255,255,.06)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overscroll-behavior:none}
-body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;background:#05223a;overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation}
-#sea{position:fixed;inset:0;width:100%;height:100%}
+/* edge-to-edge: pozadí html (barvu podle scény nastavuje edgeTint ve src/vykreslovani.js) sahá pod status bar i lištu Safari;
+   body bez vlastního pozadí, plátna přes velký viewport (100lvh), ne 100vh/100dvh, které nechají pod lištou pruh */
+html{height:100%;overscroll-behavior:none;background-color:#2a8fcd}
+body{height:100%;overscroll-behavior:none}
+body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation;background:transparent}
+#sea{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh}
 /* ostré vrstvy lodi: obal přes celé okno, který je ořízne. Plátna, která při houpání a seskoku přesahují okraj okna, jinak
    iOS Safari při načtení započítá do šířky obsahu a stránku mírně oddálí (měřítko < 1) – plátna kreslená 1:1 v devicePixelRatio
    se pak převzorkují a rozmažou, dokud hráč stránku prsty nepřiblíží a neoddálí */
-#decks{position:fixed;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+#decks{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;overflow:hidden;pointer-events:none;contain:strict}
 #deck,#deckw{position:absolute;left:0;top:0;pointer-events:none;visibility:hidden}
 /* přechod při automatickém obnovení na novou verzi (src/verze.js) */
-#vfade{position:fixed;inset:0;z-index:99;background:#05223a;opacity:0;pointer-events:none;transition:opacity .4s ease}
+#vfade{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:99;background:#05223a;opacity:0;pointer-events:none;transition:opacity .4s ease}
 #vfade.on{opacity:1;pointer-events:auto}
-.flash{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(80% 70% at 50% 40%,transparent 40%,rgba(255,70,60,.45));transition:opacity .6s}
+.flash{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(80% 70% at 50% 40%,transparent 40%,rgba(255,70,60,.45));transition:opacity .6s}
 .flash.on{opacity:1;transition:none}
 
 .glass{position:relative;isolation:isolate;border-radius:var(--r);
@@ -47,15 +50,15 @@ body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"
 .card .fact,.card .er{font-size:14px}.card .src,.card .er .ev{font-size:12.5px}
 .card .qn{letter-spacing:.01em}.card .tier{font-weight:800}
 
-.stage{position:fixed;left:0;right:0;top:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:76px 16px max(20px,env(safe-area-inset-bottom));z-index:2}
-.kb .stage{padding:64px 12px 10px}
+.stage{position:fixed;left:0;right:0;top:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:max(76px,calc(env(safe-area-inset-top) + 58px)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:2}
+.kb .stage{padding:max(64px,calc(env(safe-area-inset-top) + 50px)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}
 .stage.play{align-items:flex-start;padding-top:calc(max(12px,env(safe-area-inset-top)) + 72px)}
 .play .card{padding:22px 20px 14px;--tint:rgba(0,30,62,.38);text-shadow:0 1px 8px rgba(0,25,50,.35)}.play .panel{min-height:78px;margin:6px 0 14px}.play .q{font-size:clamp(21px,5.4vw,28px)}
 
 /* úvodní a koncová karta: když je vyšší než volné místo, stage se dá posouvat (nic se neuřízne nahoře ani dole) */
 .stage:not(.play){overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .stage:not(.play)>.card{margin-top:auto}
-@media(min-width:700px) and (min-height:700px){.stage:not(.play){padding-top:clamp(90px,calc(100vh - 660px),40vh);padding-bottom:24px}.stage:not(.play)>.card{margin-bottom:auto}}
+@media(min-width:700px) and (min-height:700px){.stage:not(.play){padding-top:max(clamp(90px,calc(100vh - 660px),40vh),calc(env(safe-area-inset-top) + 58px));padding-bottom:max(24px,env(safe-area-inset-bottom))}.stage:not(.play)>.card{margin-bottom:auto}}
 .card{width:min(540px,100%);padding:clamp(24px,5vw,34px);text-align:center;transition:opacity .18s,transform .18s,filter .18s}
 .card.out{opacity:0;transform:translateY(8px) scale(.985);filter:blur(6px)}
 .card.in{animation:rise .55s cubic-bezier(.2,1.2,.3,1)}
