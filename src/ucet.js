@@ -99,7 +99,7 @@ function codeCard(code,back){view=()=>codeCard(code,back);
   $("rcc").onclick=async()=>{try{await navigator.clipboard.writeText(code);toast(tt("acc.copied"))}catch(e){toast(tt(copyText(code)?"acc.copied":"share.fail"))}};$("rco").onclick=back})}
 // přehled účtu (z tlačítka vlevo nahoře): jméno, stav synchronizace, změna hesla, odhlášení, smazání
 function accountCard(){if(!accIn()){authCard("login",home);return}view=accountCard;
- swap(`<div class="acct"><div class="qn">${tt("acc.signed")}</div><h2 class="aname">${esc(ACC.name)}</h2><p class="anote">${tt(accOff?"acc.syncOff":"acc.sync")}</p>
+ swap(`<div class="acct"><div class="qn">${tt("acc.signed")}</div><h2 class="aname">${esc(ACC.name)}</h2>${accOff?`<p class="anote">${tt("acc.syncOff")}</p>`:""}
  <p class="sstat">${tt("set.stat",{a:nf(ms.hl.runs),b:nf(ms.est.runs)})}</p>${accBtns()}<div class="row"><button class="btn" id="bk" type="button">${tt("set.done")}</button></div></div>`,()=>{accWire(accountCard);$("bk").onclick=home})}
 const accBtns=()=>`<div class="hlp accb2"><button type="button" class="chip" data-a="riv">${tt("riv.btn")}</button><button type="button" class="chip" data-a="pass">${tt("acc.chpass")}</button><button type="button" class="chip" data-a="out">${tt("acc.logout")}</button><button type="button" class="chip red" data-a="del">${tt("acc.delete")}</button></div>`;
 // tlačítka účtu v přehledu; back = obrazovka, kam se vrátit
