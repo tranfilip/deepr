@@ -102,9 +102,7 @@ function settings(){view=settings;syncSnd();const sfx=window.KRILLION_SFX,row=(k
  ${sfx?row("snd",tt("set.snd"),tt("set.snd.d")):""}</div>
  ${OSRM.matches?`<p class="hnote">${tt("set.osrm")}</p>`:""}
  <div class="hlp"><span>${tt("set.help")}</span>${Object.keys(HELPC).map(k=>`<button type="button" class="chip" data-h="${k}">${tt("mode."+k)}</button>`).join("")}</div>
- ${accSection()}
- <p class="sstat">${tt("set.stat",{a:nf(ms.hl.runs),b:nf(ms.est.runs)})}</p>
- <div class="row"><button class="btn" id="bk" type="button">${tt("set.done")}</button></div></div>`,()=>{accWire(settings);
+ <div class="row"><button class="btn" id="bk" type="button">${tt("set.done")}</button></div></div>`,()=>{
   for(const b of card.querySelectorAll(".sw"))b.onclick=()=>{const k=b.dataset.k;SET[k]=!SET[k];if(k==="snd"&&sfx&&sfx.set)sfx.set(SET.snd);saveSet();b.setAttribute("aria-checked",String(SET[k]));if(k==="anim")applyMotion();if(k==="vib"&&SET.vib)buzz(25)};
   for(const b of card.querySelectorAll("[data-h]"))b.onclick=()=>helpCard(b.dataset.h,settings);
   $("bk").onclick=home})}

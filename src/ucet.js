@@ -58,7 +58,7 @@ const accLater=later(()=>accPush(),3000);
 function accDirty(){if(!accIn())return;ACC.dirty=1;accSave();accLater()}
 function accTouchLang(){ACC.langT=Date.now();accSave();accDirty()}
 // session vypršela nebo byla zrušena (změna hesla jinde, smazání účtu): odhlásit jen lokálně, data ve hře zůstanou
-function accGone(expired){if(!accIn())return;ACC.name="";ACC.dirty=0;accSave();accPill();if(expired)toast(tt("acc.expired"));if(view===settings&&!run)settings()}
+function accGone(expired){if(!accIn())return;ACC.name="";ACC.dirty=0;accSave();accPill();if(expired)toast(tt("acc.expired"));if(view===accountCard&&!run)home()}
 addEventListener("online",()=>{if(accIn())ACC.dirty?accPush():accPull()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ACC.dirty)accLater.flush();return}
  if(accIn()&&(ACC.dirty||Date.now()-(accPull.at||0)>600000))(ACC.dirty?accPush():accPull())});
@@ -102,9 +102,9 @@ function accountCard(){if(!accIn()){authCard("login",home);return}view=accountCa
  swap(`<div class="acct"><div class="qn">${tt("acc.signed")}</div><h2 class="aname">${esc(ACC.name)}</h2><p class="anote">${tt(accOff?"acc.syncOff":"acc.sync")}</p>
  <p class="sstat">${tt("set.stat",{a:nf(ms.hl.runs),b:nf(ms.est.runs)})}</p>${accBtns()}<div class="row"><button class="btn" id="bk" type="button">${tt("set.done")}</button></div></div>`,()=>{accWire(accountCard);$("bk").onclick=home})}
 const accBtns=()=>`<div class="hlp accb2"><button type="button" class="chip" data-a="riv">${tt("riv.btn")}</button><button type="button" class="chip" data-a="pass">${tt("acc.chpass")}</button><button type="button" class="chip" data-a="out">${tt("acc.logout")}</button><button type="button" class="chip red" data-a="del">${tt("acc.delete")}</button></div>`;
-// tlačítka účtu (v přehledu i v nastavení); back = obrazovka, kam se vrátit
+// tlačítka účtu v přehledu; back = obrazovka, kam se vrátit
 function accWire(back){for(const b of card.querySelectorAll("[data-a]"))b.onclick=()=>{const a=b.dataset.a;
- if(a==="riv")rivCard(back);else if(a==="pass")passCard(back);else if(a==="del")deleteCard(back);else if(a==="out")accLogout(back);else if(a==="in")authCard("login",back);else if(a==="reg")authCard("register",back)}}
+ if(a==="riv")rivCard(back);else if(a==="pass")passCard(back);else if(a==="del")deleteCard(back);else if(a==="out")accLogout(back)}}
 async function accLogout(back){await accPush().catch(()=>{});try{await api("/api/auth",{action:"logout"})}catch(e){}
  ACC.name="";ACC.dirty=0;accSave();accPill();toast(tt("acc.out"));(back===accountCard?home:back)()}
 // „Soupeři“: bilance proti každému soupeři napříč všemi sériemi výzev (počítá server, GET /api/challenge?vs=1)
@@ -126,7 +126,3 @@ function deleteCard(back){view=()=>deleteCard(back);
  <form class="af" id="af" method="post" action="#" novalidate><input type="text" name="username" autocomplete="username" value="${esc(ACC.name)}" hidden>${fld("ao","password","current-password",tt("acc.oldpass"),PASSX)}
  <p class="aerr" role="alert"></p><div class="row"><button class="btn red" type="submit">${tt("acc.del.go")}</button></div></form><button class="skip back" id="al3" type="button">${tt("acc.back")}</button></div>`,()=>{
   $("al3").onclick=back;formGo($("af"),async()=>{await api("/api/auth",{action:"delete",old:val("ao")});ACC.name="";ACC.link="";ACC.dirty=0;accSave();accPill();toast(tt("acc.deleted"));home()})})}
-// sekce „Účet“ v nastavení
-const accSection=()=>`<div class="accs"><div class="acch">${tt("acc.section")}</div>${accIn()
- ?`<p class="anote"><b>${esc(ACC.name)}</b> · ${tt(accOff?"acc.syncOff":"acc.sync")}</p>${accBtns()}`
- :`<p class="anote">${tt("acc.none")}</p><div class="hlp accb2"><button type="button" class="chip" data-a="in">${tt("acc.login")}</button><button type="button" class="chip" data-a="reg">${tt("acc.register")}</button></div>`}</div>`;
