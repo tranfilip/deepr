@@ -45,7 +45,7 @@ function endHL(){stopT();card.onclick=null;stage.classList.remove("play");const 
  const mk=()=>({title:r0.ch?tt("ch.endTitle",{mode:tt("mode.hl")}):tt("hl.endTitle"),m,prev,runs:h.runs,scores:h.scores,again:()=>startHL(),
   ch:r0.ch,
   stats:[[tt("hl.st.ok"),r0.ok],[tt("hl.st.acc"),tt("pct",{n:acc})],[tt("hl.st.streak"),r0.bestStreak]],
-  body:`<div class="tcap">${tt("hl.legend")} ${[1,2,3,4].map(l=>`<i class="lg" style="color:${LVC[l]}">●</i> ${LANG==="de"?LVN(l):LVN(l).toLocaleLowerCase(LOCALE[LANG])}`).join(" ")} · ✕ ${tt("hl.wrong")}</div><div class="chips">${rs.map((x,i)=>chip(i,x.ok?LVC[x.lv]:"",x.ok?"✓":"✕",LVN(x.lv))).join("")}</div>`});
+  body:""});
  endCard(Object.assign(mk(),{mk}))}
 addEventListener("keydown",e=>{if(!run||run.mode!=="hl"||!stage.classList.contains("play")||stage.classList.contains("intro")||e.metaKey||e.ctrlKey||e.altKey)return;
  if(advT&&(e.key==="Enter"||e.key===" ")){e.preventDefault();advHL();return}

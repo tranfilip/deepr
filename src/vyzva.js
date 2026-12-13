@@ -185,7 +185,7 @@ function chResUpd(){const c=CHS;if(!c)return;const se=$("cser");if(se){const h=c
 // výsledky bez odehrané hry v tomto zařízení (znovu otevřený kód, už odehraná výzva)
 function chResults(){const c=CHS;if(!c)return;view=chResults;menuBase();document.body.classList.add("chal");
  const me=chRows().find(x=>x.me)||{d:0};
- swap(`<div class="end chend"><div class="qn">${esc(tt("ch.endTitle",{mode:tt("mode."+c.m)}))}</div><div class="big">${fmt(me.d)}</div><div class="zone" id="cpl">${chPlace()}</div>${chEndBody()}${chEndBtns()}</div>`,()=>{chEndWire();chPoll()})}
+ swap(`<div class="end chend"><div class="qn">${esc(tt("ch.endTitle",{mode:tt("mode."+c.m)}))}</div><div class="big">${fmt(me.d)}</div><div class="place" id="cpl">${chPlace()}</div>${chEndBody()}${chEndBtns()}</div>`,()=>{chEndWire();chPoll()})}
 const chEndBody=()=>`<div id="cser">${chSerEnd()}</div><div id="ctab">${chTable()}</div>`;
 const chEndBtns=()=>`<div class="row"><button class="btn gold" id="cr" type="button">${tt(CHS.st.rm&&!CHS.myRm?"ch.rmJoin":"ch.rematch")}</button><button class="btn g" id="chm" type="button">${tt("ch.home")}</button></div>`;
 function chEndWire(){$("cr").onclick=chRematch;$("chm").onclick=home}
