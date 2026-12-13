@@ -211,8 +211,6 @@ function farScenery(t,yFar,sY){if(Q<1)return;const S2=sceneSprites(),a=Math.max(
 const TOP_PLAIN=5980,trenchGap=d=>W*Math.max(.34,.62-(d-6000)/5000*.28);
 const wallNoise=(d,s)=>Math.sin(d/90+s*3)*14+Math.sin(d/230+s)*22+Math.sin(d/37+s*7)*5;
 let WG2=null,WG2K="";
-// popisky zón v hlubině (hranice z ZONES, název v jazyce hry; text se při změně jazyka přepočítá)
-let ZB=[];const zbBuild=()=>{ZB=ZONES.slice(1).map((b,i)=>[b,tt("zone."+(i+1)).toLocaleUpperCase(LOCALE[LANG])+" · "+nf(b)+" m"])};zbBuild();
 let toldWreck=false;
 function scenery(t,yOf,sY){const mp=H/900,vis=(a,b)=>yOf(b)>-40&&yOf(a)<H+40,S2=sceneSprites(),dI=(s,x,y)=>cx.drawImage(s,x,y,s._w,s._h);
  const under=y=>y>sY+6; // nic se nekreslí nad hladinou
@@ -250,10 +248,9 @@ function scenery(t,yOf,sY){const mp=H/900,vis=(a,b)=>yOf(b)>-40&&yOf(a)<H+40,S2=
    cx.restore()}
   // život na pláni: jen u horní hrany příkopu
   if(yp>-30&&yp<H+30)plainLife(t,yp)}}
-/* po tmě (kreslí se přes ztmavení hlubiny): popisky zón, čelovka, světélkující žilky ve stěnách za Mariánským příkopem */
+/* po tmě (kreslí se přes ztmavení hlubiny): čelovka, světélkující žilky ve stěnách za Mariánským příkopem */
 let LAMPS=null;
 function afterDark(t,deep,swim,hx,hy,yOf,sY){
- for(const[b,n]of ZB){const y=yOf(b);if(y<0||y>H||y<sY+30)continue;cx.fillStyle="rgba(255,255,255,.07)";cx.fillRect(0,y,W,1);cx.font="700 10.5px -apple-system,Inter,sans-serif";cx.textAlign="center";cx.fillStyle="rgba(225,245,255,.42)";cx.fillText(n,W/2,y-9);cx.textAlign="start"}
  if(deep>0&&swim){if(!LAMPS){LAMPS=document.createElement("canvas");LAMPS.width=LAMPS.height=64;const b=LAMPS.getContext("2d"),g=b.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,252,230,1)");g.addColorStop(.18,"rgba(255,246,200,.8)");g.addColorStop(.5,"rgba(255,240,190,.18)");g.addColorStop(1,"rgba(255,240,190,0)");b.fillStyle=g;b.fillRect(0,0,64,64)}
   cx.save();cx.globalCompositeOperation="lighter";const s=22+Math.sin(t/170)*1.2;cx.globalAlpha=Math.min(1,deep*1.6);cx.drawImage(LAMPS,hx-s,hy-s,s*2,s*2);cx.restore()}
  if(depth>10600){const mp=H/900;cx.save();cx.globalCompositeOperation="lighter";cx.fillStyle="#7ff0ff";for(const side of[0,1]){for(let i=0;i<14;i++){const d=Math.floor(depth/60)*60+(i-6)*60;if(d<11000)continue;const y=yOf(d),gp=trenchGap(d),x=side?W*.5+gp/2-wallNoise(d,side)+8:W*.5-gp/2+wallNoise(d,side)-8;
@@ -620,5 +617,5 @@ function fpsMeter(t,js){if(!fpsEl){fpsEl=document.createElement("div");fpsEl.sty
 let hudD=-1;const dmEl=$("dm");
 const MLB=new Map();const mLabel=m=>{let s=MLB.get(m);if(!s){s=nf(m)+" m";MLB.set(m,s)}return s};
 // při změně jazyka: nové popisky hloubky a zón (čísla podle jazyka)
-LANG_HOOKS.push(()=>{MLB.clear();zbBuild();hudD=-1});
+LANG_HOOKS.push(()=>{MLB.clear();hudD=-1});
 function burst(c,n){if(RM)return;const x=card.offsetLeft+card.offsetWidth/2,y=vTop+card.offsetTop+60;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=Math.random()*4+1.5;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,r:Math.random()*2.6+1,l:1,c})}}
