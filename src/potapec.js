@@ -4,7 +4,7 @@
 // Navazuje na src/vykreslovani.js a src/zvirata.js; hlavní smyčku draw spouští až konec tohoto souboru.
 
 /* ---------- vzhled a stav animace ---------- */
-const DSC=1.18; // lokální jednotky postavy → px
+const DSC=1.1; // lokální jednotky postavy → px (pod vodou; původně 1,18 – potápěč je o ~7 % menší)
 const SUIT={s1:"#111922",s2:"#24364a",s3:"#3a5470",acc:"#ff8a6b",blade:"#ff7a55",bcd:"#1a2129",bcd2:"#2f3b48",k:"m"};
 // stav animace: fáze a síla kopu, dech, natočení hlavy, ruce; mění ho diverAnim podle hry, diver ho jen čte (duchové mají vlastní)
 const DV={kp:0,ka:.22,kf:.8,look:0,flare:0,br:.2,fl:0,lastHurt:0,dy:0,dTilt:0,turn:0,hover:0,spr:0,lastTilt:0,emit:0};

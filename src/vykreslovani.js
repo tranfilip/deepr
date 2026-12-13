@@ -284,34 +284,34 @@ let BOATNAME=tt("brand").toLocaleUpperCase(LOCALE[LANG]);LANG_HOOKS.push(()=>{BO
 let BG=null,BGL=0;function boatG(L){if(BGL===L)return BG;BGL=L;const H1=L*.16,g=(a,b,c)=>{const x=cx.createLinearGradient(0,a,0,b);for(const[o,col]of c)x.addColorStop(o,col);return x};
  BG={hull:g(-H1,L*.07,[[0,"#f4fbff"],[.45,"#d6e6ef"],[.62,"#1c3550"],[1,"#0e1f33"]]),cab:g(-H1-L*.17,-H1,[[0,"#ffffff"],[1,"#cfdde6"]]),win:g(-H1-L*.15,-H1-L*.06,[[0,"#e5fdff"],[.4,"#6fd8ef"],[1,"#155d80"]]),
   under:g(0,L*.08,[[0,"rgba(20,120,170,.55)"],[1,"rgba(10,70,120,.75)"]])};return BG}
-/* loď (lokálně: čára vody y=0, záď vlevo); ponořená část prosvítá vodou. Nepohyblivé části jsou předkreslený sprite
-   (boatSprite, nasvícený podle denní doby; mění se jen se změnou velikosti, palety nebo jazyka), v každém snímku se jen
-   natočí podle vln a dokreslí se vlající vlajka a pěna u trupu */
-function boatBody(L){const H1=L*.16,G=boatG(L);
+/* loď (lokálně: čára vody y=0, záď vlevo); ponořená část prosvítá vodou. Na palubě (hiRigid) se boatBody kreslí vektorově
+   rovnou v náklonu (HB); při seskoku a výstupu (hiFree) se natočí předkreslený sprite boatSprite (nasvícený podle denní doby;
+   mění se jen se změnou velikosti, palety nebo jazyka) a dokreslí se vlající vlajka a pěna u trupu */
+function boatBody(L){const H1=L*.16,G=boatG(L),lw=Math.min(1,L/234);
  const hull=()=>{cx.beginPath();cx.moveTo(-L*.5,-H1);cx.lineTo(L*.36,-H1);cx.quadraticCurveTo(L*.5,-H1-L*.02,L*.53,-H1-L*.05);cx.quadraticCurveTo(L*.44,L*.02,L*.3,L*.07);cx.lineTo(-L*.46,L*.07);cx.quadraticCurveTo(-L*.5,L*.03,-L*.5,-H1)};
  // konzole s předním sklem, stožár s vlajkou „potápěč pod vodou“
  cx.fillStyle=G.cab;cx.beginPath();cx.moveTo(-L*.02,-H1);cx.lineTo(L*.03,-H1-L*.17);cx.lineTo(L*.2,-H1-L*.17);cx.lineTo(L*.27,-H1);cx.closePath();cx.fill();
  cx.fillStyle=G.win;cx.beginPath();cx.moveTo(L*.045,-H1-L*.15);cx.lineTo(L*.19,-H1-L*.15);cx.lineTo(L*.23,-H1-L*.06);cx.lineTo(L*.025,-H1-L*.06);cx.closePath();cx.fill();
  cx.fillStyle="rgba(255,255,255,.8)";cx.beginPath();cx.moveTo(L*.06,-H1-L*.145);cx.lineTo(L*.09,-H1-L*.145);cx.lineTo(L*.06,-H1-L*.07);cx.fill();
  cx.fillStyle="#2a3b50";cx.fillRect(L*.03,-H1-L*.185,L*.17,L*.018);
- cx.strokeStyle="#3b4a58";cx.lineWidth=2;cx.beginPath();cx.moveTo(L*.12,-H1-L*.17);cx.lineTo(L*.12,-H1-L*.36);cx.stroke();
+ cx.strokeStyle="#3b4a58";cx.lineWidth=2*lw;cx.beginPath();cx.moveTo(L*.12,-H1-L*.17);cx.lineTo(L*.12,-H1-L*.36);cx.stroke();
  // náhradní láhve v lodi
  cx.fillStyle="#f4cb55";for(const o of[0,.055]){cx.beginPath();cx.roundRect(-L*(.24-o),-H1-L*.1,L*.042,L*.11,L*.02);cx.fill()}cx.fillStyle="#3b3f45";cx.fillRect(-L*.228,-H1-L*.118,L*.018,L*.022);cx.fillRect(-L*.173,-H1-L*.118,L*.018,L*.022);
  // trup: bílý nahoře, tmavé dno, oranžový pruh, okénka
  cx.fillStyle=G.hull;hull();cx.fill();
  cx.fillStyle="#ff8a6b";cx.beginPath();cx.moveTo(-L*.5,-H1*.5);cx.lineTo(L*.47,-H1*.62);cx.lineTo(L*.45,-H1*.44);cx.lineTo(-L*.5,-H1*.32);cx.closePath();cx.fill();
- cx.fillStyle="#2a3b50";cx.fillRect(-L*.5,-H1-2,L*.87,3);
+ cx.fillStyle="#2a3b50";cx.fillRect(-L*.5,-H1-2*lw,L*.87,3*lw);
  cx.fillStyle="rgba(20,50,80,.75)";for(const x of[.1,.18,.26]){cx.beginPath();cx.arc(L*x,-H1*.78,L*.014,0,7);cx.fill()}
- cx.strokeStyle="rgba(255,255,255,.55)";cx.lineWidth=1;cx.beginPath();cx.moveTo(-L*.49,-H1+1.5);cx.lineTo(L*.36,-H1+1.5);cx.stroke();
- cx.strokeStyle="rgba(190,205,215,.9)";cx.lineWidth=1.6;cx.beginPath();cx.moveTo(-L*.36,-H1);cx.lineTo(-L*.36,-H1-L*.07);cx.lineTo(L*.34,-H1-L*.07);cx.lineTo(L*.34,-H1);cx.moveTo(-L*.36,-H1-L*.07);cx.lineTo(-L*.3,-H1-L*.07);cx.stroke();
+ cx.strokeStyle="rgba(255,255,255,.55)";cx.lineWidth=1*lw;cx.beginPath();cx.moveTo(-L*.49,-H1+1.5*lw);cx.lineTo(L*.36,-H1+1.5*lw);cx.stroke();
+ cx.strokeStyle="rgba(190,205,215,.9)";cx.lineWidth=1.6*lw;cx.beginPath();cx.moveTo(-L*.36,-H1);cx.lineTo(-L*.36,-H1-L*.07);cx.lineTo(L*.34,-H1-L*.07);cx.lineTo(L*.34,-H1);cx.moveTo(-L*.36,-H1-L*.07);cx.lineTo(-L*.3,-H1-L*.07);cx.stroke();
  // sloupky zábradlí, záchranný kruh, anténa a jméno lodi
- cx.lineWidth=1.2;cx.beginPath();for(let x=-.24;x<.33;x+=.12){cx.moveTo(L*x,-H1);cx.lineTo(L*x,-H1-L*.07)}cx.stroke();
+ cx.lineWidth=1.2*lw;cx.beginPath();for(let x=-.24;x<.33;x+=.12){cx.moveTo(L*x,-H1);cx.lineTo(L*x,-H1-L*.07)}cx.stroke();
  cx.strokeStyle="#ff6a3d";cx.lineWidth=L*.012;cx.beginPath();cx.arc(-L*.3,-H1-L*.035,L*.026,0,7);cx.stroke();cx.strokeStyle="#fff";cx.beginPath();for(let a=0;a<4;a++){cx.moveTo(-L*.3+Math.cos(a*1.57)*L*.026,-H1-L*.035+Math.sin(a*1.57)*L*.026);cx.arc(-L*.3,-H1-L*.035,L*.026,a*1.57,a*1.57+.45)}cx.stroke();
- cx.strokeStyle="#9fb0bd";cx.lineWidth=1.2;cx.beginPath();cx.moveTo(L*.05,-H1-L*.185);cx.lineTo(L*.02,-H1-L*.42);cx.stroke();cx.fillStyle="#f4f8fb";cx.beginPath();cx.ellipse(L*.17,-H1-L*.198,L*.025,L*.014,0,Math.PI,0);cx.fill();
+ cx.strokeStyle="#9fb0bd";cx.lineWidth=1.2*lw;cx.beginPath();cx.moveTo(L*.05,-H1-L*.185);cx.lineTo(L*.02,-H1-L*.42);cx.stroke();cx.fillStyle="#f4f8fb";cx.beginPath();cx.ellipse(L*.17,-H1-L*.198,L*.025,L*.014,0,Math.PI,0);cx.fill();
  cx.fillStyle="rgba(30,55,80,.85)";cx.font=`800 ${Math.max(7,L*.042)}px -apple-system,Inter,sans-serif`;cx.textBaseline="middle";cx.fillText(BOATNAME,-L*.33,-H1*.72);
  // žebřík na zádi (po něm potápěč vyleze zpátky)
- cx.strokeStyle="#b9c7d1";cx.lineWidth=1.8;cx.beginPath();cx.moveTo(-L*.47,-H1-L*.025);cx.quadraticCurveTo(-L*.53,-H1-L*.03,-L*.53,-H1+L*.01);cx.lineTo(-L*.53,L*.07);cx.stroke();
- cx.lineWidth=1.4;cx.beginPath();for(let y=-H1+L*.03;y<L*.07;y+=L*.03){cx.moveTo(-L*.53,y);cx.lineTo(-L*.555,y)}cx.stroke();
+ cx.strokeStyle="#b9c7d1";cx.lineWidth=1.8*lw;cx.beginPath();cx.moveTo(-L*.47,-H1-L*.025);cx.quadraticCurveTo(-L*.53,-H1-L*.03,-L*.53,-H1+L*.01);cx.lineTo(-L*.53,L*.07);cx.stroke();
+ cx.lineWidth=1.4*lw;cx.beginPath();for(let y=-H1+L*.03;y<L*.07;y+=L*.03){cx.moveTo(-L*.53,y);cx.lineTo(-L*.555,y)}cx.stroke();
  // ponořená část trupu prosvítá vodou
  cx.save();cx.beginPath();cx.rect(-L,0,L*2,L*.2);cx.clip();cx.fillStyle=G.under;hull();cx.fill();cx.restore();
 }
@@ -327,10 +327,13 @@ function boatFlag(t,L){const H1=L*.16,fw=Math.sin(t/260)*2,fw2=Math.sin(t/260+1.
  cx.strokeStyle=tintC("#fff");cx.lineWidth=2.6;cx.beginPath();cx.moveTo(L*.125,-H1-L*.352);cx.lineTo(L*.235,-H1-L*.283+fw);cx.stroke()}
 function hullFoam(t,L){cx.fillStyle=`rgba(255,255,255,${(.45+Math.sin(t/300)*.15)*(.35+.65*DAY.crest)})`;cx.beginPath();cx.ellipse(L*.36,1,L*.07,2.2,0,0,7);cx.ellipse(-L*.48,1,L*.05,1.8,0,0,7);cx.fill()}
 /* místo, kde je na úvodní / koncové obrazovce hladina a jak velká je loď: v prostoru mezi HUD a kartou */
-function deckLayout(){const top=vTop+64,ct=vTop+Math.max(geo().top,150),free=ct-top,L=Math.max(130,Math.min(W*.6,300,free*1.25));
- return{wl:top+Math.max(free*.8,L*.56+8),L,bx:Math.max(L*.62,Math.min(W*.56,W-L*.6))}}
+// loď na hladině: délka L = 0,75 × velikosti, která se vejde mezi horní lištu a kartu (proporce lodi i potápěče stejné),
+// celek (záď s potápěčem až příď) vycentrovaný na střed obrazovky; čára vody wl jako dřív
+const BOAT_K=.75;
+function deckLayout(){const top=vTop+64,ct=vTop+Math.max(geo().top,150),free=ct-top,L0=Math.max(130,Math.min(W*.6,300,free*1.25)),L=L0*BOAT_K;
+ return{wl:top+Math.max(free*.8,L0*.56+8),L,bx:W/2}}
 function seat(t){const H1=S.L*.16,[a,b]=rot2(-S.L*.455,-H1-1,S.r);return{x:S.bx+a,y:S.by+b,rot:-Math.PI/2+S.r+Math.sin(t/1900)*.03}}
-function fromHip(hx,hy,rot,sc){const k=1.18*sc,[a,b]=rot2(-17*k,k,rot);return[hx-a,hy-b]}
+function fromHip(hx,hy,rot,sc){const k=DSC*sc,[a,b]=rot2(-17*k,k,rot);return[hx-a,hy-b]}
 const SEAT_P=t=>({leg:1,tuck:0,neck:1.4+Math.sin(t/2600)*.15,hand:0,kk:0});
 /* převal: poloha středu těla vůči hladině během pádu (u = 0–1) */
 function fallPose(u,t){const s=S.h0,rot=S.r0-Math.PI*.95*u**1.7,hx=s[0]-S.L*.16*u*u*(3-2*u),hy=s[1]+(22-s[1])*u*u;const[x,y]=fromHip(hx,hy,rot,S.sc0);return{x,y,rot}}
@@ -364,7 +367,7 @@ function beginAscent(){if(RM){S.m="deck";depth=target=0;S.co=null;S.snap=1;retur
 /* jeden snímek scény: kamera, loď, póza potápěče; vrací y hladiny na obrazovce */
 function sceneStep(t,dt,dxp,dyp,tilt){if(S.m!=="roll")S.lay=deckLayout();const lay=S.lay,k=S.snap>0||S.co===null?1:Math.min(1,dt/280);if(S.snap>0)S.snap--;
  if(S.m!=="roll"){S.L+=(lay.L-S.L)*k;S.bx+=(lay.bx-S.bx)*k}
- const coHome=lay.wl-(vTop-70);S.band=Math.max(26,Math.min(64,H*.07));S.sc0=S.L/300*.86;
+ const coHome=lay.wl-(vTop-70);S.band=Math.max(26,Math.min(64,H*.07));S.sc0=S.L/300*.86*1.18/DSC;
  if(S.m==="roll"||S.m==="surf")S.e+=dt*S.sp;const e=S.e;
  if(S.m==="deck")S.co=S.co===null?coHome:S.co+(coHome-S.co)*k;
  else if(S.m==="roll")S.co=S.co0*(1-eIO(seg(e,RL.cam0,RL.cam1)));
@@ -442,8 +445,9 @@ function deckDiver(t,R,tn){const C=deckDiverCache(t,R,tn);cx.save();cx.translate
    Plátna se přes CSS nikdy neotáčí ani neškálují: leží na celých fyzických pixelech (posun jen po násobcích 1/DPR, velikost
    = počet pixelů / DPR), takže je prohlížeč skládá 1:1 bez převzorkování. (Natočená plátna přes CSS rotate skládá iOS Safari
    rozmazaně.) Náklon a houpání se kreslí přímo do plátna ze stejných S.bx, S.by, S.r a sY jako hlavní scéna.
-   - na palubě (úvod, konec hry) – hiRigid: #deck je jen v ohraničení natočené lodi a obsahuje předkreslený sprite lodi
-     (boatSprite v DPR displeje) s vlajkou a světly lodi a sedícího potápěče (mezivrstva HDC v souřadnicích lodi, 10× za s).
+   - na palubě (úvod, konec hry) – hiRigid: #deck je jen v ohraničení natočené lodi. Loď se při celém překreslení kreslí
+     vektorově rovnou v aktuálním náklonu do mřížky displeje (HB), sedící potápěč také (HDC, 10× za s); do #deck se obě bitmapy
+     jen kopírují 1:1 na celé pixely, nikdy se neotáčí, nezvětšují ani neposouvají o zlomek pixelu (to by hrany rozmazalo).
      Aby se v každém snímku nepřekreslovala celá natočená loď, celé plátno se nakreslí znovu jen tehdy, když se náklon změní
      o víc než 1,5 fyzického pixelu na okraji lodi (na pomalém zařízení úměrně delším snímkům); mezi tím se plátno jen posouvá s lodí po celých fyzických pixelech
      (odchylka nejvýš půl pixelu displeje) a překreslí se jen obdélník vlající vlajky a 10× za s oblast potápěče.
@@ -451,75 +455,92 @@ function deckDiver(t,R,tn){const C=deckDiverCache(t,R,tn);cx.save();cx.translate
    - při seskoku, výstupu na loď a šplouchnutí (potápěč se pohybuje vůči lodi) – hiFree: #deck je pás přes celou šířku kolem
      hladiny překreslovaný v každém snímku (loď, potápěč, pěna, koruna a kapky).
    Pod hladinou (sY ≤ -90) jsou plátna skrytá a nekreslí se. */
-const HC=$("deck"),HCX=HC.getContext("2d"),HW=$("deckw"),HWX=HW.getContext("2d"),HDC=document.createElement("canvas"),HDX=HDC.getContext("2d"),
- HI={on:false,rig:false,d:1,x:0,y:NaN,h:0,px:0,py:0,tf:"",r:0,bx:0,by:0,rk:"",dt:-1e9,dk:"",ox:0,oy:0,dx:0,dy:0,nt:false,wtf:""};sbkCtx(HCX);sbkCtx(HWX);sbkCtx(HDX);
+const HC=$("deck"),HCX=HC.getContext("2d"),HW=$("deckw"),HWX=HW.getContext("2d"),HDC=document.createElement("canvas"),HDX=HDC.getContext("2d"),HB=document.createElement("canvas"),HBX=HB.getContext("2d"),
+ HI={fk:0,dw:0,dh:0,ax:0,ay:0,dk:"",on:false,rig:false,d:1,x:0,y:NaN,h:0,px:0,py:0,tf:"",r:0,bx:0,by:0,rk:"",dt:-1e9,dx:0,dy:0,nt:false,wtf:""};sbkCtx(HCX);sbkCtx(HWX);sbkCtx(HDX);sbkCtx(HBX);
 const hiShow=(c,v)=>{c.style.visibility=v?"visible":"hidden"};
 function hiBegin(on,sY,t){if(!on){if(HI.on){HI.on=false;hiShow(HC,0);hiShow(HW,0)}return}
  if(!HI.on){HI.on=true;hiShow(HC,1)}
  const rig=S.m==="deck"&&!drops.length&&!crown&&!foam.length,d=hiDpr();
- if(rig!==HI.rig){HI.rig=rig;hiShow(HW,rig);HI.y=NaN;HI.rk="";HI.dk=""}
+ if(rig!==HI.rig){HI.rig=rig;hiShow(HW,rig);HI.y=NaN;HI.rk=""}
  rig?hiRigid(t,d,S.L,sY):hiFree(sY,d,S.L)}
 /* skutečné měřítko ostrých vrstev = fyzické pixely na CSS pixel: devicePixelRatio × měřítko stránky (visualViewport.scale), když
    je stránka oddálená (< 1), nejvýš 3. Plátna, sprite lodi (klíč BSP.k) i potápěč (HDC) se kreslí v tomto měřítku a při jeho změně
    (otočení, změna velikosti, jiný displej, oddálení stránky) se samy přestaví – hiBegin ho čte v každém snímku. */
 function hiDpr(){const s=vv&&vv.scale>0&&vv.scale<1?vv.scale:1;return Math.min(3,Math.round((devicePixelRatio||1)*s*1000)/1000)}
 // nápis na lodi: po načtení písem se sprite lodi jednou přestaví (kdyby se nejdřív nakreslil náhradním písmem)
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{BSP.k=""}).catch(()=>{});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{BSP.k="";HI.fk++}).catch(()=>{});
 // kreslení na ostrou vrstvu stejným kódem jako na hlavní plátno (cx, DPR a posun vrstvy BX/BY se dočasně přepnou)
 function onHi(c,X,Y,fn){const c0=cx,d0=DPR,bx=BX,by=BY;cx=c;DPR=HI.d;BX=X;BY=Y;try{fn()}finally{cx=c0;DPR=d0;BX=bx;BY=by}}
 const hiMove=(X,Y)=>{const tf=`translate3d(${X}px,${Y}px,0)`;if(tf!==HI.tf){HI.tf=tf;HC.style.transform=tf}};
 // umístění #deck na obdélník x, y, w×h (CSS px): levý horní roh na celém fyzickém pixelu, plátno se zvětší jen při potřebě
 // (se zásobou, ať se při houpání nealokuje), vyčistí se a nastaví se transformace do souřadnic obrazovky
 function hiPlace(d,x,y,w,h){const px=Math.floor(x*d),py=Math.floor(y*d),cw=Math.ceil((x+w)*d)-px,ch=Math.ceil((y+h)*d)-py,m=Math.ceil(8*d);
- if(HI.d!==d||cw>HC.width||ch>HC.height||cw<HC.width-4*m||ch<HC.height-4*m){HI.d=d;HC.width=cw+m;HC.height=ch+m;HC.style.width=HC.width/d+"px";HC.style.height=HC.height/d+"px"}
+ if(HI.d!==d||cw>HC.width||ch>HC.height||cw<HC.width-4*m||ch<HC.height-4*m){HI.d=d;hiSize(HC,d,cw+m,ch+m)}
  HI.px=px;HI.py=py;HI.x=px/d;HI.y=py/d;HI.h=h;hiMove(HI.x,HI.y);
  HCX.setTransform(1,0,0,1,0,0);HCX.globalCompositeOperation="source-over";HCX.globalAlpha=1;HCX.clearRect(0,0,HC.width,HC.height);HCX.setTransform(d,0,0,d,-px,-py)}
+// velikost ostrého plátna: aspoň w × h fyzických pixelů, CSS velikost v celých px a bitmapa = CSS × d (při celém DPR přesně),
+// takže se plátno skládá 1:1 (zlomková CSS velikost se zaokrouhlí na 1/64 px a celé plátno by se převzorkovalo = rozmazalo)
+function hiSize(c,d,w,h){const cw=Math.ceil(w/d),ch=Math.ceil(h/d);c.width=Math.round(cw*d);c.height=Math.round(ch*d);c.style.width=cw+"px";c.style.height=ch+"px"}
 function hiFree(sY,d,L){const up=Math.ceil(Math.max(L*.72,120)+6);hiPlace(d,0,sY-up,W,up+Math.ceil(Math.max(L*.24+10,160)))}
 // obdélník v souřadnicích lodi natočený o r kolem (bx, by) → ohraničení na obrazovce [x0, y0, x1, y1]
 function hiBox(u0,v0,u1,v1,bx,by,r){const c=Math.cos(r),s=Math.sin(r);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const u of[u0,u1])for(const v of[v0,v1]){const x=bx+u*c-v*s,y=by+u*s+v*c;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return[x0,y0,x1,y1]}
-function hiRigid(t,d,L,sY){const d0=DPR;DPR=d;const B=boatSprite(L);DPR=d0;const upd=hiDiver(t,d,L,B),rk=BSP.k+"|"+HDC.width+"|"+HDC.height;
- if(HI.rk!==rk||Math.abs(S.r-HI.r)*L*.65*d>1.5*Math.max(1,frameAvg/16.7)){
-  // celé plátno: loď natočená o aktuální náklon (ohraničení spritu s okrajem)
-  HI.rk=rk;HI.r=S.r;HI.bx=S.bx;HI.by=S.by;const[x0,y0,x1,y1]=hiBox(-L*.62-2,-L*.64-2,-L*.62+B._w+2,-L*.64+B._h+2,S.bx,S.by,S.r);
-  hiPlace(d,x0,y0,x1-x0,y1-y0);hiPaint(t,d,L,B,null)}
- else{// jinak se plátno jen posune s lodí po celých fyzických pixelech; potápěč po obnovení (ve dne jen jeho obdélník)
+function hiRigid(t,d,L,sY){const bk=Math.round(L*2)+"|"+DAY.k+"|"+d+"|"+BOATNAME+"|"+HI.fk+"|"+S.sc0;
+ if(HI.rk!==bk||Math.abs(S.r-HI.r)*L*.65*d>1.5*Math.max(1,frameAvg/16.7)){
+  // celé plátno: loď natočená o aktuální náklon, nakreslená vektorově přímo do mřížky displeje (HB), potápěč v témže náklonu (HDC)
+  HI.rk=bk;HI.r=S.r;HI.bx=S.bx;HI.by=S.by;const[x0,y0,x1,y1]=hiBox(-L*.62-2,-L*.64-2,L*.62+2,L*.2+2,S.bx,S.by,S.r);
+  hiPlace(d,x0,y0,x1-x0,y1-y0);hiBase(d,L);if(!hiDiver(t,d,L))hiDvAt(L);hiPaint(t,d,L,null)}
+ else{// jinak se plátno jen posune s lodí po celých fyzických pixelech; potápěč po obnovení (jen jeho obdélník)
   hiMove((HI.px+Math.round((S.bx-HI.bx)*d))/d,(HI.py+Math.round((S.by-HI.by)*d))/d);
-  if(upd)hiPaint(t,d,L,B,hiBox((HI.dx-HI.ox)/d,(HI.dy-HI.oy)/d,(HI.dx-HI.ox+HDC.width)/d,(HI.dy-HI.oy+HDC.height)/d,HI.bx,HI.by,HI.r))}
+  if(hiDiver(t,d,L))hiPaint(t,d,L,[HI.dx,HI.dy,HI.dx+HI.dw,HI.dy+HI.dh])}
  // vlající vlajka: v každém snímku jen její obdélník
- hiPaint(t,d,L,B,hiBox(L*.12-4,-L*.52-6,L*.24+4,-L*.435+6,HI.bx,HI.by,HI.r));
+ const[f0,g0,f1,g1]=hiBox(L*.12-4,-L*.52-6,L*.24+4,-L*.435+6,HI.bx,HI.by,HI.r);
+ hiPaint(t,d,L,[Math.floor(f0*d)-HI.px-1,Math.floor(g0*d)-HI.py-1,Math.ceil(f1*d)-HI.px+1,Math.ceil(g1*d)-HI.py+1]);
  // pěna u trupu, pěna a odlesky světel na vodě: tenký pás kolem čáry vody nad lodí, v každém snímku přesně podle vln
  const wx=Math.floor((S.bx-L*.66-12)*d),wy=Math.floor((sY-L*.04-14)*d),ww=Math.ceil((S.bx+L*.66+12)*d)-wx,wh=Math.ceil((sY+28)*d)-wy;
- if(ww>HW.width||wh>HW.height||ww<HW.width-30*d||wh<HW.height-20*d){HW.width=ww+Math.ceil(6*d);HW.height=wh+Math.ceil(4*d);HW.style.width=HW.width/d+"px";HW.style.height=HW.height/d+"px";HI.wtf=""}
+ if(ww>HW.width||wh>HW.height||ww<HW.width-30*d||wh<HW.height-20*d){hiSize(HW,d,ww+6*d,wh+4*d);HI.wtf=""}
  const wt=`translate3d(${wx/d}px,${wy/d}px,0)`;if(wt!==HI.wtf){HI.wtf=wt;HW.style.transform=wt}
  HWX.setTransform(1,0,0,1,0,0);HWX.globalCompositeOperation="source-over";HWX.globalAlpha=1;HWX.clearRect(0,0,HW.width,HW.height);HWX.setTransform(d,0,0,d,-wx,-wy);
  onHi(HWX,-wx/d,-wy/d,()=>{cx.save();cx.translate(S.bx,S.by);cx.rotate(S.r);hullFoam(t,L);cx.restore();deckWater(t,sY);lightsOnWater(t,sY)})}
-// překreslení #deck (celé, nebo jen obdélníku b na obrazovce): sprite lodi, vlajka a potápěč se světly (HDC) v poloze a náklonu
-// z posledního celého překreslení
-function hiPaint(t,d,L,B,b){HCX.save();
- if(b){const x=Math.floor(b[0]*d)-HI.px-1,y=Math.floor(b[1]*d)-HI.py-1,w=Math.ceil(b[2]*d)-HI.px+1-x,h=Math.ceil(b[3]*d)-HI.py+1-y;
-  HCX.setTransform(1,0,0,1,0,0);HCX.beginPath();HCX.rect(x,y,w,h);HCX.clip();HCX.clearRect(x,y,w,h)}
- HCX.setTransform(d,0,0,d,-HI.px,-HI.py);
- onHi(HCX,-HI.x,-HI.y,()=>{cx.translate(HI.bx,HI.by);cx.rotate(HI.r);cx.drawImage(B,-L*.62,-L*.64,B._w,B._h);boatFlag(t,L);boatLamps(t,L,true);cx.drawImage(HDC,(HI.dx-HI.ox)/d,(HI.dy-HI.oy)/d,HDC.width/d,HDC.height/d)});
+// HB = natočená loď bez vlajky a potápěče v pixelech #deck (stejná velikost, mřížka 1:1): kreslí se vektorově jen při celém
+// překreslení, částečná překreslení (vlajka, potápěč) z ní jen kopírují pixely 1:1 – nic se nepřevzorkovává ani nezvětšuje
+function hiBase(d,L){if(HB.width!==HC.width||HB.height!==HC.height){HB.width=HC.width;HB.height=HC.height}
+ HBX.setTransform(1,0,0,1,0,0);HBX.globalCompositeOperation="source-over";HBX.globalAlpha=1;HBX.clearRect(0,0,HB.width,HB.height);HBX.setTransform(d,0,0,d,-HI.px,-HI.py);
+ onHi(HBX,-HI.x,-HI.y,()=>{cx.save();cx.translate(HI.bx,HI.by);cx.rotate(HI.r);boatBody(L);cx.restore()});
+ const tn=DAY.P.t;if(tn[3]>.02){HBX.setTransform(1,0,0,1,0,0);HBX.globalCompositeOperation="source-atop";HBX.globalAlpha=tn[3];HBX.fillStyle=rgbA(tn,1);HBX.fillRect(0,0,HB.width,HB.height);HBX.globalCompositeOperation="source-over";HBX.globalAlpha=1}}
+// překreslení #deck (celé, nebo jen obdélníku b = [x0, y0, x1, y1] ve fyzických pixelech plátna): loď z HB, vlajka a světla
+// vektorově v náklonu z posledního celého překreslení, potápěč z HDC – obě bitmapy na celých pixelech 1:1
+function hiPaint(t,d,L,b){HCX.save();HCX.setTransform(1,0,0,1,0,0);HCX.imageSmoothingEnabled=false; // kopie 1:1 bez vyhlazování
+ if(b){const x=Math.max(0,b[0]),y=Math.max(0,b[1]),w=Math.min(HC.width,b[2])-x,h=Math.min(HC.height,b[3])-y;if(w<=0||h<=0){HCX.restore();return}
+  HCX.beginPath();HCX.rect(x,y,w,h);HCX.clip();HCX.clearRect(x,y,w,h);HCX.drawImage(HB,x,y,w,h,x,y,w,h)}
+ else{HCX.clearRect(0,0,HC.width,HC.height);HCX.drawImage(HB,0,0)}
+ HCX.setTransform(d,0,0,d,-HI.px,-HI.py);HCX.imageSmoothingEnabled=true; // záře světel jsou zvětšené měkké sprity
+ onHi(HCX,-HI.x,-HI.y,()=>{cx.translate(HI.bx,HI.by);cx.rotate(HI.r);boatFlag(t,L);boatLamps(t,L,true)});
+ HCX.setTransform(1,0,0,1,0,0);HCX.imageSmoothingEnabled=false;HCX.drawImage(HDC,0,0,HI.dw,HI.dh,HI.dx,HI.dy,HI.dw,HI.dh);
  HCX.restore()}
-/* sedící potápěč (nasvícený podle denní doby) se záďovým světlem a čelovkou v souřadnicích lodi bez náklonu (HDC), 10× za
-   sekundu (pomalé pohupování a dech); jen v obdélníku kolem potápěče, večer a v noci i s kuželem čelovky. HI.ox, HI.oy = počátek
-   lodi (čára vody, střed) v pixelech obdélníku spritu s okrajem, HI.dx, HI.dy = levý horní roh HDC v něm (celé pixely).
-   Vrací, zda se obnovil. */
-function hiDiver(t,d,L,B){const night=DAY.lights>.02||DAY.lamp>.02,dk=DAY.k+"|"+S.sc0+"|"+BSP.k+"|"+night,L1=L*.16,sc=S.sc0;
- if(HI.dk!==dk){HI.dk=dk;HI.nt=night;const ox=HI.ox=Math.ceil(10*d)+L*.62*d,oy=HI.oy=Math.ceil(6*d)+L*.64*d;
-  let u0=-L*.56-6,v0=-L*.38-6,u1=-L*.23+6,v1=L*.02+6;
-  if(night){const rot=-Math.PI/2,[x,y]=fromHip(-L*.455,-L1-1,rot,sc),[lx,ly]=lampAt({x,y,sc,rot,P:SEAT_P(0)});
-   u0=Math.min(u0,lx-14,-L*.51-2);v0=Math.min(v0,ly-42,-L*.28-2);u1=Math.max(u1,lx+78);v1=Math.max(v1,ly+42)}
-  const dx=HI.dx=Math.floor(ox+u0*d),dy=HI.dy=Math.floor(oy+v0*d),w=Math.ceil(ox+u1*d)-dx,h=Math.ceil(oy+v1*d)-dy;
-  if(HDC.width!==w||HDC.height!==h){HDC.width=w;HDC.height=h}HI.dt=-1e9}
- if(t-HI.dt<=100&&t>=HI.dt)return false;HI.dt=t;const qx=HI.ox-HI.dx,qy=HI.oy-HI.dy;
- HDX.setTransform(1,0,0,1,0,0);HDX.globalCompositeOperation="source-over";HDX.globalAlpha=1;HDX.clearRect(0,0,HDC.width,HDC.height);HDX.setTransform(d,0,0,d,qx,qy);
- // potápěč, přes jeho pixely nasvícení podle denní doby, záďové světlo pod potápěče a čelovka
+/* sedící potápěč (nasvícený podle denní doby) se záďovým světlem a čelovkou, 10× za sekundu (pomalé pohupování a dech):
+   kreslí se vektorově rovnou v náklonu lodi do HDC, jehož pixely leží na mřížce #deck (HI.dx, HI.dy = levý horní roh
+   v pixelech #deck, HI.dw × HI.dh = použitá část), takže se do #deck jen kopíruje 1:1. Při celém překreslení lodi mezi
+   obnoveními se HDC jen posune s místem sedu po celých pixelech (hiDvAt; náklon se do další obnovy liší o setiny stupně).
+   Jen obdélník kolem potápěče, večer a v noci i s kuželem čelovky. Vrací, zda se obnovil. */
+// místo sedu na zádi ve fyzických pixelech obrazovky při aktuální poloze a náklonu #deck
+const hiSeat=(L,d)=>{const[a,b]=rot2(-L*.455,-L*.16,HI.r);return[(HI.bx+a)*d,(HI.by+b)*d]};
+function hiDvAt(L){const d=HI.d,[x,y]=hiSeat(L,d);HI.dx=Math.round(HI.ax+x)-HI.px;HI.dy=Math.round(HI.ay+y)-HI.py}
+function hiDiver(t,d,L){const night=DAY.lights>.02||DAY.lamp>.02,L1=L*.16,sc=S.sc0,dk=HI.rk+"|"+night;
+ if(HI.dk===dk&&t-HI.dt<=100&&t>=HI.dt)return false;HI.dt=t;HI.dk=dk;
+ let u0=-L*.56-6,v0=-L*.38-6,u1=-L*.23+6,v1=L*.02+6;
+ if(night){const rot=-Math.PI/2,[x,y]=fromHip(-L*.455,-L1-1,rot,sc),[lx,ly]=lampAt({x,y,sc,rot,P:SEAT_P(0)});
+  u0=Math.min(u0,lx-14,-L*.51-2);v0=Math.min(v0,ly-42,-L*.28-2);u1=Math.max(u1,lx+78);v1=Math.max(v1,ly+42)}
+ const[X0,Y0,X1,Y1]=hiBox(u0,v0,u1,v1,HI.bx,HI.by,HI.r),dx=HI.dx=Math.floor(X0*d)-HI.px,dy=HI.dy=Math.floor(Y0*d)-HI.py,w=HI.dw=Math.ceil(X1*d)-HI.px-dx,h=HI.dh=Math.ceil(Y1*d)-HI.py-dy;
+ {const[sx,sy]=hiSeat(L,d);HI.ax=HI.px+dx-sx;HI.ay=HI.py+dy-sy} // levý horní roh HDC vůči místu sedu (pro hiDvAt)
+ if(w>HDC.width||h>HDC.height||w<HDC.width-60*d||h<HDC.height-60*d){HDC.width=w+Math.ceil(10*d);HDC.height=h+Math.ceil(10*d)} // se zásobou, ať se při houpání nealokuje
+ HDX.setTransform(1,0,0,1,0,0);HDX.globalCompositeOperation="source-over";HDX.globalAlpha=1;HDX.clearRect(0,0,HDC.width,HDC.height);HDX.setTransform(d,0,0,d,-(HI.px+dx),-(HI.py+dy));
+ // potápěč, přes jeho pixely nasvícení podle denní doby, záďové světlo pod potápěče a čelovka (vše v souřadnicích lodi)
  const rot=-Math.PI/2+Math.sin(t/1900)*.03,[x,y]=fromHip(-L*.455,-L1-1,rot,sc),P=SEAT_P(t),tn=DAY.P.t[3];
- onHi(HDX,qx/d,qy/d,()=>{cx.save();cx.translate(x,y);cx.scale(sc,sc);diver(0,0,t,rot,P);cx.restore();
-  if(tn>.02){cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation="source-atop";cx.globalAlpha=tn;cx.fillStyle=skySprites().tint;cx.fillRect(0,0,HDC.width,HDC.height);cx.restore()}
-  sternLight(L,true);if(DAY.lamp>.02){const[lx,ly,la]=lampAt({x,y,sc,rot,P});deckLamp(t,lx,ly,la,DAY.lamp)}});
+ onHi(HDX,-(HI.px+dx)/d,-(HI.py+dy)/d,()=>{cx.save();cx.translate(HI.bx,HI.by);cx.rotate(HI.r);
+  cx.save();cx.translate(x,y);cx.scale(sc,sc);diver(0,0,t,rot,P);cx.restore();
+  if(tn>.02){cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation="source-atop";cx.globalAlpha=tn;cx.fillStyle=skySprites().tint;cx.fillRect(0,0,w,h);cx.restore()}
+  sternLight(L,true);if(DAY.lamp>.02){const[lx,ly,la]=lampAt({x,y,sc,rot,P});deckLamp(t,lx,ly,la,DAY.lamp)}cx.restore()});
  return true}
 // kreslí se potápěč na ostrou vrstvu? (vejde se i s okrajem vrstvy lit celý do pásu; na palubě je vždy na ní)
 function dvOnHi(dv,dyp){if(!HI.on)return false;if(HI.rig)return true;const y=dv?dv.y:dyp,R=130*(dv?dv.sc:1);return y-R>=HI.y&&y+R<=HI.y+HI.h}
