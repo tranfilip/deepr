@@ -95,9 +95,9 @@ function submitEst(timeout){const a=$("a");if(!a||busy||!run||run.mode!=="est")r
  if(!timeout&&!(g>0)){$("h").textContent=tt("est.bad");const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");try{a.focus({preventScroll:true})}catch(e){}return}
  busy=true;stopT();estMulReset();const q=run.q,s=estScore(g,q.v),T=ESTT[s.k];run.pts+=s.m;run.res.push({q,g,s});if(run.ch)chAnswer(s.k<=1,run.pts,0);if(run.dl)dlAnswer();
  if(s.m){setDepth(run.pts);burst(T.c,Math.max(4,6+(3-s.k)*12));buzz(s.k<=1?[15,30,15]:12)}else{ouch();const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")}
- run.paint=()=>{const pn=$("pn");pn.className="panel res";pn.onclick=advEst;pn.innerHTML=`<div><div class="tier" style="color:${T.c};text-shadow:0 0 30px ${T.c}77">${T.n}</div>
- <div class="sub">${tt("est.actual",{v:esc(withU(q.v,q.u))})}</div>
- <div class="sub">${g>0?tt("est.yours",{g:esc(fmtNum(g)),d:esc(estDiff(g,q.v))}):tt("est.time")} · <b>+${fmt(s.m)}</b></div>${gauge(g,q.v,T.c)}${q.note?`<div class="src">${esc(q.note)}</div>`:""}</div>`};run.paint();
+ run.paint=()=>{const pn=$("pn");pn.className="panel res";pn.onclick=advEst;pn.innerHTML=`<div class="eres"><div class="tier" style="color:${T.c};text-shadow:0 0 24px ${T.c}66">${T.n}</div>
+ <div class="gain" style="color:${T.c}">+${fmt(s.m)}</div>
+ <div class="sub">${tt("est.actual",{v:esc(withU(q.v,q.u))})} · ${g>0?tt("est.yours",{g:esc(fmtNum(g))}):tt("est.time")}</div>${q.note?`<div class="src">${esc(q.note)}</div>`:""}</div>`};run.paint();
  $("f").classList.add("dim");$("mu").style.visibility="hidden";$("h").textContent="";
  try{a.focus({preventScroll:true})}catch(e){}
  clearTimeout(advT);advT=setTimeout(advEst,5500)}
