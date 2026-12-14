@@ -14,5 +14,8 @@ if (order.some((x, i) => i && x < order[i - 1])) { fail++; console.log("✗ poř
 try { new Function(readFileSync(root + "admin/admin.js", "utf8")); } catch (e) { fail++; console.log("✗ admin/admin.js: " + e.message); }
 for (const f of ["index.html", ...FILES]) if (/\/admin\b|api\/admin/.test(readFileSync(root + f, "utf8"))) { fail++; console.log(`✗ ${f} odkazuje na /admin`); }
 if (!/noindex/.test(readFileSync(root + "admin/index.html", "utf8"))) { fail++; console.log("✗ admin/index.html bez noindex"); }
+// žádná emoji v UI ani v datech (ikony jsou vlastní SVG, např. plamen série FLAME v src/ui.js)
+const EMOJI = /\p{Extended_Pictographic}/u;
+for (const f of ["index.html", "styles.css", "manifest.webmanifest", ...FILES]) readFileSync(root + f, "utf8").split("\n").forEach((l, i) => { const m = l.match(EMOJI); if (m) { fail++; console.log(`✗ ${f}:${i + 1} obsahuje emoji ${m[0]}`); } });
 console.log(fail ? `${fail} chyb syntaxe` : "Syntaxe skriptů v pořádku");
 process.exit(fail ? 1 : 0);

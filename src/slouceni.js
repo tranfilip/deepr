@@ -40,7 +40,7 @@ const SYNC=(()=>{
   for(const m of[map,"pl"])if(s[m])for(const id in s[m])s[m][id]+=n;s.seq+=n;if(s[round])s[round]+=n}return d}
  // jen změny od posledního odeslání (paměť otázek s pozdějším číslem); rekordy, počty a výsledky vždy celé (jsou malé)
  function delta(d,since){d=clean(d);for(const[k,maps]of[["hl",["il","pl"]],["est",["ql"]]]){const n=I(since&&since[k]);if(!n)continue;for(const m of maps){const o={};for(const id in d[k][m])if(d[k][m][id]>n)o[id]=d[k][m][id];d[k][m]=o}}return d}
- /* paměť režimů ve hře (ms z loadModes) ↔ data účtu. runs = součet her přes zařízení (rb), hry bez zařízení se připíší tomuto;
+ /* paměť režimů ve hře (ms z loadModes) a data účtu (oběma směry). runs = součet her přes zařízení (rb), hry bez zařízení se připíší tomuto;
     výsledky posledních her mají časy v st (stejné pořadí jako scores). */
  function fromLocal(ms,dev,extra){const out={v:1};
   for(const[k,map,round]of[["hl","il","xc"],["est","ql","cyc"]]){const o=ms[k]||{},rb=Object.assign({},obj(o.rb)?o.rb:{}),sum=Object.values(rb).reduce((a,b)=>a+N(b),0),un=Math.round(N(o.runs)-sum);
