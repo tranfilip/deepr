@@ -3,7 +3,8 @@
 // (api/sync.js ho načte jako modul a vezme si globalThis.DEEPR_SYNC) – proto žádné import/export ani DOM.
 // Pravidla sloučení: rekord = maximum, počty her = součet přes zařízení (u každého zařízení maximum), výsledky = sjednocení
 // podle času, paměť otázek = sjednocení (u každého ID pozdější použití), jazyk = naposledy změněný. Nic se neztratí.
-// Denní ponor: dl = {h: {číslo hádanky: hloubka}} – sjednocení (série dní se z něj počítá, src/denni-pravidla.js).
+// Denní ponor: dl = {h: {číslo hádanky: hloubka}, bs: nejdelší série} – sjednocení historie (série dní se z ní počítá,
+// src/denni-pravidla.js), nejdelší série = maximum (a nejméně nejdelší řada v historii).
 const SYNC=(()=>{
  const N=x=>{x=+x;return x>0&&isFinite(x)?x:0},I=x=>Math.min(1e12,Math.round(N(x)));
  const PL_KEEP=6000,LIM={il:20000,pl:9000,ql:10000},isKey=k=>typeof k==="string"&&k.length<=40&&/^[0-9a-z._]+$/.test(k),isDev=k=>typeof k==="string"&&/^[A-Za-z0-9_-]{6,32}$/.test(k);
@@ -17,8 +18,12 @@ const SYNC=(()=>{
   o.seq=Math.max(o.seq,maxOf(o[map]),o.pl?maxOf(o.pl):0);o[round]=Math.min(o[round],o.seq);return o}
  // historie Denního ponoru: číslo hádanky → hloubka (0–6 000 m), nejvýš DL_KEEP nejnovějších
  const DL_KEEP=400;
+ // nejdelší série dní = nejdelší řada po sobě jdoucích čísel hádanek v historii (i hloubka 0 = odehraný den)
+ function longest(h){const n=Object.keys(obj(h)?h:{}).map(Number).filter(x=>x>0).sort((a,b)=>a-b);let b=0,c=0;for(let i=0;i<n.length;i++){c=i&&n[i]===n[i-1]+1?c+1:1;if(c>b)b=c}return b}
  function cleanDl(x){const h={};if(obj(x)&&obj(x.h)){let e=Object.entries(x.h).filter(([k,v])=>/^[1-9]\d{0,5}$/.test(k)&&Number.isFinite(+v)&&+v>=0&&+v<=6000);
-  if(e.length>DL_KEEP){e.sort((a,b)=>b[0]-a[0]);e=e.slice(0,DL_KEEP)}for(const[k,v]of e)h[k]=Math.round(+v)}return{h}}
+  if(e.length>DL_KEEP){e.sort((a,b)=>b[0]-a[0]);e=e.slice(0,DL_KEEP)}for(const[k,v]of e)h[k]=Math.round(+v)}
+  // bs = nejdelší dosažená série (drží se i po ořezání staré historie), nejvýš počet dní od spuštění hry
+  return{h,bs:Math.max(Math.min(1e5,I(obj(x)?x.bs:0)),longest(h))}}
  // očištěná data (i od klienta – server nevěří ničemu, co přijde)
  function clean(d){d=obj(d)?d:{};const L=["cs","en","de"],seen={};if(obj(d.seen))for(const k of["hl","est","dl"])if(d.seen[k])seen[k]=1;
   return{v:1,hl:side(d.hl,"il","xc"),est:side(d.est,"ql","cyc"),lang:L.includes(d.lang)?d.lang:"",langT:I(d.langT),seen,dl:cleanDl(d.dl)}}
@@ -29,7 +34,7 @@ const SYNC=(()=>{
   return o}
  function merge(a,b){a=clean(a);b=clean(b);const l=b.langT>a.langT?b:a;
   const dh=Object.assign({},a.dl.h);for(const k in b.dl.h)if(!(dh[k]>=b.dl.h[k]))dh[k]=b.dl.h[k];
-  return{v:1,hl:mergeSide(a.hl,b.hl,"il","xc"),est:mergeSide(a.est,b.est,"ql","cyc"),lang:l.lang||a.lang||b.lang,langT:l.langT,seen:Object.assign({},a.seen,b.seen),dl:cleanDl({h:dh})}}
+  return{v:1,hl:mergeSide(a.hl,b.hl,"il","xc"),est:mergeSide(a.est,b.est,"ql","cyc"),lang:l.lang||a.lang||b.lang,langT:l.langT,seen:Object.assign({},a.seen,b.seen),dl:cleanDl({h:dh,bs:Math.max(a.dl.bs,b.dl.bs)})}}
  // posun paměti zařízení za historii účtu při prvním propojení: odehrané otázky zařízení se berou jako nejnovější
  function shift(d,by){d=clean(d);for(const[k,map,round]of[["hl","il","xc"],["est","ql","cyc"]]){const n=I(by&&by[k]),s=d[k];if(!n||!s.seq)continue;
   for(const m of[map,"pl"])if(s[m])for(const id in s[m])s[m][id]+=n;s.seq+=n;if(s[round])s[round]+=n}return d}
@@ -46,5 +51,5 @@ const SYNC=(()=>{
   o.best=Math.max(N(o.best),s.best);o.rb=s.rb;o.runs=Math.max(Object.values(s.rb).reduce((a,b)=>a+b,0),0);o.scores=s.sc.map(x=>x[1]);o.st=s.sc.map(x=>x[0]);
   o.seq=Math.max(N(o.seq),s.seq);o[round]=s[round];o[map]=Object.assign(o[map]||{},s[map]);if(k==="hl")o.pl=Object.assign(o.pl||{},s.pl)}
   return d}
- return{clean,merge,shift,delta,fromLocal,toLocal,PL_KEEP}})();
+ return{clean,merge,shift,delta,fromLocal,toLocal,longest,PL_KEEP}})();
 globalThis.DEEPR_SYNC=SYNC;

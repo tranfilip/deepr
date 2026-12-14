@@ -35,6 +35,7 @@ const UNIT_ALLOW = new Map([
   ["|pounds|Pfund", "otázka přímo na imperiální jednotky (kolik liber má stone)"],
   ["|miles|", "britské reálie: vzdálenosti a značky ve Spojeném království jsou v mílích"],
   ["|mph|", "britské reálie: rychlostní limity ve Spojeném království jsou v mph"],
+  ["mil|leagues|Meilen", "název románu Julese Verna (Dvacet tisíc mil pod mořem)"],
 ]);
 const BATCH_RE = /^\d{4}-\d{2}$/;
 const RATIO_MAX = 50; // protějšek dávky nesmí být jen „triviálně“ vzdálený

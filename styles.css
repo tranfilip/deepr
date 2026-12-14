@@ -357,6 +357,20 @@ body:not(.menu) .accb,body.chal .accb,body:has(.stage.intro) .accb{opacity:0;vis
 .accb2{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin:14px auto 0;max-width:400px}
 .accb2 .chip{min-height:48px;padding:6px 12px;border-radius:16px;font-size:15px;line-height:1.2;text-align:center;-webkit-hyphens:manual;hyphens:manual}
 .accb2 .chip.red{background:rgba(255,90,70,.14)}
+/* tlačítka účtu (.chip): hover myší, fokus z klávesnice a stisk = jemně světlejší pozadí a okraj; Smazat účet v červeném tónu */
+.chip{transition:background .2s ease,box-shadow .2s ease,color .2s ease,transform .2s cubic-bezier(.25,.8,.3,1)}
+.chip:focus-visible{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.chip.red:focus-visible{background:rgba(255,90,70,.3);box-shadow:inset 0 0 0 1.5px rgba(255,150,130,.85);color:#ffe4de}
+.chip:active{transform:scale(.97);transition-duration:.1s;background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.chip.red:active{background:rgba(255,90,70,.34);box-shadow:inset 0 0 0 1.5px rgba(255,150,130,.9);color:#ffe4de}
+@media(hover:hover) and (pointer:fine){
+ .chip:hover{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);transform:translateY(-1px)}
+ .chip.red:hover{background:rgba(255,90,70,.3);box-shadow:inset 0 0 0 1.5px rgba(255,150,130,.85);color:#ffe4de}
+ .chip:active{transform:scale(.97)}
+ .btn:focus-visible{transform:translateY(-2px) scale(1.035)}
+}
+.sstat.adl{margin-top:4px}
+.no-anim .chip{transition:none}@media(prefers-reduced-motion:reduce){.chip{transition:none}}
 /* ---------- výzvy (src/vyzva.js): tlačítka na úvodu, lobby s kódem, odpočet, panel soupeřů ve hře, tabulka ---------- */
 body.chal .lsw{opacity:0;visibility:hidden;pointer-events:none}
 .btn.gold{color:#2a1a00;background:radial-gradient(140% 120% at 30% 0%,#fff3cf,#ffd36e 65%,#f5b53c);box-shadow:inset 0 1px 1px #fff,inset 0 -3px 6px rgba(120,70,0,.2),0 10px 26px -8px rgba(60,30,0,.5)}
@@ -502,7 +516,6 @@ body.dlr .lsw,body.dlr .accb{opacity:0;visibility:hidden;pointer-events:none}
 .dlp{margin-top:8px;font-size:17px;font-weight:750;color:#ffe3a3;text-wrap:balance}.dlp small{font-size:14px;color:#e8d9b8;font-weight:650}
 .dlp.wait{font-size:15px;font-weight:650;color:var(--ink)}
 .dlm{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin-top:10px}
-.dlcd{font-size:13.5px;font-weight:600;color:var(--mut)}.dlcd b{color:var(--ink);font-variant-numeric:tabular-nums}
 .dlnx{margin-top:0;min-height:38px;font-size:14px;color:#3a2400;background:linear-gradient(180deg,#fff0c6,#ffc94d)}
 .stats.dlst{margin-top:12px}
 .dlhist{margin-top:12px;padding:8px 10px 6px;border-radius:16px;background:rgba(0,20,45,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}

@@ -5,19 +5,21 @@
    h = {číslo hádanky: hloubka} (historie → série dní; synchronizuje se s účtem, src/slouceni.js),
    cur = dnešní pokus {n, q: otázky ze serveru, g: odhady, st: začátek, done, sent} – zapisuje se hned po každé odpovědi,
    takže reload uprostřed hry pokus dohraje (bez odpovědi = 0 m) a nová hra téhož dne už nezačne,
-   res = poslední souhrn ze serveru {n, at, me, st, fr}, ao = nabídka účtu už ukázaná při sérii 5 / 15,
+   res = poslední souhrn ze serveru {n, at, me, st, fr}, ao = nabídka účtu už ukázaná při sérii 5 / 15, bs = nejdelší série dní,
    fr = soupeři z výzev v tomto zařízení {ID: jméno} (žebříček kamarádů). */
 const DKEY="krillion-denni";
-const DL=(()=>{const o={h:{},cur:null,res:null,ao:0,fr:{}};
+const DL=(()=>{const o={h:{},cur:null,res:null,ao:0,fr:{},bs:0};
  try{const r=JSON.parse(localStorage.getItem(DKEY)||"null");if(r&&typeof r==="object"){
   if(r.h&&typeof r.h==="object")for(const k in r.h)if(/^\d+$/.test(k)&&Number.isFinite(+r.h[k]))o.h[k]=+r.h[k];
   const c=r.cur;if(c&&typeof c==="object"&&Number.isInteger(c.n)&&Array.isArray(c.q)&&c.q.length===DAILY.N&&Array.isArray(c.g))o.cur=c;
-  if(r.res&&typeof r.res==="object"&&Number.isInteger(r.res.n))o.res=r.res;o.ao=+r.ao||0;
+  if(r.res&&typeof r.res==="object"&&Number.isInteger(r.res.n))o.res=r.res;o.ao=+r.ao||0;o.bs=Math.max(0,Math.round(+r.bs||0));
   if(r.fr&&typeof r.fr==="object"&&!Array.isArray(r.fr))for(const k in r.fr)if(typeof r.fr[k]==="string")o.fr[k]=r.fr[k].slice(0,20)}}catch(e){}
  return o})();
-const dlSave=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DL))}catch(e){}};
+const dlSave=()=>{DL.bs=Math.max(DL.bs,SYNC.longest(DL.h));try{localStorage.setItem(DKEY,JSON.stringify(DL))}catch(e){}};
 const dlToday=()=>DAILY.numOf(new Date());
 const dlStreak=()=>DAILY.streak(DL.h,dlToday());
+// nejdelší dosažená série: uložená (i z účtu, src/slouceni.js) a nejméně nejdelší řada v historii
+const dlBest=()=>Math.max(DL.bs,SYNC.longest(DL.h),dlStreak());
 // pokus je spotřebovaný, jakmile hra začne (i když ji hráč nedohraje)
 const dlPlayed=n=>DL.h[n]!==undefined||!!(DL.cur&&DL.cur.n===n&&DL.cur.st);
 const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.6l2 2 4-4"/></svg>';
@@ -25,7 +27,7 @@ const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function dlFriend(id,n){if(!id||typeof id!=="string"||id.length>40)return;n=String(n||"").slice(0,20);if(DL.fr[id]===n)return;delete DL.fr[id];DL.fr[id]=n;
  const k=Object.keys(DL.fr);if(k.length>60)delete DL.fr[k[0]];dlSave()}
 // historie z účtu (src/ucet.js → accApply): sjednocení, série se počítá z obou zařízení
-function dlMergeHist(dl){if(!dl||!dl.h)return;let ch=0;for(const k in dl.h)if(!(DL.h[k]>=dl.h[k])){DL.h[k]=dl.h[k];ch=1}if(ch)dlSave()}
+function dlMergeHist(dl){if(!dl||!dl.h)return;let ch=0;for(const k in dl.h)if(!(DL.h[k]>=dl.h[k])){DL.h[k]=dl.h[k];ch=1}if(+dl.bs>DL.bs){DL.bs=+dl.bs;ch=1}if(ch)dlSave()}
 /* ---------- otázky dne ze serveru ---------- */
 const DLQ={}; // číslo hádanky → řádky otázek {id, l, q, v, u, no} (texty „cs|en|de“)
 function dlFetch(n){if(DLQ[n])return Promise.resolve(DLQ[n]);if(dlFetch.p&&dlFetch.n===n)return dlFetch.p;dlFetch.n=n;
@@ -110,7 +112,7 @@ function dlRender(n,re){const c=DL.cur&&DL.cur.n===n?DL.cur:null,r=DL.res&&DL.re
  let fr="";if(r&&Array.isArray(r.fr)&&r.fr.length){const L=r.fr.map(x=>({n:x.n||DL.fr[x.id]||"?",d:x.d})).concat({n:tt("dl.you"),d,me:1}).sort((a,b)=>b.d-a.d||(b.me?1:0)-(a.me?1:0));
   fr=`<div class="dlsec"><div class="dlsh">${tt("dl.friends")}</div><div class="dlfr">${L.map((x,i)=>`<div class="dlfrr${x.me?" me":""}" style="--i:${i}"><span>${i+1}.</span><b>${esc(x.n)}</b><em>${fmt(x.d)}</em></div>`).join("")}</div></div>`}
  const offer=dlOfferOn===n&&!accIn()?`<div class="dloffer"><b>${tt("dl.offer.t",{n:k})}</b><p>${tt("dl.offer.d")}</p><div class="row"><button class="btn sm" id="dloy" type="button">${tt("dl.offer.yes")}</button><button class="btn g sm" id="dlon" type="button">${tt("dl.offer.no")}</button></div></div>`:"";
- const next=today?`<span class="dlcd">${tt("dl.nextL",{t:`<b data-cd>${dlLeft()}</b>`})}</span>`:`<button class="skip dlnx" id="dlnx" type="button">${tt("dl.ready")}</button>`;
+ const next=today?"":`<button class="skip dlnx" id="dlnx" type="button">${tt("dl.ready")}</button>`; // odpočet do další hádanky jen na kartě na úvodu
  swap(`<div class="end dlres${A}"><div class="qn">${tt("mode.dl")} #${nf(n)}</div><div class="big">${fmt(d)}</div>
  <div class="dlp${ok?"":" wait"}">${dlPctText(r,false)}</div>
  <div class="dlm">${dlStreakHtml(k)}${next}</div>
