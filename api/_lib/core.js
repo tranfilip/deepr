@@ -42,6 +42,9 @@ function wrap(c) {
     hincrby: (k, f, n) => c.hincrby(k, f, n),
     pfadd: (k, ...els) => c.pfadd(k, ...els),
     pfcount: (...ks) => c.pfcount(...ks),
+    sadd: (k, ...els) => c.sadd(k, ...els),
+    scard: (k) => c.scard(k),
+    sintercard: (ks) => c.sintercard(ks),
     scan: async (cur, match, count) => { const r = await c.scan(cur, { match, count }); return [String(r[0]), r[1]]; },
     // víc příkazů jedním HTTP požadavkem (Upstash pipeline); každý se počítá jako samostatný příkaz
     // cmds = [[název, ...argumenty], …] → pole výsledků

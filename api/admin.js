@@ -4,7 +4,7 @@
 //   GET  /api/admin → statistiky (jen s platnou cookie)
 //   POST /api/admin {action:"logout"} → smaže cookie
 // Limity: 5 pokusů o heslo / 15 min z jedné IP a 30 / h celkem; statistiky max. 20× za minutu.
-// Spotřeba: jedno obnovení ≈ 95 příkazů v jedné pipeline + SCAN/MGET účtů (≈ 1 + účty/10).
+// Spotřeba: jedno obnovení ≈ 93 příkazů ve dvou pipeline (dokud nemají všechny dny množinu st:s:, až ≈ 123) + SCAN/MGET účtů (≈ 1 + účty/10).
 import { db, handler, send, fail, readJson, clientIp, limit, memLimit, cookies, sign, unsign, sha, safeEq, sleep, parseUser } from "./_lib/core.js";
 import { dayOf, lastDays } from "./_lib/stats.js";
 
@@ -44,27 +44,39 @@ const parse = (s) => { try { return JSON.parse(s); } catch (e) { return null; } 
 
 export async function stats(r, now = Date.now()) {
   const days = lastDays(30, now), today = days[29], d7 = days.slice(-7);
-  // retence: dvojice (den, další den) do včerejška (dnešek ještě není celý)
-  const pairs = days.slice(0, 28).map((d, i) => [d, days[i + 1]]);
-  const cmds = [
+  // 1. krok: denní agregace, přesné počty z denních množin (SCARD), HLL jen na sjednocení (7/30 dní, celkem)
+  const out = await r.pipe([
     ...days.map((d) => ["hgetall", "st:d:" + d]),
     ["hgetall", "st:t"],
-    ...days.map((d) => ["pfcount", "st:u:" + d]),
+    ...days.map((d) => ["scard", "st:s:" + d]),
     ["pfcount", ...d7.map((d) => "st:u:" + d)],
     ["pfcount", ...days.map((d) => "st:u:" + d)],
     ["pfcount", "st:u"],
-    ...pairs.map(([a, b]) => ["pfcount", "st:u:" + a, "st:u:" + b]),
-  ];
-  const out = await r.pipe(cmds);
+  ]);
   let i = 0;
   const D = days.map(() => obj(out[i++])), T = obj(out[i++]);
-  const U = days.map(() => num(out[i++])), u7 = num(out[i++]), u30 = num(out[i++]), uAll = num(out[i++]);
-  const uni = pairs.map(() => num(out[i++]));
+  const S = days.map(() => num(out[i++])), u7 = num(out[i++]), u30 = num(out[i++]), uAll = num(out[i++]);
+  // 2. krok: dny bez množiny (před jejím zavedením) → odhad z HLL; návratnost dvojic (den, další den) včetně (včera, dnes):
+  // den s množinou = přesný průnik SINTERCARD, jinak odhad |A| + |B| − |A ∪ B| z HLL
+  const est = days.map((d, k) => !S[k]), cmds = [];
+  days.forEach((d, k) => { if (est[k]) cmds.push(["pfcount", "st:u:" + d]); });
+  for (let k = 0; k < 29; k++) cmds.push(est[k] ? ["pfcount", "st:u:" + days[k], "st:u:" + days[k + 1]] : ["sintercard", ["st:s:" + days[k], "st:s:" + days[k + 1]]]);
+  const out2 = await r.pipe(cmds);
+  let j2 = 0;
+  const U = days.map((d, k) => (est[k] ? num(out2[j2++]) : S[k]));
+  const back = [];
+  for (let k = 0; k < 29; k++) {
+    const v = num(out2[j2++]), a = U[k];
+    back.push(est[k] ? Math.min(a, Math.max(0, a + U[k + 1] - v)) : Math.min(a, v));
+  }
   const g = D.map((o) => num(o.g)), sum = (a) => a.reduce((x, y) => x + y, 0);
   const byMode = { hl: num(T["g:hl"]), est: num(T["g:est"]) }, byLang = { cs: num(T["l:cs"]), en: num(T["l:en"]), de: num(T["l:de"]) };
   const gAll = byMode.hl + byMode.est, g30 = sum(g);
-  let base = 0, back = 0;
-  pairs.forEach((p, k) => { const a = U[k], b = U[k + 1]; if (!a) return; base += a; back += Math.min(a, Math.max(0, a + b - uni[k])); });
+  // návratnost: dny za posledních 30 bez dneška (dvojice končí včerejškem → dneškem není hotová)
+  let base = 0, bk = 0, approx = false;
+  for (let k = 0; k < 28; k++) { if (!U[k]) continue; base += U[k]; bk += back[k]; if (est[k]) approx = true; }
+  const rdays = [];
+  for (let k = 14; k < 28; k++) rdays.push({ d: days[k], u: U[k], back: back[k], approx: est[k] && U[k] > 0 });
 
   // účty a rekordy: přímo z uložených účtů (započítá i ty z doby před statistikami)
   const keys = [];
@@ -91,7 +103,12 @@ export async function stats(r, now = Date.now()) {
     days: days.map((d, k) => ({ d, g: g[k], u: U[k] })),
     byMode, byLang,
     perPlayer: { total: uAll ? gAll / uAll : 0, d30: u30 ? g30 / u30 : 0 },
-    retention: { rate: base ? back / base : null, back, base },
+    retention: {
+      rate: base ? bk / base : null, back: bk, base, approx,
+      // průběžně: včerejší hráči, kteří už dnes hráli
+      today: { back: back[28], base: U[28], rate: U[28] ? back[28] / U[28] : null, approx: est[28] && U[28] > 0 },
+      days: rdays, // posledních 14 dokončených dvojic (den → další den)
+    },
     best,
   };
 }
