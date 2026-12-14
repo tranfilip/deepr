@@ -518,12 +518,6 @@ body.dlr .lsw,body.dlr .accb{opacity:0;visibility:hidden;pointer-events:none}
 .dlm{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin-top:10px}
 .dlnx{margin-top:0;min-height:38px;font-size:14px;color:#3a2400;background:linear-gradient(180deg,#fff0c6,#ffc94d)}
 .stats.dlst{margin-top:12px}
-.dlhist{margin-top:12px;padding:8px 10px 6px;border-radius:16px;background:rgba(0,20,45,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.dlhb{display:flex;align-items:flex-end;gap:3px;height:74px;padding-top:16px}
-.dlhb i{position:relative;flex:1;min-width:0;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,rgba(190,230,255,.55),rgba(120,190,240,.28));animation:dlbar .6s cubic-bezier(.2,1.2,.3,1) both;transform-origin:bottom}
-.dlhb i.me{background:linear-gradient(180deg,#fff0c6,#ffc24a);box-shadow:0 0 12px rgba(255,200,80,.7)}
-.dlhb em{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-3px);font-style:normal;font-size:11px;font-weight:850;color:#ffe3a3;white-space:nowrap}
-.dlhx{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
 @keyframes dlbar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .dlsec{margin-top:12px;text-align:left}
 .dlsh{font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 6px 4px}
@@ -540,4 +534,3 @@ body.dlr .lsw,body.dlr .accb{opacity:0;visibility:hidden;pointer-events:none}
 .elist.dll{max-height:none;overflow:visible;margin-top:12px}
 .dll .dlq{color:#ffe3a3;font-weight:650}
 .dlres.re *,.dlres.re{animation:none!important}
-.no-anim .dlhb i{animation:none}@media(prefers-reduced-motion:reduce){.dlhb i{animation:none}}
