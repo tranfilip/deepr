@@ -1,5 +1,5 @@
 // Deepr – Denní ponor (klient): karta na úvodu, hra (režim Odhad se 6 otázkami dne ze serveru), výsledek se srovnáním
-// s ostatními, série dní 🔥, odpočet do další hádanky a jednorázová nabídka účtu. Pravidla jsou v src/denni-pravidla.js (DAILY),
+// s ostatními, série dní (ikona plamene FLAME), odpočet do další hádanky a jednorázová nabídka účtu. Pravidla jsou v src/denni-pravidla.js (DAILY),
 // server v api/daily.js. Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty).
 /* ---------- stav v tomto zařízení (localStorage „krillion-denni“) ----------
    h = {číslo hádanky: hloubka} (historie → série dní; synchronizuje se s účtem, src/slouceni.js),
@@ -75,10 +75,10 @@ setInterval(()=>{if(document.hidden)return;const n=dlToday();
 /* ---------- karta na úvodní obrazovce ---------- */
 // text srovnání: percentil (od 10 hráčů, „zatím“), jinak první hráč dne / čeká se na víc hráčů
 function dlPctText(r,short){if(!r||!r.st)return dlErrAt?tt(short?"dl.offS":"dl.off"):tt(short?"dl.loadS":"dl.loading");const st=r.st;
- if(st.n<DAILY.MIN)return r.me&&r.me.f?tt("dl.first"):tt(short?"dl.waitS":"dl.wait");
+ if(st.n<DAILY.MIN)return r.me&&r.me.f?`<b class="dlfirst">${tt("dl.first")}</b>`:tt(short?"dl.waitS":"dl.wait");
  if(!r.me||!Number.isFinite(st.pct))return tt("dl.played",{n:st.n}); // výsledek není na serveru (např. jen v historii z jiného zařízení)
  return tt("dl.pct",{n:st.pct})+` <small>· ${tt("dl.sofar")}</small>`}
-const dlStreakHtml=k=>`<span class="dls${k?"":" off"}" title="${esc(tt("dl.streakT"))}"><i aria-hidden="true">🔥</i><b>${nf(k)}</b><small>${tt("dl.streak",{n:k})}</small></span>`;
+const dlStreakHtml=k=>`<span class="dls${k?"":" off"}" title="${esc(tt("dl.streakT"))}">${FLAME}<b>${nf(k)}</b><small>${tt("dl.streak",{n:k})}</small></span>`;
 function dlCardHtml(){const n=dlToday();if(n<1)return"";const k=dlStreak(),S=dlStreakHtml(k),T=`<span class="dln">${tt("mode.dl")} <b>#${nf(n)}</b></span>`;
  if(!dlPlayed(n))return`<div class="dlc" id="dlc" role="group" aria-label="${esc(tt("mode.dl"))} #${n}"><div class="dlh"><span class="mi" aria-hidden="true">${DL_ICON}</span>${T}<span class="dlnew">${tt("dl.new")}</span></div>
  <div class="dlb"><div class="dli"><span class="dlsub">${tt("dl.sub",{n:DAILY.N})}</span>${S}</div><button class="btn dlgo" id="dlgo" type="button">${tt("dl.play")}</button></div></div>`;
@@ -106,7 +106,7 @@ function dlRender(n,re){const c=DL.cur&&DL.cur.n===n?DL.cur:null,r=DL.res&&DL.re
   return`<div class="er" style="--i:${i}"><span class="eq">${i+1}. ${esc(q.q)}</span><b class="em" style="color:${T.c}">+${fmt(s.m)}</b><span class="ev">${tt("est.row",{g:gi>0?esc(fmtNum(gi)):"—",v:esc(withU(q.v,q.u))})}${qc!==null&&qc!==undefined?` · <span class="dlq">${tt("dl.closer",{n:qc})}</span>`:""}</span></div>`}).join(""):"";
  let fr="";if(r&&Array.isArray(r.fr)&&r.fr.length){const L=r.fr.map(x=>({n:x.n||DL.fr[x.id]||"?",d:x.d})).concat({n:tt("dl.you"),d,me:1}).sort((a,b)=>b.d-a.d||(b.me?1:0)-(a.me?1:0));
   fr=`<div class="dlsec"><div class="dlsh">${tt("dl.friends")}</div><div class="dlfr">${L.map((x,i)=>`<div class="dlfrr${x.me?" me":""}" style="--i:${i}"><span>${i+1}.</span><b>${esc(x.n)}</b><em>${fmt(x.d)}</em></div>`).join("")}</div></div>`}
- const offer=dlOfferOn===n&&!accIn()?`<div class="dloffer"><b>${tt("dl.offer.t",{n:k})}</b><p>${tt("dl.offer.d")}</p><div class="row"><button class="btn sm" id="dloy" type="button">${tt("dl.offer.yes")}</button><button class="btn g sm" id="dlon" type="button">${tt("dl.offer.no")}</button></div></div>`:"";
+ const offer=dlOfferOn===n&&!accIn()?`<div class="dloffer"><b>${FLAME}<span>${tt("dl.offer.t",{n:k})}</span></b><p>${tt("dl.offer.d")}</p><div class="row"><button class="btn sm" id="dloy" type="button">${tt("dl.offer.yes")}</button><button class="btn g sm" id="dlon" type="button">${tt("dl.offer.no")}</button></div></div>`:"";
  const next=today?"":`<button class="skip dlnx" id="dlnx" type="button">${tt("dl.ready")}</button>`; // odpočet do další hádanky jen na kartě na úvodu
  swap(`<div class="end dlres${A}"><div class="qn">${tt("mode.dl")} #${nf(n)}</div><div class="big">${fmt(d)}</div>
  <div class="dlp${ok?"":" wait"}">${dlPctText(r,false)}</div>

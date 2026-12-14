@@ -5,7 +5,8 @@
 let run=null,left=15,limit=15,busy=false,advT=null;
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const LVN=l=>tt("lvl."+l); // název obtížnosti 1–4 v jazyce hry
-const FLAME='<svg viewBox="0 0 16 20" aria-hidden="true"><path fill="currentColor" d="M8 0c1 3.2 5.6 5.6 5.6 11A5.6 5.6 0 0 1 2.4 11c0-2.6 1.3-4.3 2.6-5.6.2 1.8 1 3 2.2 3.4C6.4 5.8 7.3 2.6 8 0z"/></svg>';
+// plamen série (HUD, Denní ponor, účet): obrys ve stylu ostatních ikon (24×24, tah 2,2, kulaté konce), barva přes currentColor / --flame
+const FLAME='<svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.6c.5 3 2.3 4.8 4 6.6 1.6 1.7 2.5 3.5 2.5 5.6a6.5 6.5 0 0 1-13 0c0-2.5 1.1-4.4 2.7-5.9.3 1.6 1 2.7 2.2 3.3-.3-3.4.4-6.6 1.6-9.6z"/><path d="M12 21.3a2.9 2.9 0 0 1-2.9-2.9c0-1.7 1.5-2.8 2.9-4.6 1.4 1.8 2.9 2.9 2.9 4.6a2.9 2.9 0 0 1-2.9 2.9z"/></svg>';
 // výměna obsahu karty; nová výměna zruší nedokončenou předchozí (dvojí tapnutí nesmí přepsat novou obrazovku starou)
 function swap(html,after){clearTimeout(swap.t);
  // překreslení po změně jazyka: hned, bez animace a se zachovaným posunem
