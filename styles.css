@@ -535,3 +535,14 @@ body.dlr .lsw,body.dlr .accb{opacity:0;visibility:hidden;pointer-events:none}
 .elist.dll{max-height:none;overflow:visible;margin-top:12px}
 .dll .dlq{color:#ffe3a3;font-weight:650}
 .dlres.re *,.dlres.re{animation:none!important}
+/* logo na úvodu (logoHtml v src/ui.js): obří wordmark přes šířku karty, spodní část zajede pod kartu Denního ponoru.
+   Ostrá kopie (.lgs) končí maskou nad hranou karty, pod kartou prosvítá jen ztlumená rozmazaná kopie (.lgu) – jako pod hladinou.
+   Bez gradientu v písmu, kliknutí propouští (ozubené kolo nastavení leží nad ním). */
+.logo{position:relative;z-index:0;margin:28px 0 calc(var(--lo) * -100%);line-height:0;background:none;pointer-events:none;-webkit-user-select:none;user-select:none;--lgc:rgba(244,251,255,.9);--lgu:#b4e2ff;--lgo:.75}
+.logo svg{display:block;width:100%;height:auto;overflow:visible}
+.logo .lgs{fill:var(--lgc)}.logo .lgu{fill:var(--lgu);opacity:var(--lgo)}.logo .lgd{fill:#002448;opacity:var(--lgd,.32)}
+html.sky-n .logo{--lgc:rgba(214,232,252,.82);--lgu:#86bde9;--lgo:.6;--lgd:.4}
+.logo+.dlw{position:relative;z-index:1;margin-top:0}
+/* karta přes logo: dost neprůhledná, aby byl text čitelný a překryv zjevně záměrný */
+.logo+.dlw .dlc{background:radial-gradient(120% 120% at 100% 0%,rgba(255,196,90,.28),transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(99,182,255,.14),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 55%),rgba(7,33,64,.84)}
+html.sky-n .logo+.dlw .dlc{background:radial-gradient(120% 120% at 100% 0%,rgba(255,196,90,.24),transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(99,182,255,.12),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 55%),rgba(4,22,46,.86)}
