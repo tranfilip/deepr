@@ -1,7 +1,7 @@
 /* ---------- ikony: jedna sada vlastních inline SVG s potápěčskou tematikou ----------
    Styl: plátno 24×24, obrys čarou 2 (stroke-width), zaoblené konce i spoje, barva currentColor,
    bez podkladů, záře a stínů (filtr by SVG rastroval → rozmazané na vysokém DPR). Velikost a barvu
-   určuje CSS podle místa. Ikony s maskou (zkřížené ploutve, štítek, vypnutý zvuk) dostávají při
+   určuje CSS podle místa. Ikony s maskou (zkřížené ploutve, štítek, účet, vypnutý zvuk) dostávají při
    každém vložení vlastní id masky (url(#…) by jinak mohlo ukázat na kopii ve skrytém prvku).
    Použití: ic("hl") → řetězec <svg>; ic("set","gear-i") přidá třídu. Plamen série (FLAME),
    šipka (ARROW) a korunka (CROWN) jsou tu taky, ať jsou všechny ikony hry na jednom místě. */
@@ -9,6 +9,8 @@ let IC_N=0;
 const IC_SVG=(b,c)=>`<svg class="ic${c?" "+c:""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${b}</svg>`;
 // tvar ploutve na výšku (špička listu nahoře, botka dole); otáčí se kolem středu 12,12
 const IC_FIN='M7.6 2.4Q12 4.2 16.4 2.4Q14.4 8 14 13.2L13.9 20Q13.9 22 12 22Q10.1 22 10.1 20L10 13.2Q9.6 8 7.6 2.4Z';
+// zorník potápěčské masky se zářezem na nos (ikona účtu)
+const IC_LENS='M7.3 6.3H14.7A1.6 1.6 0 0 1 16.3 7.9V8.9A1.6 1.6 0 0 1 14.7 10.5H12.3Q11 9.07 9.7 10.5H7.3A1.6 1.6 0 0 1 5.7 8.9V7.9A1.6 1.6 0 0 1 7.3 6.3Z';
 const IC_SPK='M4 9.3h3.2l4.4-3.9v13.2l-4.4-3.9H4z';
 const ICONS={
  // Vyšší, nebo nižší?: dvě bubliny, velká s leskem a malá nad ní
@@ -25,10 +27,13 @@ const ICONS={
  code:i=>`<defs><mask id="icm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g transform="translate(13.4 13.2) rotate(-26)"><rect x="-4.8" y="-6.8" width="9.6" height="14" rx="3.6" fill="#000" stroke="#000" stroke-width="5"/></g></mask></defs>`+
   `<g transform="translate(13.4 13.2) rotate(-26)"><rect x="-4.8" y="-6.8" width="9.6" height="14" rx="3.6"/><circle cx="0" cy="-3.3" r="1.8"/><path d="M-2 1.4h4M-2 4.2h2.4"/></g>`+
   `<circle cx="7.85" cy="9.05" r="4.2" mask="url(#icm${i})"/>`,
- // Nastavení: lodní kormidlo – věnec, náboj a 8 loukotí s rukojeťmi přes věnec
- set:()=>'<circle cx="12" cy="12" r="6.3"/><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8V2.1M13.56 10.44L19 5M14.2 12H21.9M13.56 13.56L19 19M12 14.2V21.9M10.44 13.56L5 19M9.8 12H2.1M10.44 10.44L5 5"/>',
- // Účet: potápěčská maska – rámeček se dvěma skly a kapsou na nos, pásek po stranách, odlesk na skle
- acc:()=>'<path d="M5 6.6h14a2.2 2.2 0 0 1 2.2 2.2v3a4.6 4.6 0 0 1-4.6 4.6h-1.3l-1.6 2.7a1.6 1.6 0 0 1-1.4.8h-.6a1.6 1.6 0 0 1-1.4-.8l-1.6-2.7H7.4a4.6 4.6 0 0 1-4.6-4.6v-3A2.2 2.2 0 0 1 5 6.6z"/><path d="M2.8 10.2H1.3M21.2 10.2h1.5"/><path d="M6.2 12.2l2.2-2.2"/>',
+ // Nastavení: ozubené kolo – 8 zubů, otvor uprostřed 
+ set:()=>'<path d="M10.08 4.85L10.44 2.12A10 10 0 0 1 13.56 2.12L13.92 4.85A7.4 7.4 0 0 1 15.7 5.59L17.88 3.91A10 10 0 0 1 20.09 6.12L18.41 8.3A7.4 7.4 0 0 1 19.15 10.08L21.88 10.44A10 10 0 0 1 21.88 13.56L19.15 13.92A7.4 7.4 0 0 1 18.41 15.7L20.09 17.88A10 10 0 0 1 17.88 20.09L15.7 18.41A7.4 7.4 0 0 1 13.92 19.15L13.56 21.88A10 10 0 0 1 10.44 21.88L10.08 19.15A7.4 7.4 0 0 1 8.3 18.41L6.12 20.09A10 10 0 0 1 3.91 17.88L5.59 15.7A7.4 7.4 0 0 1 4.85 13.92L2.12 13.56A10 10 0 0 1 2.12 10.44L4.85 10.08A7.4 7.4 0 0 1 5.59 8.3L3.91 6.12A10 10 0 0 1 6.12 3.91L8.3 5.59A7.4 7.4 0 0 1 10.08 4.85Z"/><circle cx="12" cy="12" r="3"/>',
+ // Účet: hlava potápěče jako běžná ikona uživatele – hlava a ramena, přes oči plný zorník masky se zářezem na nos
+ // (obrys hlavy je kolem něj přerušený maskou), pásek vystupuje po stranách, vpravo šnorchl do úst
+ acc:i=>`<defs><mask id="icm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="${IC_LENS}" fill="#000" stroke="#000" stroke-width="3.4"/></mask></defs>`+
+  `<circle cx="11" cy="8.6" r="5.6" mask="url(#icm${i})"/><path d="${IC_LENS}" fill="currentColor" stroke="none"/><path d="M4.6 8.4h.8M16.6 8.4h.8"/>`+
+  '<path d="M19.8 3.6v7.6a2.6 2.6 0 0 1-2.6 2.6h-1.4"/><path d="M3.5 21.6v-.5a5.6 5.6 0 0 1 5.6-5.6h3.8a5.6 5.6 0 0 1 5.6 5.6v.5"/>',
  // zvuk zapnutý: reproduktor a dvě vlny
  sndOn:()=>`<path d="${IC_SPK}"/><path d="M15.3 9.2a4 4 0 0 1 0 5.6M18.1 6.4a8 8 0 0 1 0 11.2"/>`,
  // zvuk vypnutý: stejný reproduktor přeškrtnutý (přes masku s mezerou kolem čáry)

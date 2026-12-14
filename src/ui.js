@@ -121,13 +121,13 @@ const pushScore=(o,m)=>{o.scores=(o.scores||[]).concat(Math.round(m)).slice(-20)
    o.ch = výzva, kterou hráč právě hrál (src/vyzva.js) → místo rekordu pořadí, živá tabulka výzvy a odveta */
 // view.end = výsledky: bezpečná chvíle pro obnovení na novou verzi (src/verze.js)
 function endCard(o){document.body.classList.add("done"); // po konci hry je HUD skrytý (styles.css), launch/menuBase ho vrátí
- if(!o.re){view=re=>endCard(Object.assign(o.mk(),{re}));view.end=1;verMenu()}const{m,prev,ch}=o,rec=!ch&&m>prev&&m>0,L=o.scores.slice(-10),avg=L.length>1?L.reduce((a,b)=>a+b,0)/L.length:0;
+ if(!o.re){view=re=>endCard(Object.assign(o.mk(),{re}));view.end=1;verMenu()}const{m,prev,ch}=o,rec=!ch&&m>prev&&m>0; // průměr posledních her se nezobrazuje
  const badge=ch?"":rec?`<div class="rec">${tt("end.newrec")}${prev>0?`<span>${tt("end.prev",{m:fmt(prev)})}</span>`:""}</div>`:prev>0?`<div class="recn">${tt("end.rec",{m:fmt(prev),})}</div>`:"";
  const chOn=ch&&CHS;
- swap(`<div class="end${ch?" chend":o.body?"":" roomy"}"><div class="qn">${esc(o.title)}</div><div class="big">${fmt(m)}</div>${chOn?`<div class="place" id="cpl">${chPlace()}</div>`:""}${badge}
+ swap(`<div class="end${ch?" chend":" solo"+(o.body?"":" roomy")}"><div class="qn">${esc(o.title)}</div><div class="big">${fmt(m)}</div>${chOn?`<div class="place" id="cpl">${chPlace()}</div>`:""}${badge}
  ${chOn?chEndBody():""}
  <div class="stats">${o.stats.map(([k,v],i)=>`<div style="--i:${i}"><b>${v}</b><small>${k}</small></div>`).join("")}</div>${o.note||""}
- ${o.body}${ch?"":`<div class="hist">${tt("end.game",{n:nf(o.runs)})}${avg?tt("end.avg",{k:L.length,n:L.length,m:fmt(avg)}):""}</div>`}
+ ${o.body}${ch?"":`<div class="hist">${tt("end.game",{n:nf(o.runs)})}</div>`}
  ${ch?(chOn?chEndBtns():`<div class="row"><button class="btn" id="chm" type="button">${tt("ch.home")}</button></div>`)
   :`<div class="row erow"><button class="btn" id="nx" type="button">${tt("end.again")}</button><button class="btn g" id="md" type="button">${tt("end.other")}</button></div>`}</div>`,()=>{
   if(rec&&!o.re){burst("#ffd36e",70);buzz([30,50,30,50,90])}

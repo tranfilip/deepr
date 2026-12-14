@@ -231,6 +231,12 @@ body:has(.stage.intro) .hud{opacity:0}
 .stats b{display:block;font-size:19px;font-weight:780;font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
 .stats small{display:block;font-size:11px;color:var(--mut);line-height:1.2;margin-top:2px}
 .hist{margin-top:10px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+/* koncová karta běžné hry (.end.solo): číslo hloubky v čisté bílé, statistiky bez rámečků – tenká čára nad nimi a svislé oddělovače */
+.end.solo .big{background:none;color:#fff;-webkit-background-clip:border-box;background-clip:border-box}
+.solo .stats{gap:0;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+.end.solo .stats div{background:none;box-shadow:none;border-radius:0;padding:2px 4px;animation:fade .45s both;animation-delay:calc(.15s + var(--i)*.06s)}
+.solo .stats div+div{border-left:1px solid rgba(255,255,255,.14)}
+@media(max-width:560px){.solo .stats{padding-top:10px}}
 .gauge{position:relative;height:8px;margin:14px 6px 22px;border-radius:8px;background:linear-gradient(90deg,#ff9a8b40 0 33.3%,#c9a8ff55 33.3% 45%,#63b6ff70 45% 48.4%,#8ef0c6b0 48.4% 51.6%,#63b6ff70 51.6% 55%,#c9a8ff55 55% 66.7%,#ff9a8b40 66.7%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);animation:fade .4s .2s both}
 .gauge::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:#fff}
 .gauge span{position:absolute;top:13px;font-size:11px;color:var(--mut);white-space:nowrap}.gauge span:nth-child(1){left:0}.gauge span:nth-child(2){left:50%;transform:translateX(-50%)}.gauge span:nth-child(3){right:0}
