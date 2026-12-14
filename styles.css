@@ -114,9 +114,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
 /* vyhodnocení odhadu: hodnocení, pod ním zisk metrů jako hlavní číslo, pak skutečnost a tip na jednom řádku */
 .eres .tier{font-size:clamp(24px,6.4vw,32px)}
-.eres .gain{font-size:clamp(46px,13vw,64px);font-weight:800;letter-spacing:-.045em;line-height:1;margin-top:4px;font-variant-numeric:tabular-nums;text-shadow:none;animation:pop .6s .08s cubic-bezier(.2,1.5,.3,1) both}
+.eres .gain{color:#fff;font-size:clamp(46px,13vw,64px);font-weight:800;letter-spacing:-.045em;line-height:1;margin-top:4px;font-variant-numeric:tabular-nums;text-shadow:none;animation:pop .6s .08s cubic-bezier(.2,1.5,.3,1) both}
 .eres .sub{margin-top:8px}.eres .src{margin-top:5px}
-.kb .eres .tier{font-size:clamp(20px,5.4vw,26px)}.kb .eres .gain{font-size:clamp(38px,11vw,52px);margin-top:2px}.kb .eres .sub{margin-top:5px;font-size:14px}
+.kb .eres .tier{font-size:clamp(20px,5.4vw,26px)}.kb .eres .gain{color:#fff;font-size:clamp(38px,11vw,52px);margin-top:2px}.kb .eres .sub{margin-top:5px;font-size:14px}
 .big{font-size:clamp(58px,15vw,88px);font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,#bfefff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .place{color:var(--mut);margin-top:10px;font-size:16px}.place:empty{display:none}
 .toast{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 74px);transform:translate(-50%,-12px) scale(.96);opacity:0;transition:all .55s cubic-bezier(.2,1.4,.3,1);z-index:4;--r:99px;padding:9px 18px;font-size:14px;font-weight:600;pointer-events:none;white-space:nowrap}
