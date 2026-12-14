@@ -99,11 +99,6 @@ function dlResult(after,n=dlToday()){
  dlRender(n,false);
  if(after)ascendLater();else dlRefresh(n,20000);
  if(!DLQ[n]&&!(DL.cur&&DL.cur.n===n))dlFetch(n).then(()=>{if(view===v)dlRepaint()}).catch(()=>{})}
-function dlHist(st){const H=st.hist;let a=H.findIndex(c=>c>0),b=H.length-1;while(b>0&&!H[b])b--;if(a<0)a=b=st.bin;
- const lo=Math.max(0,Math.min(a,st.bin)-1),hi=Math.min(H.length-1,Math.max(b,st.bin)+1),S=H.slice(lo,hi+1),mx=Math.max(1,...S);
- return`<div class="dlhist" role="img" aria-label="${esc(tt("dl.histA",{p:st.pct}))}"><div class="dlhb">${S.map((c,j)=>{const me=lo+j===st.bin;
-  return`<i class="${me?"me":""}" style="height:${c?Math.max(7,Math.round(c/mx*100)):3}%">${me?`<em>${tt("dl.you")}</em>`:""}</i>`}).join("")}</div>
- <div class="dlhx"><span>${fmt(lo*st.hw)}</span><span>${tt("dl.hist")}</span><span>${fmt((hi+1)*st.hw)}</span></div></div>`}
 function dlRender(n,re){const c=DL.cur&&DL.cur.n===n?DL.cur:null,r=DL.res&&DL.res.n===n?DL.res:null,rows=DLQ[n]||(c&&c.q)||null,me=r&&r.me;
  const g=me&&Array.isArray(me.g)?me.g:c?c.g:null,d=me?me.d:DL.h[n]!==undefined?DL.h[n]:0,st=r&&r.st,ok=!!st&&st.n>=DAILY.MIN&&!!me&&Number.isFinite(st.rank),today=n===dlToday();
  const k=dlStreak(),A=re===true?" re":"";
@@ -116,7 +111,7 @@ function dlRender(n,re){const c=DL.cur&&DL.cur.n===n?DL.cur:null,r=DL.res&&DL.re
  swap(`<div class="end dlres${A}"><div class="qn">${tt("mode.dl")} #${nf(n)}</div><div class="big">${fmt(d)}</div>
  <div class="dlp${ok?"":" wait"}">${dlPctText(r,false)}</div>
  <div class="dlm">${dlStreakHtml(k)}${next}</div>
- ${ok?`<div class="stats dlst"><div style="--i:0"><b>${tt("dl.rankV",{r:nf(st.rank),n:nf(st.n)})}</b><small>${tt("dl.rank")}</small></div><div style="--i:1"><b>${fmt(st.avg)}</b><small>${tt("dl.avg")}</small></div></div>${dlHist(st)}`:""}
+ ${ok?`<div class="stats dlst"><div style="--i:0"><b>${tt("dl.rankV",{r:nf(st.rank),n:nf(st.n)})}</b><small>${tt("dl.rank")}</small></div><div style="--i:1"><b>${fmt(st.avg)}</b><small>${tt("dl.avg")}</small></div></div>`:""}
  ${offer}${fr}${qs?`<div class="elist dll">${qs}</div>`:""}
  <div class="row"><button class="btn" id="dlh" type="button">${tt("ch.home")}</button></div></div>`,()=>{
   $("dlh").onclick=home;const nx=$("dlnx");if(nx)nx.onclick=()=>openMode("dl");
