@@ -1,17 +1,22 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" data-scheme="k">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#05223a">
+<meta name="theme-color" content="#000000">
 <title>Deepr · přehled</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;display=swap">
 <link rel="stylesheet" href="/admin/admin.css">
-<script defer src="/admin/admin.js"></script>
+<!-- bez defer: barevné schéma se nastaví ještě před prvním vykreslením (žádné probliknutí); zbytek čeká na DOMContentLoaded -->
+<script src="/admin/admin.js"></script>
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
+<footer class="foot" aria-hidden="true"><div class="giant">deepr</div></footer>
 </body>
 </html>

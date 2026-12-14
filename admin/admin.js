@@ -1,16 +1,40 @@
 // Deepr – přehled správce (/admin). Heslo se jen jednou pošle na server (POST /api/admin), ten ho ověří
 // a nastaví HttpOnly cookie; v prohlížeči se heslo neukládá. Bez přihlášení stránka nic neukáže.
-// Hodnoty ze serveru (jména hráčů) se vkládají přes textContent.
+// Hodnoty ze serveru (jména hráčů) se vkládají jen přes textContent. Grafy jsou vlastní SVG (bez knihoven);
+// barvy jen přes třídy a CSS proměnné (CSP zakazuje inline styly v atributech, CSSOM je v pořádku).
+// Načítá se bez defer: barevné schéma se nastaví hned v <head>, zbytek čeká na DOMContentLoaded.
 "use strict";
 (() => {
-  const app = document.getElementById("app");
+  /* ---------- barevné schéma (localStorage, jen tato stránka) ---------- */
+  const SKEY = "deepr-admin-barvy";
+  const SCHEMES = [["k", "Černá", "#000000"], ["w", "Bílá", "#ffffff"], ["c", "Tyrkysová (logo)", "#6fd8ef"], ["b", "Modrá (logo)", "#1f86bf"]];
+  const root = document.documentElement;
+  function scheme(k, save) {
+    const s = SCHEMES.find((x) => x[0] === k) || SCHEMES[0];
+    root.dataset.scheme = s[0];
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = s[2];
+    if (save) try { localStorage.setItem(SKEY, s[0]); } catch (e) {}
+    for (const b of document.querySelectorAll(".sw button")) b.setAttribute("aria-pressed", String(b.dataset.k === s[0]));
+  }
+  let stored = null; try { stored = localStorage.getItem(SKEY); } catch (e) {}
+  scheme(stored || "k");
+
   const NF = new Intl.NumberFormat("cs-CZ"), NF1 = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-  const nf = (n) => NF.format(n), pct = (x) => (x == null ? "–" : NF1.format(x * 100) + " %");
+  const nf = (n) => NF.format(n), pct = (x) => (x == null || !isFinite(x) ? "–" : NF1.format(x * 100) + " %");
   const MODE = { hl: "Vyšší, nebo nižší?", est: "Odhad" }, LANG = { cs: "Čeština", en: "Angličtina", de: "Němčina" };
-  const COL = { hl: "#8ef0c6", est: "#63b6ff", cs: "#ff9fb2", en: "#a9e4ff", de: "#ffd36b" };
   const ERR = { "admin.bad": "Špatné heslo.", rate: "Příliš mnoho pokusů. Zkus to později.", "admin.off": "Přehled není zapnutý (chybí ADMIN_PASSWORD).", net: "Server neodpovídá." };
+  const errText = (c) => ERR[c] || "Chyba (" + c + ").";
+  const AUTO = 60e3, IDLE = 30 * 60e3; // obnovení každou minutu, po 30 min bez pohybu se pozastaví (šetří příkazy Redisu)
 
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const NS = "http://www.w3.org/2000/svg";
+  const sv = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+  const lnk = (txt, fn) => { const b = el("button", "lnk", txt); b.type = "button"; if (fn) b.onclick = fn; return b; };
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const parseDay = (d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(Date.UTC(y, m - 1, dd, 12)); };
+  const dShort = (d) => { const x = parseDay(d); return x.getUTCDate() + ". " + (x.getUTCMonth() + 1) + "."; };
+  const dLong = (d) => parseDay(d).toLocaleDateString("cs-CZ", { weekday: "short", day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" });
+
   async function call(method, body) {
     let r;
     try { r = await fetch("/api/admin", { method, credentials: "same-origin", cache: "no-store", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined }); }
@@ -20,109 +44,283 @@
     return j;
   }
 
+  let app, S = null, per = 30, busy = false, lastAt = 0, lastInput = Date.now(), ro = null;
+
+  function swatches() {
+    const w = el("div", "sw"); w.setAttribute("role", "group"); w.setAttribute("aria-label", "Barevné schéma");
+    for (const [k, n] of SCHEMES) {
+      const b = el("button"); b.type = "button"; b.dataset.k = k; b.title = n; b.setAttribute("aria-label", n);
+      b.setAttribute("aria-pressed", String(root.dataset.scheme === k)); b.onclick = () => scheme(k, true); w.append(b);
+    }
+    return w;
+  }
+  function section(cls, title, n, right) {
+    const s = el("section", "sec " + (cls || "")), g = el("div", "g");
+    if (title) {
+      const h = el("div", "sh full"), h2 = el("h2"); h2.append(el("span", "n", n), title); h.append(h2); if (right) h.append(right); g.append(h);
+    }
+    s.append(g); return [s, g];
+  }
+
   /* ---------- přihlášení ---------- */
   function login(msg) {
+    S = null; if (ro) { ro.disconnect(); ro = null; }
     app.replaceChildren();
-    const f = el("form", "login glass"); f.noValidate = true;
-    f.append(el("h1", "", "Deepr"), el("p", "", "Přehled statistik pro správce"));
-    const i = el("input", "inp"); Object.assign(i, { type: "password", name: "password", autocomplete: "current-password", placeholder: "Heslo", required: true }); i.setAttribute("aria-label", "Heslo");
+    const [top, g] = section("top");
+    const h = el("h1", "c8", "Deepr — přehled");
+    const meta = el("div", "meta c4"); meta.append(el("p", "sm mut", "Statistiky pro správce"), swatches());
+    g.append(h, meta);
+    const [s2, g2] = section("");
+    const f = el("form", "login c6"); f.noValidate = true;
+    const lab = el("label", "", "Heslo"); lab.htmlFor = "pw";
+    const i = el("input", "inp"); Object.assign(i, { id: "pw", type: "password", name: "password", autocomplete: "current-password", placeholder: "••••••••", required: true });
     const e = el("p", "err", msg || ""); e.setAttribute("role", "alert");
-    const b = el("button", "btn", "Přihlásit"); b.type = "submit";
-    f.append(i, e, b); app.append(f); i.focus();
+    const b = el("button", "lnk", "Přihlásit"); b.type = "submit";
+    f.append(lab, i, e, b); g2.append(f);
+    app.append(top, s2); i.focus();
     f.onsubmit = async (ev) => {
       ev.preventDefault(); if (!i.value) return; b.disabled = true; e.textContent = "";
-      try { const s = await call("POST", { action: "login", pass: i.value }); i.value = ""; render(s); }
-      catch (x) { e.textContent = ERR[x.code] || "Chyba (" + x.code + ")."; b.disabled = false; i.select(); }
+      try { const s = await call("POST", { action: "login", pass: i.value }); i.value = ""; show(s); }
+      catch (x) { e.textContent = errText(x.code); b.disabled = false; i.select(); }
     };
   }
 
-  /* ---------- přehled ---------- */
-  function kpi(lab, big, unit, cells) {
-    const c = el("section", "card glass kpi");
-    const g = el("div", "big", nf(big)); if (unit) g.append(el("small", "", unit));
-    const row = el("div", "row");
-    for (const [v, t] of cells) { const d = el("div"); d.append(el("b", "", typeof v === "number" ? nf(v) : v), el("span", "", t)); row.append(d); }
-    c.append(el("div", "lab", lab), g, row); return c;
+  /* ---------- KPI ---------- */
+  // řada po dnech, jen když ji API posílá pro všechny dny (hry a hráči vždy; účty a výzvy zatím ne)
+  const series = (days, k) => (days.length && days.every((d) => typeof d[k] === "number") ? days.map((d) => d[k]) : null);
+  function spark(vals) {
+    const n = vals.length, max = Math.max(1, ...vals), H = 40;
+    const svg = sv("svg", { class: "spark", viewBox: `0 0 100 ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" });
+    svg.append(sv("line", { class: "sb", x1: 0, x2: 100, y1: H - 0.5, y2: H - 0.5, "vector-effect": "non-scaling-stroke" }));
+    const pts = vals.map((v, k) => `${n > 1 ? ((k / (n - 1)) * 100).toFixed(2) : 50},${(H - 1 - (v / max) * (H - 4)).toFixed(2)}`).join(" ");
+    svg.append(sv("polyline", { class: "sl", points: pts, "vector-effect": "non-scaling-stroke" }));
+    return svg;
   }
-  function chart(days) {
-    const c = el("section", "card glass chart"); c.append(el("h2", "", "Hry a hráči – posledních 30 dní"));
-    const lg = el("div", "legend"); for (const [col, t] of [["#63b6ff", "Hry"], ["#ffd36b", "Hráči"]]) { const s = el("span"); const i = el("i"); i.style.background = col; s.append(i, t); lg.append(s); }
-    c.append(lg);
-    const nar = innerWidth < 600, W = nar ? 340 : 640, Hh = nar ? 230 : 220, L = 30, B = 22, T = 8, n = days.length, bw = (W - L) / n;
-    const max = Math.max(4, ...days.map((d) => Math.max(d.g, d.u)));
-    const step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step;
-    const y = (v) => T + (Hh - T - B) * (1 - v / top);
-    const NS = "http://www.w3.org/2000/svg", mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
-    const svg = mk("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": "Graf her a hráčů za 30 dní" });
-    for (let k = 0; k <= 4; k++) {
-      const v = (top / 4) * k, yy = y(v);
-      svg.append(mk("line", { x1: L, x2: W, y1: yy, y2: yy, stroke: "rgba(255,255,255,.12)", "stroke-width": 1 }));
-      const t = mk("text", { x: L - 6, y: yy + 4, "text-anchor": "end", "font-size": 11, fill: "rgba(225,242,255,.7)" }); t.textContent = nf(Math.round(v)); svg.append(t);
+  function delta(t, y) {
+    const d = el("div", "delta");
+    if (t == null || y == null) { d.append(el("span", "mut", "změna proti včerejšku není k dispozici")); return d; }
+    let v;
+    if (!y) v = t ? "nově" : "beze změny";
+    else if (t === y) v = "0,0 %";
+    else { const r = (t - y) / y; v = (r > 0 ? "↑ +" : "↓ −") + NF1.format(Math.abs(r) * 100) + " %"; }
+    d.append(el("span", "", v + " "), el("span", "mut", "proti včerejšku (" + nf(y) + ")"));
+    return d;
+  }
+  function kpi(o) {
+    const c = el("div", "kpi c3"), lab = el("div", "lab");
+    lab.append(el("span", "", o.lab), el("span", "mut sm", o.bigLab));
+    const txt = o.big == null ? "–" : nf(o.big), big = el("div", "big" + (txt.length > 6 ? " l7" : txt.length > 4 ? " l5" : ""), txt);
+    const kv = el("dl", "kv");
+    for (const [t, v] of o.rows) { kv.append(el("dt", "", t), el("dd", "", v == null ? "–" : nf(v))); }
+    c.append(lab, big, kv);
+    if (o.spark) {
+      const cap = el("div", "spark-cap"); cap.append(el("span", "", "30 dní"), el("span", "", "dnes"));
+      c.append(delta(o.big, o.yest), spark(o.spark), cap);
+    } else c.append(delta(null, null), el("div", "nos", "denní řadu API neposílá"));
+    return c;
+  }
+
+  /* ---------- hlavní graf: hry (sloupce, levá osa) a hráči (čára, pravá osa) ---------- */
+  function niceTop(max, steps) {
+    const raw = Math.max(1, max) / steps, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const st = [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= raw);
+    return Math.max(steps, Math.ceil(st) === st ? st * steps : Math.ceil(st) * steps);
+  }
+  function drawChart(wrap, days, today) {
+    wrap.replaceChildren();
+    const W = Math.max(260, Math.round(wrap.clientWidth)), narrow = W < 560, H = narrow ? 240 : 340;
+    const L = narrow ? 34 : 46, R = narrow ? 34 : 46, T = 26, B = 26, n = days.length, pw = W - L - R, ph = H - T - B, bw = pw / n;
+    const STEPS = 3, gTop = niceTop(Math.max(...days.map((d) => d.g)), STEPS), uTop = niceTop(Math.max(...days.map((d) => d.u)), STEPS);
+    const yg = (v) => T + ph * (1 - v / gTop), yu = (v) => T + ph * (1 - v / uTop), cx = (k) => L + k * bw + bw / 2;
+    const svg = sv("svg", { class: "plot", width: W, height: H, viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: "img",
+      "aria-label": `Hry a hráči po dnech, ${dShort(days[0].d)} až ${dShort(days[n - 1].d)}: celkem ${nf(sum(days.map((d) => d.g)))} her. Šipkami doleva a doprava projdeš jednotlivé dny.` });
+    // osy: popisky nahoře, minimum mřížky (3 linky + základna)
+    svg.append(sv("text", { x: L - 8, y: 11, "text-anchor": "end" }, "hry"), sv("text", { x: W - R + 8, y: 11 }, "hráči"));
+    for (let k = 1; k <= STEPS; k++) {
+      const y = T + ph * (1 - k / STEPS);
+      svg.append(sv("line", { class: "gl", x1: L, x2: W - R, y1: y, y2: y }));
+      svg.append(sv("text", { x: L - 8, y: y + 4, "text-anchor": "end" }, nf((gTop / STEPS) * k)), sv("text", { x: W - R + 8, y: y + 4 }, nf((uTop / STEPS) * k)));
     }
+    svg.append(sv("text", { x: L - 8, y: T + ph + 4, "text-anchor": "end" }, "0"), sv("text", { x: W - R + 8, y: T + ph + 4 }, "0"));
+    const gap = bw > 8 ? 2 : bw > 3 ? 1 : 0.5, bars = [];
     days.forEach((d, k) => {
-      const x = L + k * bw, h = Hh - B - y(d.g);
-      const r = mk("rect", { x: x + bw * 0.16, y: y(d.g), width: bw * 0.68, height: Math.max(0, h), rx: Math.min(4, bw * 0.3), fill: "#63b6ff", opacity: k === n - 1 ? 0.6 : 0.9 });
-      const tt = mk("title", {}); const [yy, mm, dd] = d.d.split("-"); tt.textContent = `${+dd}. ${+mm}. ${yy}: ${nf(d.g)} her, ${nf(d.u)} hráčů`; r.append(tt); svg.append(r);
-      if (k % (nar ? 7 : 5) === (n - 1) % (nar ? 7 : 5)) { const t = mk("text", { x: x + bw / 2, y: Hh - 6, "text-anchor": "middle", "font-size": 11, fill: "rgba(225,242,255,.7)" }); t.textContent = `${+dd}. ${+mm}.`; svg.append(t); }
+      const y = yg(d.g), r = sv("rect", { class: "bar" + (d.d === today ? " part" : ""), x: (L + k * bw + gap / 2).toFixed(2), y: y.toFixed(2), width: Math.max(0.5, bw - gap).toFixed(2), height: Math.max(0, T + ph - y).toFixed(2) });
+      bars.push(r); svg.append(r);
     });
-    const pts = days.map((d, k) => `${(L + k * bw + bw / 2).toFixed(1)},${y(d.u).toFixed(1)}`).join(" ");
-    svg.append(mk("polyline", { points: pts, fill: "none", stroke: "#ffd36b", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
-    days.forEach((d, k) => { if (d.u) svg.append(mk("circle", { cx: L + k * bw + bw / 2, cy: y(d.u), r: 2.6, fill: "#ffd36b" })); });
-    c.append(svg); return c;
-  }
-  function split(title, data, names) {
-    const c = el("section", "card glass bars"); c.append(el("h2", "", title));
-    const tot = Object.values(data).reduce((a, b) => a + b, 0);
-    for (const k of Object.keys(names)) {
-      const v = data[k] || 0, it = el("div", "it"), hd = el("div", "hd"), tr = el("div", "tr"), i = el("i");
-      hd.append(el("span", "", names[k]), el("b", "", `${nf(v)} · ${tot ? Math.round((v / tot) * 100) : 0} %`));
-      i.style.width = (tot ? (v / tot) * 100 : 0) + "%"; tr.style.setProperty("--c", COL[k]); tr.append(i); it.append(hd, tr); c.append(it);
+    svg.append(sv("line", { class: "base", x1: L, x2: W - R, y1: T + ph + 0.5, y2: T + ph + 0.5 }));
+    const pts = days.map((d, k) => `${cx(k).toFixed(1)},${yu(d.u).toFixed(1)}`).join(" ");
+    svg.append(sv("polyline", { class: "halo", points: pts }), sv("polyline", { class: "ln", points: pts })); // lem v barvě pozadí: čára je čitelná i přes sloupce
+    // popisky dnů: zarovnané na dnešek, aspoň ~64 px od sebe
+    const every = Math.max(1, Math.ceil(64 / bw));
+    for (let k = n - 1; k >= 0; k -= every) {
+      const x = cx(k), a = x < L + 20 ? "start" : x > W - R - 20 ? "end" : "middle";
+      svg.append(sv("text", { x: a === "start" ? L : a === "end" ? W - R : x, y: H - 6, "text-anchor": a }, dShort(days[k].d)));
     }
-    if (!tot) c.append(el("div", "note", "Zatím žádné hry."));
+    // hover / dotyk / klávesnice: svislá linka, bod na čáře, tooltip
+    const hair = sv("line", { class: "hair", y1: T, y2: T + ph, visibility: "hidden" }), dot = sv("circle", { class: "dot", r: 4, visibility: "hidden" });
+    svg.append(hair, dot);
+    const tip = el("div", "tip"); tip.hidden = true; tip.setAttribute("aria-hidden", "true");
+    let cur = -1;
+    function at(k) {
+      if (k < 0 || k >= n) { cur = -1; svg.classList.remove("hov"); hair.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); tip.hidden = true; for (const b of bars) b.classList.remove("on"); return; }
+      if (cur >= 0) bars[cur].classList.remove("on");
+      cur = k; const d = days[k], x = cx(k);
+      svg.classList.add("hov"); bars[k].classList.add("on");
+      hair.setAttribute("x1", x); hair.setAttribute("x2", x); hair.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", x); dot.setAttribute("cy", yu(d.u)); dot.setAttribute("visibility", "visible");
+      const b = el("b", "", dLong(d.d) + (d.d === today ? " · zatím" : "")), r1 = el("span"), r2 = el("span");
+      r1.append(el("span", "", "Hry"), el("span", "", nf(d.g))); r2.append(el("span", "", "Hráči"), el("span", "", nf(d.u)));
+      tip.replaceChildren(b, r1, r2); tip.hidden = false;
+      const tw = tip.offsetWidth; tip.style.left = Math.min(W - tw / 2, Math.max(tw / 2, x)) + "px";
+      tip.style.top = Math.max(0, Math.min(yg(d.g), yu(d.u)) - tip.offsetHeight - 12) + "px";
+    }
+    const idx = (ev) => { const r = svg.getBoundingClientRect(); const x = ((ev.clientX - r.left) / r.width) * W; return x < L || x > W - R ? -1 : Math.min(n - 1, Math.floor((x - L) / bw)); };
+    svg.addEventListener("pointermove", (ev) => at(idx(ev)));
+    svg.addEventListener("pointerdown", (ev) => at(idx(ev)));
+    svg.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") at(-1); });
+    svg.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); at(cur < 0 ? n - 1 : Math.max(0, Math.min(n - 1, cur + (ev.key === "ArrowLeft" ? -1 : 1)))); }
+      else if (ev.key === "Escape") at(-1);
+    });
+    svg.addEventListener("blur", () => at(-1));
+    wrap.append(svg, tip);
+  }
+
+  function chartSection(s) {
+    const avail = s.days.length;
+    const seg = el("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Období grafu");
+    const [sec, g] = section("", "Hry a hráči po dnech", "02", seg);
+    const head = el("div", "full"), sm = el("div", "sum"), lg = el("div", "legend");
+    const l1 = el("span"), l2 = el("span"); l1.append(el("i"), "hry (levá osa)"); l2.append(el("i", "ln"), "hráči (pravá osa)"); lg.append(l1, l2);
+    const wrap = el("div", "chw"), box = el("div", "full");
+    head.append(sm); box.append(lg, wrap);
+    const note = el("p", "note full");
+    g.append(head, box, note);
+    function paint() {
+      const days = s.days.slice(-Math.min(per, avail)), games = sum(days.map((d) => d.g)), peak = days.reduce((a, d) => (d.u > a.u ? d : a), days[0]);
+      const uniq = per === 7 ? s.players.d7 : per === 30 ? s.players.d30 : null;
+      sm.replaceChildren();
+      for (const [v, t] of [[nf(games), "her za " + days.length + " dní"], [NF1.format(games / days.length), "her za den v průměru"], [uniq == null ? "–" : nf(uniq), "různých hráčů"], [nf(peak.u), "nejvíc hráčů za den" + (peak.u ? " (" + dShort(peak.d) + ")" : "")]]) {
+        const d = el("div"); d.append(el("b", "", v), el("span", "sm mut", t)); sm.append(d);
+      }
+      for (const b of seg.children) b.setAttribute("aria-pressed", String(+b.dataset.p === per));
+      note.textContent = "Dnešní den je zatím neúplný (světlejší sloupec). Den = kalendářní den v čase Europe/Prague." + (avail < 90 ? " Delší období než " + avail + " dní API zatím neposílá." : "");
+      drawChart(wrap, days, s.today);
+    }
+    for (const p of [7, 30, 90]) {
+      const b = lnk(p + " dní", () => { per = p; paint(); }); b.dataset.p = p;
+      if (p > avail) { b.disabled = true; b.title = "API posílá jen posledních " + avail + " dní"; }
+      seg.append(b);
+    }
+    if (per > avail) per = avail >= 30 ? 30 : 7;
+    let lw = 0;
+    if (ro) ro.disconnect();
+    ro = new ResizeObserver(() => { const w = Math.round(wrap.clientWidth); if (w && w !== lw) { lw = w; paint(); } });
+    ro.observe(wrap);
+    return sec;
+  }
+
+  /* ---------- rozložení: tenké pruhy seřazené od největšího ---------- */
+  function rows(title, items, cls) {
+    const c = el("div", "c4 bd " + (cls || "")); c.append(el("h3", "", title));
+    const ul = el("ul", "rows");
+    for (const it of items) {
+      const li = el("li"), hd = el("div", "hd"), v = el("span", "v");
+      v.append(it.v); if (it.p != null) v.append(el("span", "mut", pct(it.p)));
+      hd.append(el("span", "", it.n), v); li.append(hd);
+      if (it.p != null) { const tr = el("div", "tr"), i = el("i"); i.style.width = Math.max(0, Math.min(1, it.p)) * 100 + "%"; tr.append(i); li.append(tr); }
+      ul.append(li);
+    }
+    c.append(ul); return c;
+  }
+  function share(title, data, names) {
+    const tot = sum(Object.values(data)), items = Object.keys(names).map((k) => ({ n: names[k], c: data[k] || 0 })).sort((a, b) => b.c - a.c);
+    return rows(title, items.map((x) => ({ n: x.n, v: nf(x.c) + " ", p: tot ? x.c / tot : 0 })));
+  }
+  function engagement(s) {
+    const P = s.players, C = s.challenges, r = s.retention;
+    const bars = [
+      { n: "Návratnost další den", v: nf(r.back) + " návratů ", p: r.rate },
+      { n: "Hráči 7 dní z 30denních", v: nf(P.d7) + " ", p: P.d30 ? P.d7 / P.d30 : null },
+      { n: "Hráči dnes z 30denních", v: nf(P.today) + " ", p: P.d30 ? P.today / P.d30 : null },
+    ].filter((x) => x.p != null).sort((a, b) => b.p - a.p);
+    const nums = [
+      { n: "Her na hráče · 30 dní", v: NF1.format(s.perPlayer.d30) },
+      { n: "Her na hráče · celkem", v: NF1.format(s.perPlayer.total) },
+      { n: "Hráčů na výzvu", v: C.total ? NF1.format(C.players / C.total) : "–" },
+    ];
+    const c = rows("Zapojení", [...bars, ...nums]);
+    c.append(el("p", "note", "Návratnost = podíl hráčů, kteří hráli i následující den (dny za posledních 30 dní bez dneška; odhad z HyperLogLog)."));
     return c;
   }
   function board(m, list) {
-    const c = el("section", "card glass"); c.append(el("h2", "", "Top 10 · " + MODE[m]));
-    if (!list.length) { c.append(el("div", "empty", "Zatím žádné rekordy.")); return c; }
-    const ol = el("ol", "lb"); ol.style.setProperty("--c", COL[m]);
-    for (const p of list) { const li = el("li"); li.append(el("span", "n", p.n), el("span", "d", nf(p.d) + " m")); ol.append(li); }
+    const c = el("div", "c6"); c.append(el("h3", "", MODE[m]));
+    if (!list.length) { c.append(el("p", "sm mut", "Zatím žádné rekordy.")); return c; }
+    const ol = el("ol", "lb");
+    list.forEach((p, k) => { const li = el("li"); li.append(el("span", "r", String(k + 1).padStart(2, "0")), el("span", "nm", p.n), el("span", "", nf(p.d) + " m")); ol.append(li); });
     c.append(ol); return c;
   }
 
-  let busy = false;
-  function render(s) {
+  /* ---------- celý přehled ---------- */
+  function show(s) {
+    const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
+    S = s; lastAt = Date.now();
     app.replaceChildren();
-    const top = el("header", "top");
-    const when = new Date(s.at).toLocaleString("cs-CZ", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    const rf = el("button", "btn"); rf.type = "button"; const sp = el("span", "spin", "↻"); rf.append(sp, " Obnovit");
-    const out = el("button", "btn ghost", "Odhlásit"); out.type = "button";
-    top.append(el("h1", "", "Deepr"), el("div", "sub", "Přehled · aktualizováno " + when), rf, out);
-    rf.onclick = refresh; out.onclick = async () => { try { await call("POST", { action: "logout" }); } catch (e) {} login(); };
+    const [top, g] = section("top");
+    const meta = el("div", "meta c4");
+    const when = new Date(s.at).toLocaleString("cs-CZ", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const acts = el("div", "acts"), rf = lnk("Obnovit", refresh), out = lnk("Odhlásit", async () => { try { await call("POST", { action: "logout" }); } catch (e) {} login(); });
+    rf.dataset.f = "rf"; out.dataset.f = "out"; acts.append(rf, out);
+    meta.append(el("p", "sm mut", "Aktualizováno " + when), acts, swatches(), el("p", "st sm mut"));
+    g.append(el("h1", "c8", "Deepr — přehled"), meta);
 
+    const days = s.days, last30 = days.slice(-30), y = days.length > 1 ? days[days.length - 2] : null;
     const P = s.players, G = s.games, A = s.accounts, C = s.challenges;
-    const g1 = el("div", "grid");
-    g1.append(
-      kpi("Různých hráčů", P.total, "celkem", [[P.today, "dnes"], [P.d7, "7 dní"], [P.d30, "30 dní"]]),
-      kpi("Odehraných her", G.total, "celkem", [[G.today, "dnes"], [G.d7, "7 dní"], [G.d30, "30 dní"]]),
-      kpi("Účtů", A.total, "celkem", [["+" + nf(A.today), "nové dnes"], ["+" + nf(A.d7), "7 dní"], ["+" + nf(A.d30), "30 dní"]]),
-      kpi("Výzev", C.total, "vytvořeno", [[C.players, "zapojení hráči"], [C.d30, "výzev 30 dní"], [C.players30, "hráčů 30 dní"]]),
+    const aS = series(last30, "a"), cS = series(last30, "c"); // účty a výzvy po dnech, pokud je API někdy přidá
+    const [k1, gk] = section("", "Dnes", "01", el("span", "sm mut", "den v čase Europe/Prague · změna proti celému včerejšku"));
+    gk.classList.add("kpis");
+    gk.append(
+      kpi({ lab: "Hráči", bigLab: "dnes", big: P.today, yest: y && y.u, rows: [["7 dní", P.d7], ["30 dní", P.d30], ["celkem", P.total]], spark: last30.map((d) => d.u) }),
+      kpi({ lab: "Hry", bigLab: "dnes", big: G.today, yest: y && y.g, rows: [["7 dní", G.d7], ["30 dní", G.d30], ["celkem", G.total]], spark: last30.map((d) => d.g) }),
+      kpi({ lab: "Účty", bigLab: "nové dnes", big: A.today, yest: aS ? aS[aS.length - 2] : null, rows: [["7 dní", A.d7], ["30 dní", A.d30], ["celkem", A.total]], spark: aS }),
+      cS ? kpi({ lab: "Výzvy", bigLab: "nové dnes", big: cS[cS.length - 1], yest: cS[cS.length - 2], rows: [["7 dní", sum(cS.slice(-7))], ["30 dní", C.d30], ["celkem", C.total]], spark: cS })
+        : kpi({ lab: "Výzvy", bigLab: "30 dní", big: C.d30, rows: [["hráčů 30 dní", C.players30], ["celkem", C.total], ["hráčů celkem", C.players]], spark: null }),
     );
-    const g2 = el("div", "grid2");
-    const eng = el("section", "card glass"); eng.append(el("h2", "", "Zapojení"));
-    const duo = el("div", "duo");
-    for (const [v, t] of [[NF1.format(s.perPlayer.total), "her na hráče (celkem)"], [NF1.format(s.perPlayer.d30), "her na hráče (30 dní)"], [pct(s.retention.rate), "návratnost další den"], [nf(s.retention.back), "návratů (30 dní)"]]) { const d = el("div"); d.append(el("b", "", v), el("span", "", t)); duo.append(d); }
-    eng.append(duo, el("div", "note", "Návratnost = podíl hráčů, kteří hráli i následující den (dny za posledních 30 dní, bez dneška; odhad z HyperLogLog)."));
-    g2.append(split("Hry podle režimu", s.byMode, MODE), split("Hry podle jazyka", s.byLang, LANG), eng);
-    const g3 = el("div", "grid2"); g3.append(board("hl", s.best.hl), board("est", s.best.est));
-    const foot = el("div", "note", "Hráči a hry se počítají od nasazení statistik (anonymní ID zařízení, bez osobních údajů). Účty a rekordy zahrnují i starší data.");
-    app.append(top, g1, chart(s.days), g2, g3, foot);
+
+    const [b3, g3] = section("", "Rozložení her", "03");
+    g3.append(share("Podle režimu", s.byMode, MODE), share("Podle jazyka", s.byLang, LANG), engagement(s));
+    const [b4, g4] = section("", "Nejhlubší ponory", "04", el("span", "sm mut", "top 10 podle rekordu účtu"));
+    g4.append(board("hl", s.best.hl), board("est", s.best.est));
+    const [b5, g5] = section("");
+    g5.append(el("p", "sm mut c6", "Hráči a hry se počítají od nasazení statistik (anonymní ID zařízení, bez osobních údajů). Účty a rekordy zahrnují i starší data."));
+    app.append(top, k1, chartSection(s), b3, b4, b5);
+    status();
+    if (f) { const b = app.querySelector(`[data-f="${f}"]`); if (b) b.focus(); }
+  }
+  // stavový řádek v hlavičce: průběh obnovení, chyba, pozastavení
+  function status(msg) {
+    const st = app.querySelector(".st"); if (!st) return;
+    st.textContent = msg || (Date.now() - lastInput > IDLE ? "Automatické obnovení pozastaveno – stačí pohnout myší." : "Obnovuje se automaticky každou minutu.");
   }
   async function refresh() {
-    if (busy) return; busy = true; const b = app.querySelector(".top .btn"); if (b) { b.disabled = true; b.classList.add("busy"); }
-    try { render(await call("GET")); }
-    catch (e) { if (e.status === 401) login(); else if (b) { b.disabled = false; b.classList.remove("busy"); alert(ERR[e.code] || "Chyba (" + e.code + ")."); } }
+    if (busy || !S) return; busy = true;
+    const b = app.querySelector('[data-f="rf"]'); if (b) b.disabled = true; status("Načítám…");
+    try { show(await call("GET")); }
+    catch (e) { if (e.status === 401) login("Přihlášení vypršelo."); else { if (b) b.disabled = false; status("Obnovení se nepovedlo: " + errText(e.code)); lastAt = Date.now(); } }
     finally { busy = false; }
   }
-  // první načtení: platná cookie → rovnou přehled, jinak přihlášení
-  call("GET").then(render, (e) => login(e.code === "admin.off" ? ERR["admin.off"] : ""));
+  function tick() {
+    if (!S || busy || document.visibilityState !== "visible") return;
+    if (Date.now() - lastInput > IDLE) return status();
+    if (Date.now() - lastAt >= AUTO) refresh();
+  }
+  function start() {
+    app = document.getElementById("app");
+    for (const ev of ["pointerdown", "pointermove", "keydown", "wheel", "scroll", "touchstart"]) addEventListener(ev, () => { const was = Date.now() - lastInput > IDLE; lastInput = Date.now(); if (was) { status(); tick(); } }, { passive: true });
+    setInterval(tick, 5000);
+    document.addEventListener("visibilitychange", tick);
+    // první načtení: platná cookie → rovnou přehled, jinak přihlášení
+    call("GET").then(show, (e) => login(e.code === "admin.off" ? ERR["admin.off"] : ""));
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
