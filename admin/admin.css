@@ -94,8 +94,8 @@ h3{font-size:15px;font-weight:500;letter-spacing:-.01em;margin-bottom:14px}
 
 /* rozložení: tenké pruhy */
 .rows{list-style:none;padding:0}
-.rows li{padding:9px 0 10px;border-top:1px solid var(--line)}
-.rows li:last-child{border-bottom:1px solid var(--line)}
+.rows li{padding:0}
+.rows li+li{margin-top:22px}
 .rows .hd{display:flex;justify-content:space-between;gap:12px}
 .rows .hd .v{white-space:nowrap}
 .rows .hd .v .mut{display:inline-block;min-width:4.6em;text-align:right}
