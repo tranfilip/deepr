@@ -517,7 +517,7 @@ body.dlr .lsw,body.dlr .accb{opacity:0;visibility:hidden;pointer-events:none}
 .dlp.wait{font-size:15px;font-weight:650;color:var(--ink)}
 .dlm{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin-top:10px}
 .dlnx{margin-top:0;min-height:38px;font-size:14px;color:#3a2400;background:linear-gradient(180deg,#fff0c6,#ffc94d)}
-.stats.dlst{margin-top:12px}
+.stats.dlst{margin-top:12px} /* jen průměr dne – dlaždice má flex:1, takže vyplní celou šířku */
 @keyframes dlbar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .dlsec{margin-top:12px;text-align:left}
 .dlsh{font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 6px 4px}
