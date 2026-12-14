@@ -148,7 +148,7 @@ function ghostSpr(c){let a=GSP.get(c);if(a)return a;a=[];const d=Math.min(device
  try{GCX=new Map();for(let i=0;i<G_F;i++){const s=document.createElement("canvas");s.width=Math.ceil(G_W*d);s.height=Math.ceil(G_H*d);const b=s.getContext("2d");cx=b;
   b.setTransform(d,0,0,d,G_OX*d,G_OY*d);diver(0,0,i*1445/G_F,.12,null,{kp:i/G_F*TAU,ka:.3,look:0,flare:0,spr:0,turn:0,suit});b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation="source-atop";b.globalAlpha=.22;b.fillStyle=c;b.fillRect(0,0,s.width,s.height);a.push(s)}}
  finally{cx=c0;GCX=g0}GSP.set(c,a);return a}
-function ghostTag(n,c){const k=n+"|"+c;let s=GTAG.get(k);if(s)return s;if(GTAG.size>60)GTAG.clear();const d=Math.min(devicePixelRatio||1,2),f="700 12px "+UIF;
+function ghostTag(n,c){const k=n+"|"+c;let s=GTAG.get(k);if(s)return s;if(GTAG.size>60)GTAG.clear();const d=Math.min(devicePixelRatio||1,2),f="700 12px -apple-system,Inter,sans-serif";
  const m=document.createElement("canvas").getContext("2d");m.font=f;const w=Math.ceil(m.measureText(n).width)+26,h=20;s=document.createElement("canvas");s.width=w*d;s.height=h*d;const b=s.getContext("2d");b.scale(d,d);
  b.fillStyle="rgba(3,18,40,.66)";b.beginPath();b.roundRect(0,0,w,h,10);b.fill();b.fillStyle=c;b.beginPath();b.arc(10,10,3.6,0,7);b.fill();b.font=f;b.textBaseline="middle";b.fillStyle="#fff";b.fillText(n,18,10.5);s._w=w;s._h=h;GTAG.set(k,s);return s}
 function rivals(t,dt,dxp,dyp){const sc=H/900,k=Math.min(1,dt/1400);for(const r of RIV)r.y+=(r.d-r.y)*k; // plynulé klesání do aktuální hloubky
