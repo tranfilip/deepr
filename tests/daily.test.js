@@ -92,6 +92,11 @@ const D = DAILY, SYNC = globalThis.DEEPR_SYNC;
   const m = SYNC.merge({ dl: { h: { 1: 1200, 2: 0 } } }, { dl: { h: { 3: 5000, x: 1, 4: 99999, 5: -1 } } });
   check(JSON.stringify(m.dl.h) === JSON.stringify({ 1: 1200, 2: 0, 3: 5000 }), "historie z obou zařízení, neplatné záznamy pryč: " + JSON.stringify(m.dl.h));
   check(SYNC.clean({ seen: { dl: 1, xx: 1 } }).seen.dl === 1, "viděný návod Denního ponoru se synchronizuje");
+  // nejdelší série: zpětně z historie a maximum z obou stran (drží se i po ořezání historie)
+  check(SYNC.longest({ 1: 0, 2: 5, 3: 1, 5: 1, 6: 1 }) === 3 && SYNC.longest({}) === 0, "nejdelší řada po sobě jdoucích dní v historii");
+  check(m.dl.bs === 3, "nejdelší série se dopočítá z historie: " + m.dl.bs);
+  const b = SYNC.merge({ dl: { h: { 10: 1 }, bs: 12 } }, { dl: { h: { 11: 1 }, bs: 4 } });
+  check(b.dl.bs === 12 && SYNC.clean({ dl: { bs: -3, h: {} } }).dl.bs === 0 && SYNC.clean({ dl: { bs: 1e9 } }).dl.bs === 1e5, "nejdelší série = maximum, očištěná: " + b.dl.bs);
 }
 
 /* ---------- 2) server ---------- */
@@ -179,7 +184,7 @@ const vals = () => Q.map((x) => x.v);
   const s = await U.call(sync, "POST", "/api/sync", { data: { dl: { h: { [N - 1]: 2500, [N]: 6000 } } } });
   check(s.status === 200, "synchronizace historie");
   const g = await U.call(sync, "GET", "/api/sync");
-  check(g.json.data.dl.h[N - 1] === 2500 && D.streak(g.json.data.dl.h, N) === 2, "historie a série na účtu: " + g.text);
+  check(g.json.data.dl.h[N - 1] === 2500 && D.streak(g.json.data.dl.h, N) === 2 && g.json.data.dl.bs === 2, "historie, série a nejdelší série na účtu: " + g.text);
   // smazání účtu: výsledek zmizí z hráčů dne, anonymní statistiky zůstanou
   await U.call(auth, "POST", "/api/auth", { action: "delete", old: "heslo-123456" });
   check(!R.dump().get("dl:p:" + N).v.get("u:potapec") && D.summary(Object.fromEntries(R.dump().get("dl:a:" + N).v), null).n === 16, "smazání účtu odstraní výsledky z Denního ponoru");

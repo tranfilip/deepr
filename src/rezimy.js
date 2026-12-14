@@ -79,19 +79,21 @@ function startEst(ch,dl){ch=dl?null:chRun(ch,"est");statGame(dl?"dl":"est");trac
   a.addEventListener("input",()=>{if(advT){a.value="";return}estPreview()});
   // tlačítka nesmí vzít inputu fokus, jinak se na telefonu zavře klávesnice
   $("sb").onmousedown=e=>e.preventDefault();
-  for(const b of card.querySelectorAll("#mu button")){b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(advT||busy)return;const k=+b.dataset.k;run.mul=run.mul===k?1:k;if(numHasMul(a.value))a.value=a.value.replace(/\s*[^\d\s.,][^\d]*$/,"");
+  for(const b of card.querySelectorAll("#mu button")){b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(advT||busy||performance.now()-run.qAt<500)return;const k=+b.dataset.k;run.mul=run.mul===k?1:k;if(numHasMul(a.value))a.value=a.value.replace(/\s*[^\d\s.,][^\d]*$/,"");
    for(const o of card.querySelectorAll("#mu button"))o.classList.toggle("on",+o.dataset.k===run.mul);estPreview();try{a.focus({preventScroll:true})}catch(e){}}}
   return a},askEst)}
-function askEst(){busy=false;advT=null;run.n++;run.mul=1;o2();const q=run.dl?run.dl.Q[run.n-1]:run.ch?chPickEst(run):pickEst(ms,run);if(!run.ch&&!run.dl)saveM();run.q=q;
+// násobitel platí vždy jen pro jednu otázku: nová otázka ho vypne; ťuknutí na tlačítko v prvních 500 ms se nebere
+// (rychlé druhé ťuknutí na „pokračovat“ by po posunu karty trefilo tlačítko tis./mil./mld. a tip by se znásobil)
+function estMulReset(){run.mul=1;for(const o of card.querySelectorAll("#mu button"))o.classList.remove("on")}
+function askEst(){busy=false;advT=null;run.n++;estMulReset();run.qAt=performance.now();o2();const q=run.dl?run.dl.Q[run.n-1]:run.ch?chPickEst(run):pickEst(ms,run);if(!run.ch&&!run.dl)saveM();run.q=q;
  if(run.n===1&&run.ch)chStarted();
  run.paint=re=>{const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:${re===true?"none":"fade .45s both"}"><div class="qn">${run.dl?`<span class="qp l${q.lvl}"><b class="qnum">${run.n}</b><span class="lvl">${LVN(q.lvl)}</span><span class="bb" aria-hidden="true">${"<i></i>".repeat(q.lvl)}</span></span>`:`<span class="qp"><b class="qnum">${run.n}</b><span class="lvl">${tt("est.of",{n:EST_N})}</span></span>`}</div><div class="q">${esc(q.q)}</div></div>`};run.paint();
  const a=$("a");a.value="";$("f").classList.remove("dim");$("h").textContent="";$("un").textContent=SHORTU.has(q.u)?q.u:"";$("mu").style.visibility="";
- for(const o of card.querySelectorAll("#mu button"))o.classList.remove("on");
  try{a.focus({preventScroll:true})}catch(e){}
  tick(EST_T+readT(q.q.length,80,10,5),()=>submitEst(true))}
 function submitEst(timeout){const a=$("a");if(!a||busy||!run||run.mode!=="est")return;const g=estVal();
  if(!timeout&&!(g>0)){$("h").textContent=tt("est.bad");const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");try{a.focus({preventScroll:true})}catch(e){}return}
- busy=true;stopT();const q=run.q,s=estScore(g,q.v),T=ESTT[s.k];run.pts+=s.m;run.res.push({q,g,s});if(run.ch)chAnswer(s.k<=1,run.pts,0);if(run.dl)dlAnswer();
+ busy=true;stopT();estMulReset();const q=run.q,s=estScore(g,q.v),T=ESTT[s.k];run.pts+=s.m;run.res.push({q,g,s});if(run.ch)chAnswer(s.k<=1,run.pts,0);if(run.dl)dlAnswer();
  if(s.m){setDepth(run.pts);burst(T.c,Math.max(4,6+(3-s.k)*12));buzz(s.k<=1?[15,30,15]:12)}else{ouch();const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")}
  run.paint=()=>{const pn=$("pn");pn.className="panel res";pn.onclick=advEst;pn.innerHTML=`<div><div class="tier" style="color:${T.c};text-shadow:0 0 30px ${T.c}77">${T.n}</div>
  <div class="sub">${tt("est.actual",{v:esc(withU(q.v,q.u))})}</div>

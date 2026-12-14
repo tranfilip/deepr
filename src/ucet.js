@@ -31,7 +31,7 @@ const ANON=(()=>{try{let v=localStorage.getItem("krillion-anon");if(!/^[A-Za-z0-
 function statGame(m){setTimeout(()=>{try{fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({i:ANON,m,l:LANG}),keepalive:true,credentials:"omit"}).catch(()=>{})}catch(e){}},1500)}
 let accOff=false; // poslední pokus o spojení se serverem selhal (offline)
 /* ---------- synchronizace ---------- */
-const accLocal=()=>SYNC.fromLocal(ms,ACC.dev,{lang:SET.lang,langT:ACC.langT,seen:SET.seen,dl:{h:DL.h}}); // DL = Denní ponor (src/denni.js): historie → série
+const accLocal=()=>SYNC.fromLocal(ms,ACC.dev,{lang:SET.lang,langT:ACC.langT,seen:SET.seen,dl:{h:DL.h,bs:DL.bs}}); // DL = Denní ponor (src/denni.js): historie → série
 // sloučená data zapíše do hry (paměť režimů, jazyk, návody) a obnoví obrazovku mimo hru
 function accApply(d){SYNC.toLocal(ms,d);saveM();saveM.flush();
  for(const k in d.seen)SET.seen[k]=1;
@@ -101,7 +101,7 @@ function codeCard(code,back){view=()=>codeCard(code,back);
 // přehled účtu (z tlačítka vlevo nahoře): jméno, stav synchronizace, změna hesla, odhlášení, smazání
 function accountCard(){if(!accIn()){authCard("login",home);return}view=accountCard;
  swap(`<div class="acct"><div class="qn">${tt("acc.signed")}</div><h2 class="aname">${esc(ACC.name)}</h2>${accOff?`<p class="anote">${tt("acc.syncOff")}</p>`:""}
- <p class="sstat">${tt("set.stat",{a:nf(ms.hl.runs),b:nf(ms.est.runs)})}</p>${accBtns()}<div class="row"><button class="btn" id="bk" type="button">${tt("set.done")}</button></div></div>`,()=>{accWire(accountCard);$("bk").onclick=home})}
+ <p class="sstat">${tt("set.stat",{a:nf(ms.hl.runs),b:nf(ms.est.runs)})}</p><p class="sstat adl">${tt("acc.dl",{k:nf(dlStreak()),b:nf(dlBest())})}</p>${accBtns()}<div class="row"><button class="btn" id="bk" type="button">${tt("set.done")}</button></div></div>`,()=>{accWire(accountCard);$("bk").onclick=home})}
 const accBtns=()=>`<div class="hlp accb2"><button type="button" class="chip" data-a="riv">${tt("riv.btn")}</button><button type="button" class="chip" data-a="pass">${tt("acc.chpass")}</button><button type="button" class="chip" data-a="out">${tt("acc.logout")}</button><button type="button" class="chip red" data-a="del">${tt("acc.delete")}</button></div>`;
 // tlačítka účtu v přehledu; back = obrazovka, kam se vrátit
 function accWire(back){for(const b of card.querySelectorAll("[data-a]"))b.onclick=()=>{const a=b.dataset.a;
