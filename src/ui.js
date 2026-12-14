@@ -3,10 +3,7 @@
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
 /* ---------- hra ---------- */
 let run=null,left=15,limit=15,busy=false,advT=null;
-const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const LVN=l=>tt("lvl."+l); // název obtížnosti 1–4 v jazyce hry
-// plamen série (HUD, Denní ponor, účet): obrys ve stylu ostatních ikon (24×24, tah 2,2, kulaté konce), barva přes currentColor / --flame
-const FLAME='<svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.6c.5 3 2.3 4.8 4 6.6 1.6 1.7 2.5 3.5 2.5 5.6a6.5 6.5 0 0 1-13 0c0-2.5 1.1-4.4 2.7-5.9.3 1.6 1 2.7 2.2 3.3-.3-3.4.4-6.6 1.6-9.6z"/><path d="M12 21.3a2.9 2.9 0 0 1-2.9-2.9c0-1.7 1.5-2.8 2.9-4.6 1.4 1.8 2.9 2.9 2.9 4.6a2.9 2.9 0 0 1-2.9 2.9z"/></svg>';
 // výměna obsahu karty; nová výměna zruší nedokončenou předchozí (dvojí tapnutí nesmí přepsat novou obrazovku starou)
 function swap(html,after){clearTimeout(swap.t);
  // překreslení po změně jazyka: hned, bez animace a se zachovaným posunem
@@ -37,12 +34,9 @@ function logoHtml(){const {w,h,cut,d}=LOGO,f=110,o=v=>(v/h).toFixed(4);
 function home(){if(CHS)chStop(); // odchod z výzvy: konec pollingu, duchů a jazyka výzvy
  view=null;if(LANG!==SET.lang)setLang(SET.lang);chSetUrl("");menuBase();view=home;verMenu(); // kontrola nové verze (src/verze.js)
  const rec=b=>b?tt("home.rec",{m:fmt(b)}):tt("home.norec"),M=[["hl","#8ef0c6",ms.hl.best],["est","#63b6ff",ms.est.best]].map(([k,c,b])=>[k,c,tt("mode."+k),b]);
- swap(`<button class="gear" id="gear" type="button" aria-label="${tt("set.gear")}" title="${tt("set.gear")}">${SLIDERS}</button>${logoHtml()}<div class="dlw" id="dlw">${dlCardHtml()}</div><div class="modes hm hmh">${M.map(([k,c,t,b],i)=>modeTile(k,c,i,`<span class="mr${b?"":" no"}">${rec(b)}</span>`)).join("")}</div>
- <div class="hch"><button class="btn g sm" id="chn" type="button">${SWORDS}${tt("ch.btn")}</button><button class="btn g sm" id="chk" type="button">${KEYI}${tt("ch.have")}</button></div>`,
+ swap(`<button class="gear" id="gear" type="button" aria-label="${tt("set.gear")}" title="${tt("set.gear")}">${ic("set")}</button>${logoHtml()}<div class="dlw" id="dlw">${dlCardHtml()}</div><div class="modes hm hmh">${M.map(([k,c,t,b],i)=>modeTile(k,c,i,`<span class="mr${b?"":" no"}">${rec(b)}</span>`)).join("")}</div>
+ <div class="hch"><button class="btn g sm" id="chn" type="button">${ic("ch")}${tt("ch.btn")}</button><button class="btn g sm" id="chk" type="button">${ic("code")}${tt("ch.have")}</button></div>`,
   ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings;dlWire();$("chn").onclick=chNew;$("chk").onclick=()=>chCode("")})}
-// dva zkřížené meče (plná silueta): čepel se špičkou, záštita, rukojeť, kulatá hlavice; spodní meč má mezeru kolem horního (maska)
-const SWORDS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><defs><g id="dpr-sw"><path d="M12-2.4l2.1 3.8V17.2h-4.2V1.4z"/><rect x="8.7" y="17" width="6.6" height="2.3" rx="1.15"/><rect x="10.95" y="19" width="2.1" height="3.6"/><circle cx="12" cy="24.1" r="1.95"/></g><mask id="dpr-swm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><use href="#dpr-sw" transform="rotate(-45 12 12)" fill="#000" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/></mask></defs><g mask="url(#dpr-swm)"><use href="#dpr-sw" transform="rotate(45 12 12)"/></g><use href="#dpr-sw" transform="rotate(-45 12 12)"/></svg>';
-const KEYI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h.01M11 12h.01M15 12h.01"/></svg>';
 /* společný seskok z lodi pro všechny režimy. Karta se vytvoří hned při tapnutí a input dostane fokus v rámci
    tapnutí (jinak iOS neotevře klávesnici); do dopadu je karta skrytá třídou .stage.intro. */
 function launch(html,setup,first){view=null;document.body.classList.remove("menu","chal","done","dlr");target=0;o2();card.onclick=null;stopT();clearTimeout(advT);advT=null;busy=false;
@@ -87,12 +81,9 @@ function tick(sec,onEnd){stopT();limit=left=sec;const b0=$("bar"),p0=$("prog");i
 function ouch(){hurt=1;const f=$("flash");f.classList.add("on");setTimeout(()=>f.classList.remove("on"),60);buzz([40,30,40])}
 function ascendLater(){const r0=run;setTimeout(()=>{if(run===r0&&S.m==="dive")beginAscent()},700)}
 /* ---------- návod při prvním spuštění režimu, nastavení, koncová obrazovka a sdílení ---------- */
-// ikony režimů na kartách výběru (úvod, nová výzva): obrysové, stejná čára jako SWORDS/KEYI; v kulatém skleněném odznaku .mi s barvou režimu --c
-const MODE_ICON={hl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19.5V4.5M4 8.5l4-4 4 4M16 4.5v15M12 15.5l4 4 4-4"/></svg>',
- est:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 8.4a3.9 3.9 0 0 1 7.6 1.3c0 2.7-3.8 3.3-3.8 5.8M12 19.6h.01"/></svg>'};
-// dlaždice režimu (úvod i výběr režimu výzvy): odznak s ikonou, název, volitelně rekord
-const modeTile=(k,c,i,x="")=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mi" aria-hidden="true">${MODE_ICON[k]}</span><span class="mn">${tt("mode."+k)}</span>${x}</button>`;
-const SLIDERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
+// dlaždice režimu (úvod i výběr režimu výzvy): ikona režimu ic(k) v barvě režimu --c (bez podkladu), název, volitelně rekord
+// všechny ikony (režimy, výzva, kód, nastavení, účet, zvuk, plamen) jsou v sadě src/ikony.js
+const modeTile=(k,c,i,x="")=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mi" aria-hidden="true">${ic(k)}</span><span class="mn">${tt("mode."+k)}</span>${x}</button>`;
 const MODE_START={hl:c=>startHL(c),est:c=>startEst(c),dl:()=>startDaily()}; // c = výzva {m, s: seed} (src/vyzva.js), jinak nic; dl = Denní ponor (src/denni.js)
 // návody: [název, barva, body, text tlačítka?]; čísla z konfigurace hry – texty ze slovníku v jazyce hry
 const HELPC={hl:"#8ef0c6",est:"#63b6ff",dl:"#ffd36e"};
@@ -101,7 +92,7 @@ const HELP=k=>[tt("mode."+k),HELPC[k],[1,2,3].map(i=>tt(`help.${k}.${i}`,k==="es
 function openMode(k){if(k==="dl"&&dlPlayed(dlToday())){dlResult(false);return}if(SET.seen[k])MODE_START[k]();else helpCard(k)}
 // tlačítko „Ponořit se“ spouští hru přímo v tapnutí → iOS otevře klávesnici (viz launch)
 function helpCard(k,back){view=()=>helpCard(k,back);const[ti,c,P,go]=HELP(k);
- swap(`<div class="help" style="--c:${c}"><div class="qn">${tt("help.head")}</div><h2>${ti}</h2><ol>${P.map((x,i)=>`<li style="--i:${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></li>`).join("")}</ol>
+ swap(`<div class="help" style="--c:${c}"><div class="qn">${tt("help.head")}</div><h2 class="hi">${ic(k)}<span>${ti}</span></h2><ol>${P.map((x,i)=>`<li style="--i:${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></li>`).join("")}</ol>
  <div class="row"><button class="btn" id="hgo" type="button">${go||tt("help.go")}</button></div><button class="skip${back?" back":""}" id="hbk" type="button">${tt(back?"help.back":"help.other")}</button></div>`,()=>{
   $("hgo").onclick=()=>{SET.seen[k]=1;saveSet();accDirty();MODE_START[k]()};$("hbk").onclick=back||home})}
 // přepínač jazyka vpravo nahoře (mimo kartu): přepne hned bez reloadu (setLang → LANG_HOOKS → relang), uloží se do nastavení
@@ -110,13 +101,13 @@ function langSw(){let w=$("lsw");if(!w){w=document.createElement("div");w.id="ls
  w.setAttribute("aria-label",tt("set.lang"));w.innerHTML=LANGS.map(l=>`<button type="button" role="radio" lang="${l}" aria-checked="${l===LANG}" aria-label="${esc(LANG_LABEL[l][1])}" data-l="${l}">${esc(LANG_LABEL[l][0])}</button>`).join("")}
 langSw();LANG_HOOKS.push(langSw);
 function settings(){view=settings;syncSnd();const sfx=window.KRILLION_SFX,row=(k,t,d)=>`<button class="sw" type="button" role="switch" aria-checked="${SET[k]}" data-k="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
- swap(`<div class="setc"><div class="qn">${tt("brand")}</div><h2>${tt("set.title")}</h2>
+ swap(`<div class="setc"><div class="qn">${tt("brand")}</div><h2 class="hi">${ic("set")}<span>${tt("set.title")}</span></h2>
  <div class="sets">
  ${row("anim",tt("set.anim"),tt("set.anim.d"))}
  ${CANBUZZ?row("vib",tt("set.vib"),tt("set.vib.d")):""}
  ${sfx?row("snd",tt("set.snd"),tt("set.snd.d")):""}</div>
  ${OSRM.matches?`<p class="hnote">${tt("set.osrm")}</p>`:""}
- <div class="hlp"><span>${tt("set.help")}</span>${Object.keys(HELPC).map(k=>`<button type="button" class="chip" data-h="${k}">${tt("mode."+k)}</button>`).join("")}</div>
+ <div class="hlp"><span>${tt("set.help")}</span>${Object.keys(HELPC).map(k=>`<button type="button" class="chip ich" data-h="${k}" style="--c:${HELPC[k]}">${ic(k)}${tt("mode."+k)}</button>`).join("")}</div>
  <div class="row"><button class="btn" id="bk" type="button">${tt("set.done")}</button></div></div>`,()=>{
   for(const b of card.querySelectorAll(".sw"))b.onclick=()=>{const k=b.dataset.k;SET[k]=!SET[k];if(k==="snd"&&sfx&&sfx.set)sfx.set(SET.snd);saveSet();b.setAttribute("aria-checked",String(SET[k]));if(k==="anim")applyMotion();if(k==="vib"&&SET.vib)buzz(25)};
   for(const b of card.querySelectorAll("[data-h]"))b.onclick=()=>helpCard(b.dataset.h,settings);

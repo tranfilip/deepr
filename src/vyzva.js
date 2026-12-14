@@ -39,7 +39,7 @@ function chWho(){if(accIn())return{};const e=$("nk"),n=(e?e.value:SET.nick||"").
  if(n.length<2||n.length>20)throw bad(tt("err.nick.len"));if(n!==SET.nick){SET.nick=n;saveSet()}return{name:n,gid:ACC.gid}}
 // „Vyzvat kamaráda“: výběr režimu (karty jako na úvodní obrazovce), tapnutí výzvu založí
 function chNew(){menuBase();view=chNew;
- swap(`<div class="chn"><div class="qn">${tt("ch.label")}</div><h2>${tt("ch.btn")}</h2><p class="anote">${tt("ch.new.d")}</p><form class="af" id="af" novalidate>${nickField()}
+ swap(`<div class="chn"><div class="qn">${tt("ch.label")}</div><h2 class="hi">${ic("ch")}<span>${tt("ch.btn")}</span></h2><p class="anote">${tt("ch.new.d")}</p><form class="af" id="af" novalidate>${nickField()}
  <div class="modes hm chm">${["hl","est"].map((k,i)=>modeTile(k,HELPC[k],i)).join("")}</div>
  <p class="aerr" role="alert"></p><button type="submit" hidden></button></form><button class="skip back" id="cbk" type="button">${tt("ch.back")}</button></div>`,()=>{
   const er=card.querySelector(".aerr");$("cbk").onclick=home;$("af").onsubmit=e=>e.preventDefault();
@@ -48,7 +48,7 @@ function chNew(){menuBase();view=chNew;
    catch(e){er.textContent=e.msg||errText(e);buzz([30,40,30])}finally{chNew.busy=0;b.classList.remove("busy")}}})}
 // „Mám kód“: pole na kód (velikost písmen a mezery jedno), odkaz ?kod= ho rovnou vyplní
 function chCode(pre){menuBase();view=()=>chCode(($("cc")||{}).value||pre);
- swap(`<div class="chn"><div class="qn">${tt("ch.label")}</div><h2>${tt("ch.have")}</h2><p class="anote">${tt("ch.code.d")}</p>
+ swap(`<div class="chn"><div class="qn">${tt("ch.label")}</div><h2 class="hi">${ic("code")}<span>${tt("ch.have")}</span></h2><p class="anote">${tt("ch.code.d")}</p>
  <form class="af" id="af" method="post" action="#" novalidate><input class="inp ccin" id="cc" name="code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="K7M4Q2" aria-label="${esc(tt("ch.code.ph"))}" value="${esc(pre||"")}">${nickField()}
  <p class="aerr" role="alert"></p><div class="row"><button class="btn" type="submit">${tt("ch.join")}</button></div></form><button class="skip back" id="cbk" type="button">${tt("ch.back")}</button></div>`,()=>{
   $("cbk").onclick=home;const c=$("cc");c.oninput=()=>{const v=c.value.toUpperCase();if(v!==c.value)c.value=v};
@@ -157,7 +157,6 @@ function rvPanel(list){let p=$("rv");if(!list){if(p)p.classList.remove("on");ret
  for(const[id,r]of p._r)if(!seen.has(id)){r.style.opacity="0"}
  p.style.height=show.length*RV_H+10+"px";p.classList.add("on")}
 /* ---------- série odvet: skóre výher (počítá a ukládá server, přichází v každém stavu výzvy jako st.srr, výsledek výzvy st.dn) ---------- */
-const CROWN='<svg class="crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M5 15 3.5 7l5 3.5L12 5l3.5 5.5 5-3.5L19 15z"/></svg>';
 // hráči série podle výher; vedoucí = jediný s nejvíc výhrami
 function chSer(sr){if(!sr||!sr.g)return null;const N=sr.n||{},S=Object.keys(sr.w||{}).map(id=>({id,n:String(N[id]||"?"),w:sr.w[id]|0})).sort((a,b)=>b.w-a.w||a.n.localeCompare(b.n));
  return{S,lead:S.length>1&&S[0].w>S[1].w?S[0].id:"",g:sr.g|0,d:sr.d|0}}

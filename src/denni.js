@@ -22,7 +22,6 @@ const dlStreak=()=>DAILY.streak(DL.h,dlToday());
 const dlBest=()=>Math.max(DL.bs,SYNC.longest(DL.h),dlStreak());
 // pokus je spotřebovaný, jakmile hra začne (i když ji hráč nedohraje)
 const dlPlayed=n=>DL.h[n]!==undefined||!!(DL.cur&&DL.cur.n===n&&DL.cur.st);
-const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.6l2 2 4-4"/></svg>';
 // soupeř z výzvy (src/vyzva.js) → kamarád v žebříčku Denního ponoru (nejvýš 60 posledních)
 function dlFriend(id,n){if(!id||typeof id!=="string"||id.length>40)return;n=String(n||"").slice(0,20);if(DL.fr[id]===n)return;delete DL.fr[id];DL.fr[id]=n;
  const k=Object.keys(DL.fr);if(k.length>60)delete DL.fr[k[0]];dlSave()}
@@ -80,10 +79,10 @@ function dlPctText(r,short){if(!r||!r.st)return dlErrAt?tt(short?"dl.offS":"dl.o
  return tt("dl.pct",{n:st.pct})+` <small>· ${tt("dl.sofar")}</small>`}
 const dlStreakHtml=k=>`<span class="dls${k?"":" off"}" title="${esc(tt("dl.streakT"))}">${FLAME}<b>${nf(k)}</b><small>${tt("dl.streak",{n:k})}</small></span>`;
 function dlCardHtml(){const n=dlToday();if(n<1)return"";const k=dlStreak(),S=dlStreakHtml(k),T=`<span class="dln">${tt("mode.dl")} <b>#${nf(n)}</b></span>`;
- if(!dlPlayed(n))return`<div class="dlc" id="dlc" role="group" aria-label="${esc(tt("mode.dl"))} #${n}"><div class="dlh"><span class="mi" aria-hidden="true">${DL_ICON}</span>${T}<span class="dlnew">${tt("dl.new")}</span></div>
+ if(!dlPlayed(n))return`<div class="dlc" id="dlc" role="group" aria-label="${esc(tt("mode.dl"))} #${n}"><div class="dlh"><span class="mi" aria-hidden="true">${ic("dl")}</span>${T}<span class="dlnew">${tt("dl.new")}</span></div>
  <div class="dlb"><div class="dli"><span class="dlsub">${tt("dl.sub",{n:DAILY.N})}</span>${S}</div><button class="btn dlgo" id="dlgo" type="button">${tt("dl.play")}</button></div></div>`;
  const r=DL.res&&DL.res.n===n?DL.res:null,d=DL.h[n];
- return`<button class="dlc done" id="dlc" type="button"><span class="dlh"><span class="mi" aria-hidden="true">${DL_ICON}</span>${T}${S}</span>
+ return`<button class="dlc done" id="dlc" type="button"><span class="dlh"><span class="mi" aria-hidden="true">${ic("dl")}</span>${T}${S}</span>
  <span class="dlb"><b class="dld">${d!==undefined?fmt(d):"…"}</b><span class="dlpc">${dlPctText(r,true)}</span></span>
  <span class="dlf"><span>${tt("dl.next",{t:`<b data-cd>${dlLeft()}</b>`})}</span><span class="dlmore">${tt("dl.more")}<i aria-hidden="true">›</i></span></span></button>`}
 function dlWire(again){const n=dlToday(),e=$("dlc");if(!e)return;
