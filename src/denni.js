@@ -111,7 +111,7 @@ function dlRender(n,re){const c=DL.cur&&DL.cur.n===n?DL.cur:null,r=DL.res&&DL.re
  swap(`<div class="end dlres${A}"><div class="qn">${tt("mode.dl")} #${nf(n)}</div><div class="big">${fmt(d)}</div>
  <div class="dlp${ok?"":" wait"}">${dlPctText(r,false)}</div>
  <div class="dlm">${dlStreakHtml(k)}${next}</div>
- ${ok?`<div class="stats dlst"><div style="--i:0"><b>${tt("dl.rankV",{r:nf(st.rank),n:nf(st.n)})}</b><small>${tt("dl.rank")}</small></div><div style="--i:1"><b>${fmt(st.avg)}</b><small>${tt("dl.avg")}</small></div></div>`:""}
+ ${ok?`<div class="stats dlst"><div style="--i:0"><b>${fmt(st.avg)}</b><small>${tt("dl.avg")}</small></div></div>`:""}
  ${offer}${fr}${qs?`<div class="elist dll">${qs}</div>`:""}
  <div class="row"><button class="btn" id="dlh" type="button">${tt("ch.home")}</button></div></div>`,()=>{
   $("dlh").onclick=home;const nx=$("dlnx");if(nx)nx.onclick=()=>openMode("dl");
