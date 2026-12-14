@@ -9,6 +9,7 @@ import sync from "../api/sync.js";
 import challenge, { checkLog } from "../api/challenge.js";
 import stats from "../api/stats.js";
 import admin, { stats as adminStats } from "../api/admin.js";
+import { statsWarnings } from "../api/_lib/stats.js";
 
 let fail = 0;
 const check = (ok, msg) => { if (!ok) { fail++; console.log("✗ " + msg); } };
@@ -359,6 +360,10 @@ const gid = (n) => "g".repeat(16) + n;
   const before = R.stats.cmds;
   const s1 = await S.call(stats, "POST", "/api/stats", { i: id1, m: "hl", l: "cs" });
   check(s1.status === 204 && R.stats.cmds - before <= 7, "statistika hry: 204 a nejvýš 7 příkazů: " + s1.status + " " + (R.stats.cmds - before));
+  { // nepřihlášený hráč (bez cookie): zápis do HLL i do denní množiny
+    const { dayOf } = await import("../api/_lib/stats.js"), k = dayOf(), m = R.dump();
+    check(m.get("st:u:" + k)?.v.has(id1) && m.get("st:u")?.v.has(id1) && m.get("st:s:" + k)?.v.has(id1) && m.get("st:s:" + k).x > Date.now() + 34 * 864e5, "hra bez přihlášení: HLL dne, HLL celkem i množina dne s TTL");
+  }
   await S.call(stats, "POST", "/api/stats", { i: id1, m: "est", l: "en" });
   await S.call(stats, "POST", "/api/stats", { i: id2, m: "hl", l: "de" });
   for (const b of [{ i: "x", m: "hl", l: "cs" }, { i: id1, m: "sn", l: "cs" }, { i: id1, m: "hl", l: "fr" }]) check((await S.call(stats, "POST", "/api/stats", b)).status === 400, "statistika: neplatný vstup " + JSON.stringify(b));
@@ -383,18 +388,34 @@ const gid = (n) => "g".repeat(16) + n;
   check(st.players.today === 2 && st.players.total === 2 && st.games.today === 3 && st.games.total === 3 && st.byMode.hl === 2 && st.byMode.est === 1 && st.byLang.en === 1, "počty hráčů a her: " + JSON.stringify([st.players, st.games, st.byMode, st.byLang]));
   check(st.days.length === 30 && st.days[29].g === 3 && st.days[29].u === 2, "graf 30 dní");
   const rt = st.retention;
-  check(rt.today.base === 0 && rt.today.back === 0 && rt.days.length === 14 && rt.approx === false && rt.today.approx === false, "návratnost: struktura " + JSON.stringify(rt.today));
+  check(rt.days.length === 14 && rt.today.pending && rt.pending && rt.since === st.today && rt.days.every((d) => d.pending && d.back === null), "návratnost v den nasazení množin: sbírá se " + JSON.stringify(rt.today));
+  check(statsWarnings(st).length === 0, "kontrola statistik bez varování: " + statsWarnings(st));
   {
-    // přesná návratnost z denních množin: včera 3 hráči, dnes se vrátili 2 (+ 1 nový)
-    const { dayOf } = await import("../api/_lib/stats.js"), y = dayOf(Date.now() - 864e5), t = dayOf();
-    const raw = memRedis(), ids = ["aaaaaaaaaaaa1", "aaaaaaaaaaaa2", "aaaaaaaaaaaa3", "aaaaaaaaaaaa4"];
-    const w = { pipe: async (c) => { const o = []; for (const [n, ...a] of c) o.push(await raw[n](...a)); return o; }, scan: async () => ["0", []], mget: async (ks) => ks.map(() => null) };
-    for (const id of ids.slice(0, 3)) { await raw.sadd("st:s:" + y, id); await raw.pfadd("st:u:" + y, id); }
-    for (const id of [ids[0], ids[1], ids[3]]) { await raw.sadd("st:s:" + t, id); await raw.pfadd("st:u:" + t, id); }
+    const { dayOf } = await import("../api/_lib/stats.js"), t = dayOf(), y = dayOf(Date.now() - 864e5), y2 = dayOf(Date.now() - 2 * 864e5);
+    const id = (n) => "anonymniid" + String(n).padStart(4, "0");
+    const mk = () => { const raw = memRedis(); return [raw, { pipe: async (c) => { const o = []; for (const [n, ...a] of c) o.push(await raw[n](...a)); return o; }, scan: async () => ["0", []], mget: async (ks) => ks.map(() => null) }]; };
+    // chyba z produkce: množiny se začaly plnit až v polovině dne → dnes 10 hráčů v HLL, v množině jen 2
+    let [raw, w] = mk();
+    for (let n = 0; n < 5; n++) await raw.pfadd("st:u:" + y, id(n));
+    for (let n = 0; n < 10; n++) { await raw.pfadd("st:u:" + t, id(n)); await raw.pfadd("st:u", id(n)); }
+    for (let n = 0; n < 5; n++) await raw.pfadd("st:u", id(n));
+    for (let n = 8; n < 10; n++) await raw.sadd("st:s:" + t, id(n));
+    await raw.hincrby("st:d:" + t, "g", 30); await raw.hincrby("st:d:" + y, "g", 12);
     raw.reset();
-    const x = await adminStats(w);
-    check(x.retention.today.base === 3 && x.retention.today.back === 2 && !x.retention.today.approx && x.players.today === 3, "včera 3, dnes znovu 2: " + JSON.stringify(x.retention.today));
-    check(raw.stats.cmds <= 125, "přehled: nejvýš 125 příkazů Redisu: " + raw.stats.cmds);
+    let x = await adminStats(w);
+    check(x.players.today === 10 && x.days[29].u === 10 && x.days[28].u === 5 && x.players.d7 === 10 && x.players.total === 10, "hráči dnes i v den nasazení množin z HLL (10, ne 2): " + JSON.stringify(x.players));
+    check(x.retention.since === t && x.retention.today.pending && x.retention.pending && x.retention.rate === null, "den nasazení a dny před ním: návratnost se sbírá");
+    check(raw.stats.cmds <= 100, "přehled: nejvýš 100 příkazů Redisu: " + raw.stats.cmds);
+    check(statsWarnings(x).length === 0, "kontrola: v pořádku " + statsWarnings(x));
+    check(statsWarnings({ days: [{ d: t, g: 586, u: 2 }], players: { today: 2, d7: 40, d30: 90, total: 300 } }).length === 1, "kontrola: 586 her na 2 hráče je varování");
+    // druhý den: s0 už uložené, včerejší množina úplná → přesná návratnost (včera 3, dnes znovu 2 + 1 nový)
+    [raw, w] = mk();
+    await raw.hset("st:t", { s0: dayOf(Date.now() - 3 * 864e5) });
+    for (let n = 0; n < 3; n++) { await raw.sadd("st:s:" + y, id(n)); await raw.pfadd("st:u:" + y, id(n)); }
+    for (const n of [0, 1, 3]) { await raw.sadd("st:s:" + t, id(n)); await raw.pfadd("st:u:" + t, id(n)); }
+    x = await adminStats(w);
+    check(x.retention.today.base === 3 && x.retention.today.back === 2 && !x.retention.today.pending && x.players.today === 3 && x.days[28].u === 3, "včera 3, dnes znovu 2: " + JSON.stringify(x.retention.today));
+    check(x.retention.days[13].pending === false && x.retention.days[12].pending === true, "předvčerejšek je úplný, den nasazení se sbírá");
   }
   check(st.accounts.total > 0 && st.accounts.total === [...R.dump().keys()].filter((k) => k.startsWith("u:")).length, "účty se počítají zpětně z databáze: " + JSON.stringify(st.accounts));
   check(st.challenges.total > 0 && st.challenges.players >= st.challenges.total, "výzvy a zapojení hráči: " + JSON.stringify(st.challenges));

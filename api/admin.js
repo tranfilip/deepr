@@ -4,7 +4,7 @@
 //   GET  /api/admin → statistiky (jen s platnou cookie)
 //   POST /api/admin {action:"logout"} → smaže cookie
 // Limity: 5 pokusů o heslo / 15 min z jedné IP a 30 / h celkem; statistiky max. 20× za minutu.
-// Spotřeba: jedno obnovení ≈ 93 příkazů ve dvou pipeline (dokud nemají všechny dny množinu st:s:, až ≈ 123) + SCAN/MGET účtů (≈ 1 + účty/10).
+// Spotřeba: jedno obnovení ≈ 95 příkazů ve dvou pipeline (30 HGETALL + 30 SCARD + PFCOUNT/SINTERCARD po dnech) + SCAN/MGET účtů (≈ 1 + účty/10).
 import { db, handler, send, fail, readJson, clientIp, limit, memLimit, cookies, sign, unsign, sha, safeEq, sleep, parseUser } from "./_lib/core.js";
 import { dayOf, lastDays } from "./_lib/stats.js";
 
@@ -44,7 +44,7 @@ const parse = (s) => { try { return JSON.parse(s); } catch (e) { return null; } 
 
 export async function stats(r, now = Date.now()) {
   const days = lastDays(30, now), today = days[29], d7 = days.slice(-7);
-  // 1. krok: denní agregace, přesné počty z denních množin (SCARD), HLL jen na sjednocení (7/30 dní, celkem)
+  // 1. krok: denní agregace, velikosti denních množin (SCARD), HLL na sjednocení (7/30 dní, celkem)
   const out = await r.pipe([
     ...days.map((d) => ["hgetall", "st:d:" + d]),
     ["hgetall", "st:t"],
@@ -56,27 +56,29 @@ export async function stats(r, now = Date.now()) {
   let i = 0;
   const D = days.map(() => obj(out[i++])), T = obj(out[i++]);
   const S = days.map(() => num(out[i++])), u7 = num(out[i++]), u30 = num(out[i++]), uAll = num(out[i++]);
-  // 2. krok: dny bez množiny (před jejím zavedením) → odhad z HLL; návratnost dvojic (den, další den) včetně (včera, dnes):
-  // den s množinou = přesný průnik SINTERCARD, jinak odhad |A| + |B| − |A ∪ B| z HLL
-  const est = days.map((d, k) => !S[k]), cmds = [];
-  days.forEach((d, k) => { if (est[k]) cmds.push(["pfcount", "st:u:" + d]); });
-  for (let k = 0; k < 29; k++) cmds.push(est[k] ? ["pfcount", "st:u:" + days[k], "st:u:" + days[k + 1]] : ["sintercard", ["st:s:" + days[k], "st:s:" + days[k + 1]]]);
-  const out2 = await r.pipe(cmds);
-  let j2 = 0;
-  const U = days.map((d, k) => (est[k] ? num(out2[j2++]) : S[k]));
-  const back = [];
-  for (let k = 0; k < 29; k++) {
-    const v = num(out2[j2++]), a = U[k];
-    back.push(est[k] ? Math.min(a, Math.max(0, a + U[k + 1] - v)) : Math.min(a, v));
-  }
+  // Denní množina st:s: je úplná až od dne PO nasazení: v den nasazení (s0) obsahuje jen hráče od nasazení.
+  // s0 = první den s množinou; uloží se jednou do st:t (HSETNX), protože starší množiny po 35 dnech vyprší.
+  let s0 = typeof T.s0 === "string" ? T.s0 : null;
+  const cmds = [];
+  if (!s0) { const k0 = S.findIndex((v) => v > 0); if (k0 >= 0) { s0 = days[k0]; cmds.push(["hsetnx", "st:t", "s0", s0]); } }
+  const full = days.map((d, k) => !!s0 && d > s0);
+  // 2. krok: hráči dne = množina, je-li úplná; jinak HLL (statGame zapisuje do obou → HLL dne je nadmnožinou množiny,
+  // sjednocení HLL a množiny = HLL, max() jen pojistka); návratnost jen z úplných množin (přesný průnik SINTERCARD)
+  days.forEach((d, k) => { if (!full[k]) cmds.push(["pfcount", "st:u:" + d]); });
+  for (let k = 0; k < 29; k++) if (full[k]) cmds.push(["sintercard", ["st:s:" + days[k], "st:s:" + days[k + 1]]]);
+  const out2 = cmds.length ? await r.pipe(cmds) : [];
+  let j2 = cmds.length && cmds[0][0] === "hsetnx" ? 1 : 0;
+  const U = days.map((d, k) => (full[k] ? S[k] : Math.max(S[k], num(out2[j2++]))));
+  const back = []; // null = data se teprve sbírají (den bez úplné množiny)
+  for (let k = 0; k < 29; k++) back.push(full[k] ? Math.min(U[k], num(out2[j2++])) : null);
   const g = D.map((o) => num(o.g)), sum = (a) => a.reduce((x, y) => x + y, 0);
   const byMode = { hl: num(T["g:hl"]), est: num(T["g:est"]) }, byLang = { cs: num(T["l:cs"]), en: num(T["l:en"]), de: num(T["l:de"]) };
   const gAll = byMode.hl + byMode.est, g30 = sum(g);
-  // návratnost: dny za posledních 30 bez dneška (dvojice končí včerejškem → dneškem není hotová)
-  let base = 0, bk = 0, approx = false;
-  for (let k = 0; k < 28; k++) { if (!U[k]) continue; base += U[k]; bk += back[k]; if (est[k]) approx = true; }
+  // návratnost: dny za posledních 30 bez dneška, jen dny s úplnou množinou
+  let base = 0, bk = 0;
+  for (let k = 0; k < 28; k++) { if (back[k] == null || !U[k]) continue; base += U[k]; bk += back[k]; }
   const rdays = [];
-  for (let k = 14; k < 28; k++) rdays.push({ d: days[k], u: U[k], back: back[k], approx: est[k] && U[k] > 0 });
+  for (let k = 14; k < 28; k++) rdays.push({ d: days[k], u: U[k], back: back[k], pending: back[k] == null });
 
   // účty a rekordy: přímo z uložených účtů (započítá i ty z doby před statistikami)
   const keys = [];
@@ -104,10 +106,10 @@ export async function stats(r, now = Date.now()) {
     byMode, byLang,
     perPlayer: { total: uAll ? gAll / uAll : 0, d30: u30 ? g30 / u30 : 0 },
     retention: {
-      rate: base ? bk / base : null, back: bk, base, approx,
-      // průběžně: včerejší hráči, kteří už dnes hráli
-      today: { back: back[28], base: U[28], rate: U[28] ? back[28] / U[28] : null, approx: est[28] && U[28] > 0 },
-      days: rdays, // posledních 14 dokončených dvojic (den → další den)
+      rate: base ? bk / base : null, back: bk, base, approx: false, pending: !base, since: s0,
+      // průběžně: včerejší hráči, kteří už dnes hráli (jen s úplnou množinou včerejška)
+      today: { back: back[28], base: U[28], rate: back[28] != null && U[28] ? back[28] / U[28] : null, approx: false, pending: back[28] == null },
+      days: rdays, // posledních 14 dokončených dvojic (den → další den); pending = sbírá se
     },
     best,
   };

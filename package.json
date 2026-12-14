@@ -9,7 +9,8 @@
     "build": "node scripts/build.js",
     "validate": "node scripts/validate-data.js",
     "test": "node tests/syntax.test.js && node tests/data.test.js && node scripts/validate-data.js && node tests/localization.test.js && node tests/modes.test.js && node tests/rotation.test.js && node tests/challenge.test.js && node tests/api.test.js",
-    "test:e2e": "node tests/e2e.test.js"
+    "test:e2e": "node tests/e2e.test.js",
+    "check:stats": "node scripts/check-stats.js"
   },
   "dependencies": {
     "@upstash/redis": "^1.41.1"
