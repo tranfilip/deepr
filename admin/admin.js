@@ -21,7 +21,7 @@
 
   const NF = new Intl.NumberFormat("cs-CZ"), NF1 = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   const nf = (n) => NF.format(n), pct = (x) => (x == null || !isFinite(x) ? "–" : NF1.format(x * 100) + " %");
-  const MODE = { hl: "Vyšší, nebo nižší?", est: "Odhad" }, LANG = { cs: "Čeština", en: "Angličtina", de: "Němčina" };
+  const MODE = { hl: "Vyšší, nebo nižší?", est: "Odhad", dl: "Denní ponor" }, LANG = { cs: "Čeština", en: "Angličtina", de: "Němčina" };
   const ERR = { "admin.bad": "Špatné heslo.", rate: "Příliš mnoho pokusů. Zkus to později.", "admin.off": "Přehled není zapnutý (chybí ADMIN_PASSWORD).", net: "Server neodpovídá." };
   const errText = (c) => ERR[c] || "Chyba (" + c + ").";
   const AUTO = 60e3, IDLE = 30 * 60e3; // obnovení každou minutu, po 30 min bez pohybu se pozastaví (šetří příkazy Redisu)
@@ -285,6 +285,35 @@
     c.append(ol); return c;
   }
 
+  /* ---------- Denní ponor: hráči, průměrná a mediánová hloubka po dnech, úspěšnost dnešních otázek ---------- */
+  const LVL = { 1: "Lehká", 2: "Střední", 3: "Těžká" };
+  function dailySection(s) {
+    const D = s.daily || { days: [], q: [] }, [sec, g] = section("", "Denní ponor", "05", el("span", "sm mut", D.today >= 1 ? "dnes hádanka #" + D.today + " · statistiky podle čísla hádanky" : "zatím nespuštěný"));
+    const list = (D.days || []).slice(-14), t = el("div", "c8 rt");
+    t.append(el("h3", "", "Po dnech"));
+    if (!list.some((d) => d.u)) t.append(el("p", "sm mut", "Zatím nikdo nehrál."));
+    else {
+      const tab = el("table", "rtab"), hd = el("tr"), mx = Math.max(1, ...list.map((d) => d.u));
+      for (const [h, cl] of [["Hádanka", ""], ["Hráčů", "n"], ["Průměr", "n"], ["Medián", "n"], ["", "b"]]) hd.append(el("th", cl, h));
+      const th = el("thead"); th.append(hd); tab.append(th);
+      const tb = el("tbody");
+      for (const d of [...list].reverse()) {
+        const tr = el("tr", d.n === D.today ? "pend" : ""), bar = el("td", "b"), tk = el("div", "tr"), i = el("i"); i.style.width = (d.u / mx) * 100 + "%"; tk.append(i); bar.append(tk);
+        tr.append(el("td", "", "#" + d.n + " · " + parseDay(d.d).toLocaleDateString("cs-CZ", { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" })), el("td", "n", nf(d.u)),
+          el("td", "n", d.u ? nf(d.avg) + " m" : "–"), el("td", "n", d.u ? nf(d.med) + " m" : "–"), bar);
+        tb.append(tr);
+      }
+      tab.append(tb); t.append(tab);
+      t.append(el("p", "note", "Dnešní hádanka (světlejší řádek) ještě běží. Hloubka = součet bodů ze 6 otázek (nejvýš 6 000 m)."));
+    }
+    const q = D.q || [], items = q.map((x, k) => ({ n: (k + 1) + ". " + x.q, tag: (LVL[x.lvl] || "") + " · správně " + nf(x.v) + (x.u ? " " + x.u : "") + " · do 2× " + pct(x.ok2) + (x.none ? " · bez odpovědi " + pct(x.none) : ""), v: nf(x.t || 0) + " odp. ", p: x.t ? x.ok25 : null }));
+    const c = items.length ? rows("Dnešní otázky – do ±25 %", items) : el("div", "c4");
+    if (!items.length) c.append(el("h3", "", "Dnešní otázky"), el("p", "sm mut", "Sada vznikne s prvním hráčem dne."));
+    else c.append(el("p", "note", "Pruh = podíl odpovědí nejvýš o 25 % vedle (Přesně / Skoro)."));
+    g.append(c, t);
+    return sec;
+  }
+
   /* ---------- celý přehled ---------- */
   function show(s) {
     const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
@@ -317,7 +346,7 @@
     g4.append(board("hl", s.best.hl), board("est", s.best.est));
     const [b5, g5] = section("");
     g5.append(el("p", "sm mut c6", "Hráči a hry se počítají od nasazení statistik (anonymní ID zařízení, bez osobních údajů). Účty a rekordy zahrnují i starší data."));
-    app.append(top, k1, chartSection(s), b3, b4, b5);
+    app.append(top, k1, chartSection(s), b3, b4, dailySection(s), b5);
     status();
     if (f) { const b = app.querySelector(`[data-f="${f}"]`); if (b) b.focus(); }
   }

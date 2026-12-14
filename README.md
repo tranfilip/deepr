@@ -9,6 +9,8 @@ Deepr je trivia hra o ponoru do hlubin v češtině, angličtině a němčině. 
 
 Každý režim má vlastní rekord a otázky se neopakují ani mezi hrami (dokud se nevystřídají všechny).
 
+- **Denní ponor** – karta nahoře na úvodní obrazovce: každý den nová hádanka (Deepr #1, #2…, nová o půlnoci podle času zařízení) – 6 otázek Odhadu od lehkých po těžké, stejné pro všechny hráče a jen jeden pokus. Metry se sčítají. Na výsledku uvidíš, kolik procent hráčů jsi předčil, pořadí, průměr dne, rozložení hloubek všech hráčů, u každé otázky, kolik hráčů bylo dál od správné odpovědi, a kamarády ze soupeřů ve výzvách (srovnání se ukáže od 10 hráčů). Série dní 🔥 se přeruší vynechaným dnem; bez účtu zůstává v zařízení, s účtem na všech zařízeních. Otázky jsou jen mezinárodní (nic vázaného na konkrétní zemi) a v Denním ponoru se nikdy nezopakují.
+
 Při prvním spuštění každého režimu se ukáže krátký návod. Na konci hry uvidíš přehled (úspěšnost, série, průměrná odchylka…), jestli padl rekord a výsledek můžeš poslat kamarádům jako text s emoji. V nastavení (ikona na úvodní kartě) jde přepnout jazyk (CZ / EN / DE) a vypnout animace a vibrace.
 
 ## Účty a výzvy
@@ -43,15 +45,17 @@ src/ui.js           karta, HUD, úvodní obrazovka, nastavení, koncová karta, 
 src/slouceni.js     sloučení herních dat zařízení a účtu (sdílí ho prohlížeč i server)
 src/ucet.js         účet: přihlášení, registrace, obnova hesla, synchronizace
 src/vyzva.js        výzvy kamarádům: lobby, živé sledování soupeřů, duchové, tabulka
+src/denni-pravidla.js pravidla Denního ponoru (výběr otázek, hodnocení, souhrn) pro prohlížeč i server
+src/denni.js        Denní ponor: karta na úvodu, hra, výsledek, série dní
 src/rezimy.js       režimy Vyšší, nebo nižší? a Odhad, zvuky a přístupnost
 src/audio.js        zvuky generované v prohlížeči (Web Audio), ve výchozím stavu vypnuté
 data/higher-lower.js položky režimu Vyšší, nebo nižší? ve třech jazycích
 data/estimates.js   otázky režimu Odhad ve třech jazycích
-api/                serverové funkce Vercelu: auth.js (účty), sync.js (synchronizace), challenge.js (výzvy)
+api/                serverové funkce Vercelu: auth.js (účty), sync.js (synchronizace), challenge.js (výzvy), daily.js (Denní ponor)
 api/_lib/           společný kód backendu (Redis, hesla, sezení, limity, filtr jmen) a Redis v paměti pro testy
 scripts/dev-server.js lokální server: statické soubory + /api, bez proměnných běží s Redisem v paměti
 scripts/fps-bench.js měření plynulosti oceánu (iPhone 13 v Playwrightu, zpomalené CPU): node scripts/fps-bench.js 4
-tests/              kontrola dat, testy režimů, střídání otázek, výzev a endpointů (npm test), e2e v prohlížeči (npm run test:e2e)
+tests/              kontrola dat, testy režimů, střídání otázek, výzev, Denního ponoru a endpointů (npm test), e2e v prohlížeči (npm run test:e2e)
 ```
 
 ### Formát dat „Vyšší, nebo nižší?“ (`data/higher-lower.js`)

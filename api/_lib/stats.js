@@ -1,11 +1,11 @@
 // Deepr – anonymní statistiky hraní (jen pro správce, /admin). Úsporně: denní agregace v Redisu, žádný záznam za otázku.
 // Klíče (předpona st:):
 //   st:d:<YYYY-MM-DD> = hash za den (čas Europe/Prague): g = her, c = nových výzev, cp = hráčů zapojených do výzev
-//   st:t              = hash za celou dobu: g:hl, g:est (hry podle režimu), l:cs/en/de (podle jazyka), c, cp
+//   st:t              = hash za celou dobu: g:hl, g:est, g:dl (hry podle režimu, dl = Denní ponor), l:cs/en/de (podle jazyka), c, cp
 //   st:u:<YYYY-MM-DD> = HyperLogLog anonymních ID hráčů za den, st:u = za celou dobu
 //   st:s:<YYYY-MM-DD> = množina anonymních ID hráčů za den (TTL 35 dní) – přesný počet hráčů dne a průnik dvou dnů (návratnost)
 // Hráč = náhodné ID z localStorage (žádné jméno, IP ani jiný osobní údaj). Jedna hra = 7 příkazů v jedné pipeline.
-export const STAT_MODES = ["hl", "est"], STAT_LANGS = ["cs", "en", "de"];
+export const STAT_MODES = ["hl", "est", "dl"], STAT_LANGS = ["cs", "en", "de"];
 const DF = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit" });
 export const dayOf = (ms = Date.now()) => DF.format(new Date(ms)); // YYYY-MM-DD
 // posledních n dní (nejstarší první), krok po 24 h od poledne, ať přechod letního času nic nepřeskočí

@@ -67,7 +67,8 @@ const withU=(v,u)=>fmtNum(v)+(u?" "+u:"");
 // tip = číslo z inputu × násobitel z tlačítek tis./mil./mld. (na mobilu numerická klávesnice písmena nemá); napsaný násobitel má přednost
 const estVal=()=>{const s=$("a").value,v=parseNum(s);return v>0?v*(numHasMul(s)?1:run.mul||1):NaN};
 function estPreview(){const g=estVal(),h=$("h");if(!h||advT)return;h.textContent=g>0&&(g>=1e4||run.mul>1)?"= "+(g>=1e15?fmtNum(g):nf(Math.round(g)))+(run.q&&SHORTU.has(run.q.u)?" "+run.q.u:""):""}
-function startEst(ch){ch=chRun(ch,"est");statGame("est");track("game_start",{mode:"est",lang:LANG,challenge:!!ch});run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1,ch};
+// dl = Denní ponor (src/denni.js): {n, Q: 6 otázek dne} – bez paměti otázek a rekordů, konec přes dlEnd
+function startEst(ch,dl){ch=dl?null:chRun(ch,"est");statGame(dl?"dl":"est");track("game_start",{mode:dl?"dl":"est",lang:LANG,challenge:!!ch});run={mode:"est",n:0,pts:0,res:[],qs:new Set(),cats:[],mul:1,ch,dl:dl||null};
  // po změně jazyka: texty pevné části karty (pole, tlačítka násobitelů, jednotka, náhled čísla)
  run.statics=()=>{const a=$("a"),sb=$("sb"),un=$("un"),M=tt("est.mul");if(a){a.placeholder=tt("est.ph");a.setAttribute("aria-label",tt("est.ph"))}if(sb)sb.setAttribute("aria-label",tt("est.send"));
   card.querySelectorAll("#mu button").forEach((b,i)=>{b.textContent=M[i]});if(run.q&&un)un.textContent=SHORTU.has(run.q.u)?run.q.u:"";if(a)estPreview()};
@@ -81,16 +82,16 @@ function startEst(ch){ch=chRun(ch,"est");statGame("est");track("game_start",{mod
   for(const b of card.querySelectorAll("#mu button")){b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(advT||busy)return;const k=+b.dataset.k;run.mul=run.mul===k?1:k;if(numHasMul(a.value))a.value=a.value.replace(/\s*[^\d\s.,][^\d]*$/,"");
    for(const o of card.querySelectorAll("#mu button"))o.classList.toggle("on",+o.dataset.k===run.mul);estPreview();try{a.focus({preventScroll:true})}catch(e){}}}
   return a},askEst)}
-function askEst(){busy=false;advT=null;run.n++;run.mul=1;o2();const q=run.ch?chPickEst(run):pickEst(ms,run);if(!run.ch)saveM();run.q=q;
+function askEst(){busy=false;advT=null;run.n++;run.mul=1;o2();const q=run.dl?run.dl.Q[run.n-1]:run.ch?chPickEst(run):pickEst(ms,run);if(!run.ch&&!run.dl)saveM();run.q=q;
  if(run.n===1&&run.ch)chStarted();
- run.paint=re=>{const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:${re===true?"none":"fade .45s both"}"><div class="qn"><span class="qp"><b class="qnum">${run.n}</b><span class="lvl">${tt("est.of",{n:EST_N})}</span></span></div><div class="q">${esc(q.q)}</div></div>`};run.paint();
+ run.paint=re=>{const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:${re===true?"none":"fade .45s both"}"><div class="qn">${run.dl?`<span class="qp l${q.lvl}"><b class="qnum">${run.n}</b><span class="lvl">${LVN(q.lvl)}</span><span class="bb" aria-hidden="true">${"<i></i>".repeat(q.lvl)}</span></span>`:`<span class="qp"><b class="qnum">${run.n}</b><span class="lvl">${tt("est.of",{n:EST_N})}</span></span>`}</div><div class="q">${esc(q.q)}</div></div>`};run.paint();
  const a=$("a");a.value="";$("f").classList.remove("dim");$("h").textContent="";$("un").textContent=SHORTU.has(q.u)?q.u:"";$("mu").style.visibility="";
  for(const o of card.querySelectorAll("#mu button"))o.classList.remove("on");
  try{a.focus({preventScroll:true})}catch(e){}
  tick(EST_T+readT(q.q.length,80,10,5),()=>submitEst(true))}
 function submitEst(timeout){const a=$("a");if(!a||busy||!run||run.mode!=="est")return;const g=estVal();
  if(!timeout&&!(g>0)){$("h").textContent=tt("est.bad");const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");try{a.focus({preventScroll:true})}catch(e){}return}
- busy=true;stopT();const q=run.q,s=estScore(g,q.v),T=ESTT[s.k];run.pts+=s.m;run.res.push({q,g,s});if(run.ch)chAnswer(s.k<=1,run.pts,0);
+ busy=true;stopT();const q=run.q,s=estScore(g,q.v),T=ESTT[s.k];run.pts+=s.m;run.res.push({q,g,s});if(run.ch)chAnswer(s.k<=1,run.pts,0);if(run.dl)dlAnswer();
  if(s.m){setDepth(run.pts);burst(T.c,Math.max(4,6+(3-s.k)*12));buzz(s.k<=1?[15,30,15]:12)}else{ouch();const f=$("f");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")}
  run.paint=()=>{const pn=$("pn");pn.className="panel res";pn.onclick=advEst;pn.innerHTML=`<div><div class="tier" style="color:${T.c};text-shadow:0 0 30px ${T.c}77">${T.n}</div>
  <div class="sub">${tt("est.actual",{v:esc(withU(q.v,q.u))})}</div>
@@ -98,8 +99,8 @@ function submitEst(timeout){const a=$("a");if(!a||busy||!run||run.mode!=="est")r
  $("f").classList.add("dim");$("mu").style.visibility="hidden";$("h").textContent="";
  try{a.focus({preventScroll:true})}catch(e){}
  clearTimeout(advT);advT=setTimeout(advEst,5500)}
-function advEst(){if(!advT)return;clearTimeout(advT);advT=null;if(run.n>=EST_N)endEst();else askEst()}
-function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.classList.remove("play");const e=ms.est,m=run.pts,prev=e.best;track("game_end",{mode:"est",depth:Math.round(m/100)*100,challenge:!!run.ch});if(!run.ch){if(m>e.best)e.best=m;e.runs++;pushScore(e,m);saveM();accDirty()}else chFinish();
+function advEst(){if(!advT)return;clearTimeout(advT);advT=null;if(run.n>=estN())endEst();else askEst()}
+function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.classList.remove("play");if(run.dl){dlEnd(run);return}const e=ms.est,m=run.pts,prev=e.best;track("game_end",{mode:"est",depth:Math.round(m/100)*100,challenge:!!run.ch});if(!run.ch){if(m>e.best)e.best=m;e.runs++;pushScore(e,m);saveM();accDirty()}else chFinish();
  const r0=run,ex=r0.res.filter(x=>x.s.k===0).length,good=r0.res.filter(x=>x.s.k<=1).length,ans=r0.res.filter(x=>x.g>0),dev=ans.length?Math.exp(ans.reduce((s,x)=>s+Math.log(x.s.q),0)/ans.length):0;
  const mk=()=>({title:r0.ch?tt("ch.endTitle",{mode:tt("mode.est")}):tt("est.endTitle"),m,prev,runs:e.runs,scores:e.scores,again:()=>startEst(),
   ch:r0.ch,

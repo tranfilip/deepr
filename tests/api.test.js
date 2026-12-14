@@ -405,7 +405,7 @@ const gid = (n) => "g".repeat(16) + n;
     let x = await adminStats(w);
     check(x.players.today === 10 && x.days[29].u === 10 && x.days[28].u === 5 && x.players.d7 === 10 && x.players.total === 10, "hráči dnes i v den nasazení množin z HLL (10, ne 2): " + JSON.stringify(x.players));
     check(x.retention.since === t && x.retention.today.pending && x.retention.pending && x.retention.rate === null, "den nasazení a dny před ním: návratnost se sbírá");
-    check(raw.stats.cmds <= 100, "přehled: nejvýš 100 příkazů Redisu: " + raw.stats.cmds);
+    check(raw.stats.cmds <= 130, "přehled (i s Denním ponorem ≈ 31): nejvýš 130 příkazů Redisu: " + raw.stats.cmds);
     check(statsWarnings(x).length === 0, "kontrola: v pořádku " + statsWarnings(x));
     check(statsWarnings({ days: [{ d: t, g: 586, u: 2 }], players: { today: 2, d7: 40, d30: 90, total: 300 } }).length === 1, "kontrola: 586 her na 2 hráče je varování");
     // druhý den: s0 už uložené, včerejší množina úplná → přesná návratnost (včera 3, dnes znovu 2 + 1 nový)

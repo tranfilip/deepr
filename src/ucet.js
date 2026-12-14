@@ -31,10 +31,11 @@ const ANON=(()=>{try{let v=localStorage.getItem("krillion-anon");if(!/^[A-Za-z0-
 function statGame(m){setTimeout(()=>{try{fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({i:ANON,m,l:LANG}),keepalive:true,credentials:"omit"}).catch(()=>{})}catch(e){}},1500)}
 let accOff=false; // poslední pokus o spojení se serverem selhal (offline)
 /* ---------- synchronizace ---------- */
-const accLocal=()=>SYNC.fromLocal(ms,ACC.dev,{lang:SET.lang,langT:ACC.langT,seen:SET.seen});
+const accLocal=()=>SYNC.fromLocal(ms,ACC.dev,{lang:SET.lang,langT:ACC.langT,seen:SET.seen,dl:{h:DL.h}}); // DL = Denní ponor (src/denni.js): historie → série
 // sloučená data zapíše do hry (paměť režimů, jazyk, návody) a obnoví obrazovku mimo hru
 function accApply(d){SYNC.toLocal(ms,d);saveM();saveM.flush();
  for(const k in d.seen)SET.seen[k]=1;
+ dlMergeHist(d.dl); // historie a série Denního ponoru ze zařízení i z účtu
  if(d.langT>ACC.langT){ACC.langT=d.langT;if(d.lang&&d.lang!==SET.lang){SET.lang=d.lang;if(!CHS)setLang(d.lang)}}
  saveSet();accSave();if(view&&!run&&!CHS){swap.now=true;try{view(true)}finally{swap.now=false}}}
 // přihlášení na tomto zařízení: místní data se sloučí s účtem (rekordy = maximum, historie = sjednocení), nic se neztratí

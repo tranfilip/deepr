@@ -125,7 +125,8 @@ function chPoll(){const c=CHS;if(!c)return;clearTimeout(c.pt);c.pt=0;if(document
   .catch(e=>{if(CHS===c&&e.code==="code.none"&&c.phase!=="play"){toast(errText(e));home()}})
   .finally(()=>{if(CHS!==c||document.hidden||c.pt)return;const d=chDelay();if(d)c.pt=setTimeout(chPoll,d)})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CHS&&!CHS.pt)chPoll()});
-function chState(st){const c=CHS;for(const p of st.P)if(!c.seen.has(p.id)){c.seen.add(p.id);if(c.phase==="lobby"||c.phase==="count")chNote(tt("ch.n.join",{n:p.n}))}
+function chState(st){const c=CHS;for(const p of st.P)if(p.id!==c.me)dlFriend(p.id,p.n); // soupeři → kamarádi v Denním ponoru (src/denni.js)
+ for(const p of st.P)if(!c.seen.has(p.id)){c.seen.add(p.id);if(c.phase==="lobby"||c.phase==="count")chNote(tt("ch.n.join",{n:p.n}))}
  const hadRm=c.st.rm;c.st=st;
  if(c.phase==="lobby"||c.phase==="count")chLobbyUpd();else if(c.phase==="play")chTick();else{chResUpd();if(st.rm&&!hadRm&&!c.myRm)chNote(tt("ch.rmReady"))}}
 /* ---------- živé sledování ve hře: duchové v oceánu (RIV, src/vykreslovani.js), panel v HUD, hlášky ---------- */

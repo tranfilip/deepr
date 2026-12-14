@@ -7,6 +7,7 @@
 // Spotřeba: jedno obnovení ≈ 95 příkazů ve dvou pipeline (30 HGETALL + 30 SCARD + PFCOUNT/SINTERCARD po dnech) + SCAN/MGET účtů (≈ 1 + účty/10).
 import { db, handler, send, fail, readJson, clientIp, limit, memLimit, cookies, sign, unsign, sha, safeEq, sleep, parseUser } from "./_lib/core.js";
 import { dayOf, lastDays } from "./_lib/stats.js";
+import { DAILY, adminDaily } from "./_lib/daily.js";
 
 const ACOOKIE = "pn_adm", HOURS = 12;
 const pw = () => String(process.env.ADMIN_PASSWORD || "");
@@ -72,8 +73,8 @@ export async function stats(r, now = Date.now()) {
   const back = []; // null = data se teprve sbírají (den bez úplné množiny)
   for (let k = 0; k < 29; k++) back.push(full[k] ? Math.min(U[k], num(out2[j2++])) : null);
   const g = D.map((o) => num(o.g)), sum = (a) => a.reduce((x, y) => x + y, 0);
-  const byMode = { hl: num(T["g:hl"]), est: num(T["g:est"]) }, byLang = { cs: num(T["l:cs"]), en: num(T["l:en"]), de: num(T["l:de"]) };
-  const gAll = byMode.hl + byMode.est, g30 = sum(g);
+  const byMode = { hl: num(T["g:hl"]), est: num(T["g:est"]), dl: num(T["g:dl"]) }, byLang = { cs: num(T["l:cs"]), en: num(T["l:en"]), de: num(T["l:de"]) };
+  const gAll = byMode.hl + byMode.est + byMode.dl, g30 = sum(g);
   // návratnost: dny za posledních 30 bez dneška, jen dny s úplnou množinou
   let base = 0, bk = 0;
   for (let k = 0; k < 28; k++) { if (back[k] == null || !U[k]) continue; base += U[k]; bk += back[k]; }
@@ -112,5 +113,6 @@ export async function stats(r, now = Date.now()) {
       days: rdays, // posledních 14 dokončených dvojic (den → další den); pending = sbírá se
     },
     best,
+    daily: await adminDaily(r, DAILY.numOfDate(today)), // Denní ponor: hráči, průměr a medián po dnech, úspěšnost dnešních otázek (≈ 31 příkazů)
   };
 }
