@@ -238,12 +238,13 @@
     const tot = sum(Object.values(data)), items = Object.keys(names).map((k) => ({ n: names[k], c: data[k] || 0 })).sort((a, b) => b.c - a.c);
     return rows(title, items.map((x) => ({ n: x.n, v: nf(x.c) + " ", p: tot ? x.c / tot : 0 })));
   }
-  const AP = "≈ "; // odhad z HyperLogLog (den bez přesné množiny hráčů)
-  const ofN = (back, base, approx) => (approx ? AP : "") + nf(back) + " z " + nf(base) + " ";
+  const PEND = "sbírá se"; // den bez úplné množiny hráčů (před zavedením přesného počítání nebo den nasazení)
+  const ofN = (back, base) => nf(back) + " z " + nf(base) + " ";
   function engagement(s) {
     const P = s.players, C = s.challenges, r = s.retention, td = r.today;
-    const ret = [{ n: "Návratnost další den", v: ofN(r.back, r.base, r.approx) + "hráčů ", p: r.rate }];
-    if (td) ret.push({ n: "Včerejší hráči, kteří dnes hráli znovu", tag: "průběžně", v: ofN(td.back, td.base, td.approx), p: td.rate });
+    const ret = [r.pending || r.back == null ? { n: "Návratnost další den", v: PEND } : { n: "Návratnost další den", v: ofN(r.back, r.base) + "hráčů ", p: r.rate }];
+    if (td) ret.push(td.pending || td.back == null ? { n: "Včerejší hráči, kteří dnes hráli znovu", tag: "průběžně", v: PEND }
+      : { n: "Včerejší hráči, kteří dnes hráli znovu", tag: "průběžně", v: ofN(td.back, td.base), p: td.rate });
     const bars = [
       { n: "Hráči 7 dní z 30denních", v: nf(P.d7) + " ", p: P.d30 ? P.d7 / P.d30 : null },
       { n: "Hráči dnes z 30denních", v: nf(P.today) + " ", p: P.d30 ? P.today / P.d30 : null },
@@ -253,10 +254,9 @@
       { n: "Her na hráče · celkem", v: NF1.format(s.perPlayer.total) },
       { n: "Hráčů na výzvu", v: C.total ? NF1.format(C.players / C.total) : "–" },
     ];
-    const c = rows("Zapojení", [...ret.filter((x) => x.p != null || x.tag), ...bars, ...nums]);
-    const anyAp = r.approx || (td && td.approx) || (r.days || []).some((d) => d.approx);
-    c.append(el("p", "note", "Návratnost = kolik hráčů dne hrálo i následující den, z kolika hráčů toho dne (dny za posledních 30 dní bez dneška). Průběžný řádek: včerejší hráči, kteří už dnes hráli; dnešek ještě neskončil, číslo během dne roste." +
-      (anyAp ? " ≈ = odhad z HyperLogLog pro dny před zavedením přesného počítání (denní množiny ID)." : " Počítá se přesně z denních množin anonymních ID.")));
+    const c = rows("Zapojení", [...ret, ...bars, ...nums]);
+    const since = r.since ? " Přesné počítání (denní množiny anonymních ID) běží od " + dShort(r.since) + "; ten den a dny před ním jsou neúplné a ukazují „" + PEND + "“." : "";
+    c.append(el("p", "note", "Návratnost = kolik hráčů dne hrálo i následující den, z kolika hráčů toho dne (dny za posledních 30 dní bez dneška). Průběžný řádek: včerejší hráči, kteří už dnes hráli; dnešek ještě neskončil, číslo během dne roste." + since));
     return c;
   }
   // návratnost po dnech: posledních 14 dokončených dní (den → další den)
@@ -269,9 +269,10 @@
     const th = el("thead"); th.append(hd); t.append(th);
     const tb = el("tbody");
     for (const d of [...list].reverse()) {
-      const tr = el("tr"), p = d.u ? d.back / d.u : null, ap = d.approx ? AP : "";
-      const bar = el("td", "b"), tk = el("div", "tr"), i = el("i"); i.style.width = (p || 0) * 100 + "%"; tk.append(i); bar.append(tk);
-      tr.append(el("td", "", parseDay(d.d).toLocaleDateString("cs-CZ", { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" })), el("td", "n", ap + nf(d.u)), el("td", "n", ap + nf(d.back)), el("td", "n mut", pct(p)), bar);
+      const pend = d.pending || d.back == null, tr = el("tr" , pend ? "pend" : ""), p = !pend && d.u ? d.back / d.u : null;
+      const bar = el("td", "b"); if (!pend) { const tk = el("div", "tr"), i = el("i"); i.style.width = (p || 0) * 100 + "%"; tk.append(i); bar.append(tk); }
+      tr.append(el("td", "", parseDay(d.d).toLocaleDateString("cs-CZ", { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" })), el("td", "n", nf(d.u)),
+        el("td", "n" + (pend ? " mut" : ""), pend ? PEND : nf(d.back)), el("td", "n mut", pend ? "" : pct(p)), bar);
       tb.append(tr);
     }
     t.append(tb); c.append(t); return c;

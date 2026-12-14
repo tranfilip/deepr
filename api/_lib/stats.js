@@ -28,3 +28,17 @@ export async function statChallenge(r, created, now = Date.now()) {
     await r.pipe(cmds);
   } catch (e) { console.error("stat", e && e.message); }
 }
+// Kontrola smyslu statistik přehledu (stats() z api/admin.js): hráčů za den nesmí být nesmyslně málo vůči hrám.
+// Vrací pole varování (prázdné = v pořádku). Používá scripts/check-stats.js a tests/api.test.js.
+export const MAX_GAMES_PER_PLAYER = 40;
+export function statsWarnings(s, maxGpp = MAX_GAMES_PER_PLAYER) {
+  const w = [];
+  for (const d of s.days || []) {
+    if (d.g > 0 && !d.u) w.push(`${d.d}: ${d.g} her, ale 0 hráčů`);
+    else if (d.u && d.g / d.u > maxGpp) w.push(`${d.d}: ${d.g} her na ${d.u} hráčů (${(d.g / d.u).toFixed(1)} her na hráče, limit ${maxGpp})`);
+  }
+  const P = s.players || {}, last = (s.days || [])[(s.days || []).length - 1];
+  if (last && P.today !== last.u) w.push(`hráči dnes (${P.today}) nesouhlasí s grafem (${last.u})`);
+  if (P.d7 < P.today || P.d30 < P.d7 || P.total < P.d30) w.push(`hráči nejsou monotónní: dnes ${P.today}, 7 dní ${P.d7}, 30 dní ${P.d30}, celkem ${P.total}`);
+  return w;
+}
