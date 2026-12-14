@@ -120,23 +120,28 @@ const pushScore=(o,m)=>{o.scores=(o.scores||[]).concat(Math.round(m)).slice(-20)
 /* koncová karta: výsledek, rekord (nový / dosavadní), statistiky, průběh hry, „Ponořit se znovu“ a „Jiný režim“.
    o.ch = výzva, kterou hráč právě hrál (src/vyzva.js) → místo rekordu pořadí, živá tabulka výzvy a odveta */
 // view.end = výsledky: bezpečná chvíle pro obnovení na novou verzi (src/verze.js)
+/* velké číslo hloubky na výsledcích se napočítá od 0 (1 s, ease-out); překreslení (změna jazyka, nová data) běžící
+   napočítávání převezme na nový prvek; vypnuté animace / prefers-reduced-motion = hned konečná hodnota */
+let CUS=null;
+// countBig(m) při novém vykreslení výsledků (ne při překreslení), countEl(prvek, m) po vložení karty (i po překreslení,
+// které může přijít dřív než odložená výměna karty – např. výsledek Denního ponoru ze serveru)
+function countBig(m){CUS=RM||!(m>0)?null:{m,el:null,t0:0,v:0}}
+function countEl(el,m){const S=CUS;if(!el||!S||S.m!==m)return;S.el=el;el.textContent=fmt(S.v);if(S.t0)return;S.t0=performance.now();
+ const f=t=>{if(CUS!==S)return;const k=Math.min(1,Math.max(0,(t-S.t0)/1000));S.v=k>=1?m:Math.round(m*(1-(1-k)**3));S.el.textContent=fmt(S.v);if(k<1)requestAnimationFrame(f);else CUS=null};requestAnimationFrame(f)}
 function endCard(o){document.body.classList.add("done"); // po konci hry je HUD skrytý (styles.css), launch/menuBase ho vrátí
  if(!o.re){view=re=>endCard(Object.assign(o.mk(),{re}));view.end=1;verMenu()}const{m,prev,ch}=o,rec=!ch&&m>prev&&m>0; // průměr posledních her se nezobrazuje
  const badge=ch?"":rec?`<div class="rec">${tt("end.newrec")}${prev>0?`<span>${tt("end.prev",{m:fmt(prev)})}</span>`:""}</div>`:prev>0?`<div class="recn">${tt("end.rec",{m:fmt(prev),})}</div>`:"";
- const chOn=ch&&CHS;
+ const chOn=ch&&CHS;if(!o.re)countBig(m);
  swap(`<div class="end${ch?" chend":" solo"+(o.body?"":" roomy")}"><div class="qn">${esc(o.title)}</div><div class="big">${fmt(m)}</div>${chOn?`<div class="place" id="cpl">${chPlace()}</div>`:""}${badge}
  ${chOn?chEndBody():""}
  <div class="stats">${o.stats.map(([k,v],i)=>`<div style="--i:${i}"><b>${v}</b><small>${k}</small></div>`).join("")}</div>${o.note||""}
  ${o.body}${ch?"":`<div class="hist">${tt("end.game",{n:nf(o.runs)})}</div>`}
  ${ch?(chOn?chEndBtns():`<div class="row"><button class="btn" id="chm" type="button">${tt("ch.home")}</button></div>`)
   :`<div class="row erow"><button class="btn" id="nx" type="button">${tt("end.again")}</button><button class="btn g" id="md" type="button">${tt("end.other")}</button></div>`}</div>`,()=>{
-  if(rec&&!o.re){burst("#ffd36e",70);buzz([30,50,30,50,90])}
+  countEl(card.querySelector(".end .big"),m);if(rec&&!o.re){burst("#ffd36e",70);buzz([30,50,30,50,90])}
   if(ch){if(chOn)chEndWire();else $("chm").onclick=home;return}
   $("nx").onclick=()=>o.again();$("md").onclick=home});
  if(!o.re)ascendLater()}
 const pct=r=>r<2?tt("pct",{n:Math.max(5,Math.round((r-1)*100))}):`${fmtR(r)}×`;
 // sekundy navíc na přečtení dlouhého zadání: (délka textu − základ) / znaků za sekundu, nejvýš max
 const readT=(len,base,per,max)=>Math.min(max,Math.max(0,Math.round((len-base)/per)));
-// stupnice odhadu (logaritmická): uprostřed skutečnost, okraje = 1 000× míň / víc; pásma ±25 %, 2×, 10×
-function gauge(g,v,c){if(!(g>0))return"";const x=50+Math.max(-1,Math.min(1,Math.log10(g/v)/3))*50;
- return`<div class="gauge" role="img" aria-label="${esc(tt("gauge.aria",{d:estDiff(g,v)}))}"><span>${tt("gauge.less")}</span><span>${tt("gauge.exact")}</span><span>${tt("gauge.more")}</span><i style="left:${x.toFixed(1)}%;background:${c};box-shadow:0 0 10px ${c}"></i></div>`}

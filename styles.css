@@ -112,6 +112,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sub{font-size:15px;color:var(--mut);margin-top:9px;animation:fade .5s .15s both;text-wrap:balance}
 .sub b{color:var(--ink);font-weight:650}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
+/* vyhodnocení odhadu: hodnocení, pod ním zisk metrů jako hlavní číslo, pak skutečnost a tip na jednom řádku */
+.eres .tier{font-size:clamp(24px,6.4vw,32px)}
+.eres .gain{color:#fff;font-size:clamp(46px,13vw,64px);font-weight:800;letter-spacing:-.045em;line-height:1;margin-top:4px;font-variant-numeric:tabular-nums;text-shadow:none;animation:pop .6s .08s cubic-bezier(.2,1.5,.3,1) both}
+.eres .sub{margin-top:8px}.eres .src{margin-top:5px}
+.kb .eres .tier{font-size:clamp(20px,5.4vw,26px)}.kb .eres .gain{color:#fff;font-size:clamp(38px,11vw,52px);margin-top:2px}.kb .eres .sub{margin-top:5px;font-size:14px}
 .big{font-size:clamp(58px,15vw,88px);font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,#bfefff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .place{color:var(--mut);margin-top:10px;font-size:16px}.place:empty{display:none}
 .toast{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 74px);transform:translate(-50%,-12px) scale(.96);opacity:0;transition:all .55s cubic-bezier(.2,1.4,.3,1);z-index:4;--r:99px;padding:9px 18px;font-size:14px;font-weight:600;pointer-events:none;white-space:nowrap}
@@ -237,10 +242,6 @@ body:has(.stage.intro) .hud{opacity:0}
 .end.solo .stats div{background:none;box-shadow:none;border-radius:0;padding:2px 4px;animation:fade .45s both;animation-delay:calc(.15s + var(--i)*.06s)}
 .solo .stats div+div{border-left:1px solid rgba(255,255,255,.14)}
 @media(max-width:560px){.solo .stats{padding-top:10px}}
-.gauge{position:relative;height:8px;margin:14px 6px 22px;border-radius:8px;background:linear-gradient(90deg,#ff9a8b40 0 33.3%,#c9a8ff55 33.3% 45%,#63b6ff70 45% 48.4%,#8ef0c6b0 48.4% 51.6%,#63b6ff70 51.6% 55%,#c9a8ff55 55% 66.7%,#ff9a8b40 66.7%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);animation:fade .4s .2s both}
-.gauge::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:#fff}
-.gauge span{position:absolute;top:13px;font-size:11px;color:var(--mut);white-space:nowrap}.gauge span:nth-child(1){left:0}.gauge span:nth-child(2){left:50%;transform:translateX(-50%)}.gauge span:nth-child(3){right:0}
-.gauge i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;animation:gin .6s .25s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes gin{from{transform:scale(0)}}
 @media(max-width:560px){.stats{margin-top:10px;gap:5px}.stats b{font-size:17px}.stats div{padding:7px 3px 6px}.rec{margin-top:6px;font-size:13px}.hist{margin-top:6px}.help li{padding:9px 12px;font-size:14px}.sw{padding:10px 12px 10px 14px}}
 @media(max-width:560px) and (max-height:740px){.hist,.hnote{display:none}.recn{margin-top:4px}}

@@ -100,7 +100,7 @@ function dlResult(after,n=dlToday()){
  if(!DLQ[n]&&!(DL.cur&&DL.cur.n===n))dlFetch(n).then(()=>{if(view===v)dlRepaint()}).catch(()=>{})}
 function dlRender(n,re){const c=DL.cur&&DL.cur.n===n?DL.cur:null,r=DL.res&&DL.res.n===n?DL.res:null,rows=DLQ[n]||(c&&c.q)||null,me=r&&r.me;
  const g=me&&Array.isArray(me.g)?me.g:c?c.g:null,d=me?me.d:DL.h[n]!==undefined?DL.h[n]:0,st=r&&r.st,ok=!!st&&st.n>=DAILY.MIN&&!!me&&Number.isFinite(st.rank),today=n===dlToday();
- const k=dlStreak(),A=re===true?" re":"";
+ const k=dlStreak(),A=re===true?" re":"";if(re!==true)countBig(d);
  const qs=rows&&g?rows.map((x,i)=>{const q=dlQ(x),gi=+g[i]||0,s=DAILY.score(gi,q.v),T=ESTT[s.k],qc=ok&&st.qc?st.qc[i]:null;
   return`<div class="er" style="--i:${i}"><span class="eq">${i+1}. ${esc(q.q)}</span><b class="em" style="color:${T.c}">+${fmt(s.m)}</b><span class="ev">${tt("est.row",{g:gi>0?esc(fmtNum(gi)):"—",v:esc(withU(q.v,q.u))})}${qc!==null&&qc!==undefined?` · <span class="dlq">${tt("dl.closer",{n:qc})}</span>`:""}</span></div>`}).join(""):"";
  let fr="";if(r&&Array.isArray(r.fr)&&r.fr.length){const L=r.fr.map(x=>({n:x.n||DL.fr[x.id]||"?",d:x.d})).concat({n:tt("dl.you"),d,me:1}).sort((a,b)=>b.d-a.d||(b.me?1:0)-(a.me?1:0));
@@ -113,6 +113,6 @@ function dlRender(n,re){const c=DL.cur&&DL.cur.n===n?DL.cur:null,r=DL.res&&DL.re
  ${ok?`<div class="stats dlst"><div style="--i:0"><b>${fmt(st.avg)}</b><small>${tt("dl.avg")}</small></div></div>`:""}
  ${offer}${fr}${qs?`<div class="elist dll">${qs}</div>`:""}
  <div class="row"><button class="btn" id="dlh" type="button">${tt("ch.home")}</button></div></div>`,()=>{
-  $("dlh").onclick=home;const nx=$("dlnx");if(nx)nx.onclick=()=>openMode("dl");
+  countEl(card.querySelector(".end .big"),d);$("dlh").onclick=home;const nx=$("dlnx");if(nx)nx.onclick=()=>openMode("dl");
   const y=$("dloy");if(y){y.onclick=()=>{dlOfferOn=0;authCard("register",()=>dlResult(false,n))};$("dlon").onclick=()=>{dlOfferOn=0;dlRepaint()}}})}
 dlRecover();
