@@ -227,7 +227,8 @@
     for (const it of items) {
       const li = el("li"), hd = el("div", "hd"), v = el("span", "v");
       v.append(it.v); if (it.p != null) v.append(el("span", "mut", pct(it.p)));
-      hd.append(el("span", "", it.n), v); li.append(hd);
+      const nm = el("span", "", it.n); if (it.tag) nm.append(" ", el("span", "mut sm", it.tag));
+      hd.append(nm, v); li.append(hd);
       if (it.p != null) { const tr = el("div", "tr"), i = el("i"); i.style.width = Math.max(0, Math.min(1, it.p)) * 100 + "%"; tr.append(i); li.append(tr); }
       ul.append(li);
     }
@@ -237,10 +238,13 @@
     const tot = sum(Object.values(data)), items = Object.keys(names).map((k) => ({ n: names[k], c: data[k] || 0 })).sort((a, b) => b.c - a.c);
     return rows(title, items.map((x) => ({ n: x.n, v: nf(x.c) + " ", p: tot ? x.c / tot : 0 })));
   }
+  const AP = "≈ "; // odhad z HyperLogLog (den bez přesné množiny hráčů)
+  const ofN = (back, base, approx) => (approx ? AP : "") + nf(back) + " z " + nf(base) + " ";
   function engagement(s) {
-    const P = s.players, C = s.challenges, r = s.retention;
+    const P = s.players, C = s.challenges, r = s.retention, td = r.today;
+    const ret = [{ n: "Návratnost další den", v: ofN(r.back, r.base, r.approx) + "hráčů ", p: r.rate }];
+    if (td) ret.push({ n: "Včerejší hráči, kteří dnes hráli znovu", tag: "průběžně", v: ofN(td.back, td.base, td.approx), p: td.rate });
     const bars = [
-      { n: "Návratnost další den", v: nf(r.back) + " návratů ", p: r.rate },
       { n: "Hráči 7 dní z 30denních", v: nf(P.d7) + " ", p: P.d30 ? P.d7 / P.d30 : null },
       { n: "Hráči dnes z 30denních", v: nf(P.today) + " ", p: P.d30 ? P.today / P.d30 : null },
     ].filter((x) => x.p != null).sort((a, b) => b.p - a.p);
@@ -249,9 +253,28 @@
       { n: "Her na hráče · celkem", v: NF1.format(s.perPlayer.total) },
       { n: "Hráčů na výzvu", v: C.total ? NF1.format(C.players / C.total) : "–" },
     ];
-    const c = rows("Zapojení", [...bars, ...nums]);
-    c.append(el("p", "note", "Návratnost = podíl hráčů, kteří hráli i následující den (dny za posledních 30 dní bez dneška; odhad z HyperLogLog)."));
+    const c = rows("Zapojení", [...ret.filter((x) => x.p != null || x.tag), ...bars, ...nums]);
+    const anyAp = r.approx || (td && td.approx) || (r.days || []).some((d) => d.approx);
+    c.append(el("p", "note", "Návratnost = kolik hráčů dne hrálo i následující den, z kolika hráčů toho dne (dny za posledních 30 dní bez dneška). Průběžný řádek: včerejší hráči, kteří už dnes hráli; dnešek ještě neskončil, číslo během dne roste." +
+      (anyAp ? " ≈ = odhad z HyperLogLog pro dny před zavedením přesného počítání (denní množiny ID)." : " Počítá se přesně z denních množin anonymních ID.")));
     return c;
+  }
+  // návratnost po dnech: posledních 14 dokončených dní (den → další den)
+  function retTable(s) {
+    const list = (s.retention && s.retention.days) || [], c = el("div", "c8 rt");
+    c.append(el("h3", "", "Návratnost po dnech"));
+    if (!list.length) { c.append(el("p", "sm mut", "Zatím žádná data.")); return c; }
+    const t = el("table", "rtab"), hd = el("tr");
+    for (const [h, cl] of [["Den", ""], ["Hráčů", "n"], ["Vrátilo se další den", "n"], ["%", "n"], ["", "b"]]) hd.append(el("th", cl, h));
+    const th = el("thead"); th.append(hd); t.append(th);
+    const tb = el("tbody");
+    for (const d of [...list].reverse()) {
+      const tr = el("tr"), p = d.u ? d.back / d.u : null, ap = d.approx ? AP : "";
+      const bar = el("td", "b"), tk = el("div", "tr"), i = el("i"); i.style.width = (p || 0) * 100 + "%"; tk.append(i); bar.append(tk);
+      tr.append(el("td", "", parseDay(d.d).toLocaleDateString("cs-CZ", { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" })), el("td", "n", ap + nf(d.u)), el("td", "n", ap + nf(d.back)), el("td", "n mut", pct(p)), bar);
+      tb.append(tr);
+    }
+    t.append(tb); c.append(t); return c;
   }
   function board(m, list) {
     const c = el("div", "c6"); c.append(el("h3", "", MODE[m]));
@@ -288,7 +311,7 @@
     );
 
     const [b3, g3] = section("", "Rozložení her", "03");
-    g3.append(share("Podle režimu", s.byMode, MODE), share("Podle jazyka", s.byLang, LANG), engagement(s));
+    g3.append(share("Podle režimu", s.byMode, MODE), share("Podle jazyka", s.byLang, LANG), engagement(s), retTable(s));
     const [b4, g4] = section("", "Nejhlubší ponory", "04", el("span", "sm mut", "top 10 podle rekordu účtu"));
     g4.append(board("hl", s.best.hl), board("est", s.best.est));
     const [b5, g5] = section("");

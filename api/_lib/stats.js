@@ -3,7 +3,8 @@
 //   st:d:<YYYY-MM-DD> = hash za den (čas Europe/Prague): g = her, c = nových výzev, cp = hráčů zapojených do výzev
 //   st:t              = hash za celou dobu: g:hl, g:est (hry podle režimu), l:cs/en/de (podle jazyka), c, cp
 //   st:u:<YYYY-MM-DD> = HyperLogLog anonymních ID hráčů za den, st:u = za celou dobu
-// Hráč = náhodné ID z localStorage (žádné jméno, IP ani jiný osobní údaj). Jedna hra = 5 příkazů v jedné pipeline.
+//   st:s:<YYYY-MM-DD> = množina anonymních ID hráčů za den (TTL 35 dní) – přesný počet hráčů dne a průnik dvou dnů (návratnost)
+// Hráč = náhodné ID z localStorage (žádné jméno, IP ani jiný osobní údaj). Jedna hra = 7 příkazů v jedné pipeline.
 export const STAT_MODES = ["hl", "est"], STAT_LANGS = ["cs", "en", "de"];
 const DF = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit" });
 export const dayOf = (ms = Date.now()) => DF.format(new Date(ms)); // YYYY-MM-DD
@@ -13,10 +14,11 @@ export function lastDays(n, now = Date.now()) {
   for (let i = n - 1; i >= 0; i--) out.push(new Date(base - i * 864e5).toISOString().slice(0, 10));
   return out;
 }
+export const SET_TTL = 35 * 86400;
 export const anonOk = (s) => typeof s === "string" && /^[A-Za-z0-9_-]{12,40}$/.test(s);
 export async function statGame(r, id, m, l, now = Date.now()) {
   const d = dayOf(now);
-  await r.pipe([["hincrby", "st:d:" + d, "g", 1], ["hincrby", "st:t", "g:" + m, 1], ["hincrby", "st:t", "l:" + l, 1], ["pfadd", "st:u:" + d, id], ["pfadd", "st:u", id]]);
+  await r.pipe([["hincrby", "st:d:" + d, "g", 1], ["hincrby", "st:t", "g:" + m, 1], ["hincrby", "st:t", "l:" + l, 1], ["pfadd", "st:u:" + d, id], ["pfadd", "st:u", id], ["sadd", "st:s:" + d, id], ["expire", "st:s:" + d, SET_TTL]]);
 }
 // výzva: nová (c) a/nebo zapojený hráč (cp); chyba statistiky nesmí shodit výzvu
 export async function statChallenge(r, created, now = Date.now()) {

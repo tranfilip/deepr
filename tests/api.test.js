@@ -8,7 +8,7 @@ import auth from "../api/auth.js";
 import sync from "../api/sync.js";
 import challenge, { checkLog } from "../api/challenge.js";
 import stats from "../api/stats.js";
-import admin from "../api/admin.js";
+import admin, { stats as adminStats } from "../api/admin.js";
 
 let fail = 0;
 const check = (ok, msg) => { if (!ok) { fail++; console.log("✗ " + msg); } };
@@ -358,7 +358,7 @@ const gid = (n) => "g".repeat(16) + n;
   const S = device("10.0.9.1"), id1 = "anonA1234567890", id2 = "anonB1234567890";
   const before = R.stats.cmds;
   const s1 = await S.call(stats, "POST", "/api/stats", { i: id1, m: "hl", l: "cs" });
-  check(s1.status === 204 && R.stats.cmds - before <= 5, "statistika hry: 204 a nejvýš 5 příkazů: " + s1.status + " " + (R.stats.cmds - before));
+  check(s1.status === 204 && R.stats.cmds - before <= 7, "statistika hry: 204 a nejvýš 7 příkazů: " + s1.status + " " + (R.stats.cmds - before));
   await S.call(stats, "POST", "/api/stats", { i: id1, m: "est", l: "en" });
   await S.call(stats, "POST", "/api/stats", { i: id2, m: "hl", l: "de" });
   for (const b of [{ i: "x", m: "hl", l: "cs" }, { i: id1, m: "sn", l: "cs" }, { i: id1, m: "hl", l: "fr" }]) check((await S.call(stats, "POST", "/api/stats", b)).status === 400, "statistika: neplatný vstup " + JSON.stringify(b));
@@ -382,6 +382,20 @@ const gid = (n) => "g".repeat(16) + n;
   check(g.status === 200 && /noindex/.test(g.headers["x-robots-tag"] || ""), "přehled s cookie, noindex");
   check(st.players.today === 2 && st.players.total === 2 && st.games.today === 3 && st.games.total === 3 && st.byMode.hl === 2 && st.byMode.est === 1 && st.byLang.en === 1, "počty hráčů a her: " + JSON.stringify([st.players, st.games, st.byMode, st.byLang]));
   check(st.days.length === 30 && st.days[29].g === 3 && st.days[29].u === 2, "graf 30 dní");
+  const rt = st.retention;
+  check(rt.today.base === 0 && rt.today.back === 0 && rt.days.length === 14 && rt.approx === false && rt.today.approx === false, "návratnost: struktura " + JSON.stringify(rt.today));
+  {
+    // přesná návratnost z denních množin: včera 3 hráči, dnes se vrátili 2 (+ 1 nový)
+    const { dayOf } = await import("../api/_lib/stats.js"), y = dayOf(Date.now() - 864e5), t = dayOf();
+    const raw = memRedis(), ids = ["aaaaaaaaaaaa1", "aaaaaaaaaaaa2", "aaaaaaaaaaaa3", "aaaaaaaaaaaa4"];
+    const w = { pipe: async (c) => { const o = []; for (const [n, ...a] of c) o.push(await raw[n](...a)); return o; }, scan: async () => ["0", []], mget: async (ks) => ks.map(() => null) };
+    for (const id of ids.slice(0, 3)) { await raw.sadd("st:s:" + y, id); await raw.pfadd("st:u:" + y, id); }
+    for (const id of [ids[0], ids[1], ids[3]]) { await raw.sadd("st:s:" + t, id); await raw.pfadd("st:u:" + t, id); }
+    raw.reset();
+    const x = await adminStats(w);
+    check(x.retention.today.base === 3 && x.retention.today.back === 2 && !x.retention.today.approx && x.players.today === 3, "včera 3, dnes znovu 2: " + JSON.stringify(x.retention.today));
+    check(raw.stats.cmds <= 125, "přehled: nejvýš 125 příkazů Redisu: " + raw.stats.cmds);
+  }
   check(st.accounts.total > 0 && st.accounts.total === [...R.dump().keys()].filter((k) => k.startsWith("u:")).length, "účty se počítají zpětně z databáze: " + JSON.stringify(st.accounts));
   check(st.challenges.total > 0 && st.challenges.players >= st.challenges.total, "výzvy a zapojení hráči: " + JSON.stringify(st.challenges));
   check(Array.isArray(st.best.hl) && st.best.hl.length <= 10 && st.best.hl.every((p, i, a) => typeof p.n === "string" && p.d > 0 && (!i || a[i - 1].d >= p.d) && Object.keys(p).length === 2), "žebříček: jen jméno a hloubka, seřazený: " + JSON.stringify(st.best));
