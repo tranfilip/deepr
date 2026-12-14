@@ -54,8 +54,8 @@ addEventListener("keydown",e=>{if(!run||run.mode!=="hl"||!stage.classList.contai
    fokus první tlačítko (Enter / mezerník hned funguje), šipky nahoru a dolů procházejí karty režimů */
 new MutationObserver(()=>{const pn=$("pn");if(pn&&!pn.hasAttribute("aria-live")){pn.setAttribute("aria-live","polite");pn.setAttribute("aria-atomic","true")}
  const d=$("duel");if(d)d.setAttribute("aria-label",tt("hl.pick"));
- if(MOBILE||stage.classList.contains("play"))return;const a=document.activeElement;if(a&&a!==document.body&&card.contains(a))return;
- const b=card.querySelector(".mode,.btn");if(b)try{b.focus({preventScroll:true})}catch(e){}}).observe(card,{childList:true});
+ // žádné tlačítko se při zobrazení obrazovky samo nefokusuje (bílý rámeček po načtení); klávesnice: Tab
+}).observe(card,{childList:true});
 addEventListener("keydown",e=>{const k=e.key,fw=k==="ArrowDown"||k==="ArrowRight";if(stage.classList.contains("play")||!(fw||k==="ArrowUp"||k==="ArrowLeft"))return;const m=[...card.querySelectorAll(".mode")],i=m.indexOf(document.activeElement);
  if(i<0)return;e.preventDefault();m[(i+(fw?1:m.length-1))%m.length].focus()});
 

@@ -91,7 +91,7 @@ function openMode(k){if(k==="dl"&&dlPlayed(dlToday())){dlResult(false);return}if
 function helpCard(k,back){view=()=>helpCard(k,back);const[ti,c,P,go]=HELP(k);
  swap(`<div class="help" style="--c:${c}"><div class="qn">${tt("help.head")}</div><h2>${ti}</h2><ol>${P.map((x,i)=>`<li style="--i:${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></li>`).join("")}</ol>
  <div class="row"><button class="btn" id="hgo" type="button">${go||tt("help.go")}</button></div><button class="skip${back?" back":""}" id="hbk" type="button">${tt(back?"help.back":"help.other")}</button></div>`,()=>{
-  $("hgo").onclick=()=>{SET.seen[k]=1;saveSet();accDirty();MODE_START[k]()};$("hbk").onclick=back||home;if(!MOBILE)try{$("hgo").focus({preventScroll:true})}catch(e){}})}
+  $("hgo").onclick=()=>{SET.seen[k]=1;saveSet();accDirty();MODE_START[k]()};$("hbk").onclick=back||home})}
 // přepínač jazyka vpravo nahoře (mimo kartu): přepne hned bez reloadu (setLang → LANG_HOOKS → relang), uloží se do nastavení
 function langSw(){let w=$("lsw");if(!w){w=document.createElement("div");w.id="lsw";w.className="lsw glass";w.setAttribute("role","radiogroup");document.body.appendChild(w);
   w.onclick=e=>{const b=e.target.closest("button[data-l]");if(!b)return;const l=b.dataset.l;if(l===LANG)return;SET.lang=l;saveSet();accTouchLang();setLang(l)}}
