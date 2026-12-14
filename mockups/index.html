@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Deepr – mockupy vizuální identity</title>
+<style>
+/* Rozcestník mockupů. Jen na preview deployi (scripts/build.js je do produkce nekopíruje); hra na ně nikde neodkazuje. */
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#e9e4da;color:#1d1d1b;font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.01em}
+.lead{margin:10px 0 32px;color:#55524b;max-width:620px}
+.grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+a.c{display:block;text-decoration:none;color:inherit;border:1px solid #1d1d1b;padding:22px 22px 20px;min-height:220px}
+a.c:hover,a.c:focus-visible{background:#1d1d1b;color:#e9e4da}
+a.c:hover .k,a.c:focus-visible .k{color:#e9e4da}
+.k{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8a5a3c}
+.t{display:block;font-size:24px;font-weight:600;margin:8px 0 8px;letter-spacing:-.01em}
+.d{display:block;font-size:15px}
+.go{display:block;margin-top:16px;font-weight:600}
+.note{margin-top:32px;font-size:14px;color:#55524b}
+ul{margin:8px 0 0 18px}
+</style>
+</head>
+<body>
+<main>
+ <h1>Deepr – dva směry vizuální identity</h1>
+ <p class="lead">Statické mockupy pro porovnání, hra se nemění. Každý směr ukazuje na šířce iPhonu (430 px) úvodní obrazovku, otázku Vyšší, nebo nižší? (před a po odpovědi), otázku Odhadu, výsledek běžné hry a výsledek Denního ponoru.</p>
+ <div class="grid">
+  <a class="c" href="editorial.html"><span class="k">Směr A</span><span class="t">Dokumentární / editorial</span><span class="d">Přírodopisný dokument a prémiový časopis: velký serif, čistý grotesk s tabulkovými čísly, tma, vzduch, tenké linky místo karet a jeden tlumený akcent (mosaz).</span><span class="go">Otevřít →</span></a>
+  <a class="c" href="paper.html"><span class="k">Směr B</span><span class="t">Ručně kreslený / papírový</span><span class="d">Terénní deník mořského biologa: papír, inkoust, korálový akcent, nepravidelné ručně kreslené obrysy, perokresby místo emoji a razítko na výsledku.</span><span class="go">Otevřít →</span></a>
+ </div>
+ <div class="note">
+  Obecně pro oba směry:
+  <ul>
+   <li>žádné skleněné efekty, rozostření, gradientové texty ani emoji,</li>
+   <li>fonty z Google Fonts (A: Instrument Serif + Inter Tight, B: Caveat Brush + Atkinson Hyperlegible),</li>
+   <li>texty a otázky jsou skutečný obsah hry, scéna s mořem je jen naznačená pozadím.</li>
+  </ul>
+ </div>
+</main>
+</body>
+</html>

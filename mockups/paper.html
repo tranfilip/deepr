@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Deepr – mockup B: Terénní deník</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Mockup B – Ručně kreslený / papírový: terénní deník mořského biologa. Statická ukázka, hra ho nenačítá.
+   Papír, tmavý inkoust a jediný akcent (korálová). Obrysy karet a tlačítek kreslí skript dole (nepravidelné SVG čáry). */
+:root{
+ --paper:#f3ebda; --paper2:#fbf6ea; --ink:#1f2b37; --pencil:#6b665c; --faint:#9b9384; --grid:rgba(70,104,128,.11);
+ --acc:#e2654d; --acc-ink:#1f2b37; --tape:rgba(226,214,180,.72);
+ --hand:"Caveat Brush","Segoe Print","Bradley Hand",cursive;
+ --sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#2b2620;color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{padding:40px 16px 80px}
+@media (max-width:470px){body{padding:28px 0 60px}.intro,.cap{padding:0 20px}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+.tab{font-variant-numeric:tabular-nums lining-nums}
+
+/* úvod stránky mockupu */
+.intro{max-width:430px;margin:0 auto 48px;color:#efe6d3}
+.intro .k{font:400 20px/1 var(--hand);color:var(--acc)}
+.intro h1{font:400 46px/1 var(--hand);margin:10px 0 12px}
+.intro p{font:400 15px/1.55 var(--sans);color:rgba(239,230,211,.72)}
+.intro a{color:#efe6d3}
+
+.shot{max-width:430px;margin:0 auto 56px}
+.cap{display:flex;gap:10px;align-items:baseline;font:400 22px/1.2 var(--hand);color:#efe6d3;margin:0 0 12px}
+.cap b{color:var(--acc);font-weight:400}
+
+/* papír: barva, zrnitost, nepravidelné skvrny a jemná mřížka zápisníku; korálová linka okraje */
+.phone{position:relative;width:430px;height:932px;overflow:hidden;color:var(--ink);background-color:var(--paper);
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='430' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .22 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),
+  linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+ background-size:260px 260px,430px 600px,22px 22px,22px 22px;background-position:0 0,0 0,0 9px,9px 0}
+.phone:before{content:"";position:absolute;left:16px;top:0;bottom:0;width:1px;background:rgba(226,101,77,.32);box-shadow:3px 0 0 rgba(226,101,77,.18);z-index:0}
+.phone.tall{height:auto;min-height:932px}
+.sb{height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 40px;font:700 16px/1 var(--sans);position:relative;z-index:2}
+.sb svg{display:block}
+.hi{position:absolute;left:50%;bottom:8px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:var(--ink);z-index:3}
+.scr{position:relative;z-index:1;padding:0 26px 34px 34px}
+.fx{display:flex;flex-direction:column;min-height:878px}
+.push{margin-top:auto}
+
+/* ručně kreslené prvky: .sk dostane SVG obrys ze skriptu (data-f = výplň, data-s = barva čáry) */
+.sk{position:relative;isolation:isolate}
+.sk>svg.rough{position:absolute;left:0;top:0;overflow:visible;z-index:-1;pointer-events:none}
+.tilt-l{transform:rotate(-1.1deg)} .tilt-r{transform:rotate(.9deg)} .tilt-s{transform:rotate(-.5deg)}
+.lab{font:700 11px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--pencil)}
+.hand{font-family:var(--hand);font-weight:400}
+.ico{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tape{position:absolute;width:74px;height:22px;background:var(--tape);z-index:2;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.tape:before,.tape:after{content:"";position:absolute;top:0;bottom:0;width:5px;background:inherit;-webkit-mask:repeating-linear-gradient(#000 0 3px,transparent 3px 5px);mask:repeating-linear-gradient(#000 0 3px,transparent 3px 5px)}
+.tape:before{left:-4px}.tape:after{right:-4px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 20px;font:700 17px/1.1 var(--sans)}
+.btn.p{color:var(--acc-ink)}
+.btn .ico{width:24px;height:24px}
+
+/* ---------- 1 úvod ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;height:44px;font:700 14px/1 var(--sans)}
+.topbar .acc{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.topbar .acc .ico{width:20px;height:20px}
+.lang{display:flex;gap:2px;font:400 22px/1 var(--hand)}
+.lang span{position:relative;padding:6px 9px;color:var(--pencil)}
+.lang span.on{color:var(--ink)}
+.gear{width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}
+.logo{position:relative;margin:26px 0 6px -4px;height:150px}
+.logo .w{font:400 132px/1 var(--hand);letter-spacing:-.01em;display:block}
+.logo .ul{position:absolute;left:4px;top:124px;width:230px;height:22px}
+.logo .boat{position:absolute;right:-6px;top:42px;width:150px;height:96px}
+.logo .date{position:absolute;right:0;top:-2px;font:400 19px/1 var(--hand);color:var(--pencil);transform:rotate(2deg)}
+.waves{display:block;width:calc(100% + 60px);margin:0 -26px 0 -34px;height:30px}
+.daily{margin:30px 2px 0;padding:22px 20px 20px}
+.daily .h{display:flex;align-items:center;gap:10px}
+.daily .h .t{font:400 34px/1 var(--hand)}
+.stampN{margin-left:auto;font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);padding:6px 8px;box-shadow:inset 0 0 0 2px var(--acc);border-radius:3px;transform:rotate(6deg)}
+.daily .m{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 16px;font:400 16px/1.35 var(--sans);color:var(--pencil)}
+.daily .m b{color:var(--ink)}
+.tally{display:flex;align-items:center;gap:8px;font:400 16px/1 var(--sans);color:var(--ink)}
+.tally svg{height:26px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 0}
+.mode{display:block;padding:18px 14px 18px;min-height:176px}
+.mode .ico{width:40px;height:40px;stroke-width:1.7}
+.mode .t{display:block;font:400 29px/1 var(--hand);margin:10px 0 14px;min-height:58px}
+.mode .r{display:block;font:400 14px/1.2 var(--sans);color:var(--pencil)}
+.mode .r b{display:block;font:700 22px/1.2 var(--sans);color:var(--ink);margin-top:2px}
+.chal{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+
+/* ---------- hra ---------- */
+.hud{display:flex;justify-content:space-between;align-items:flex-end;padding:4px 0 6px}
+.hud .v{font:400 74px/.9 var(--hand);display:block}
+.hud .v small{font:700 20px/1 var(--sans);margin-left:4px}
+.hud .r{text-align:right}
+.bub{display:flex;gap:6px;justify-content:flex-end;margin:6px 0 8px}
+.bub svg{width:26px;height:26px}
+.strk{display:flex;align-items:center;gap:6px;justify-content:flex-end;font:400 15px/1 var(--sans);color:var(--pencil)}
+.strk b{color:var(--ink)}
+.timer{display:block;width:100%;height:18px;margin:6px 0 20px}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;font:700 13px/1 var(--sans);letter-spacing:.04em}
+.tag b{font:400 20px/1 var(--hand);letter-spacing:0;color:var(--acc)}
+.q{font:400 54px/1.02 var(--hand);margin:16px 0 0}
+.opts{display:grid;gap:0}
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:112px;padding:18px 22px}
+.opt .n{font:400 44px/1 var(--hand)}
+.opt .v{text-align:right;font:700 24px/1.1 var(--sans)}
+.opt .v small{display:block;font:400 14px/1.2 var(--sans);color:var(--pencil)}
+.or{position:relative;z-index:2;align-self:center;display:grid;place-items:center;width:62px;height:46px;margin:-12px auto;font:400 24px/1 var(--hand)}
+.hintl{margin-top:18px;font:400 15px/1.4 var(--sans);color:var(--pencil)}
+.doodle{position:absolute;pointer-events:none;color:var(--pencil);opacity:.6;z-index:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.opt.dim{opacity:.55}
+.circ{position:absolute;pointer-events:none;overflow:visible}
+.verdict{display:flex;align-items:center;gap:14px;margin:14px 0 18px}
+.verdict .w{font:400 56px/1 var(--hand);color:var(--acc)}
+.verdict .p{font:400 16px/1.3 var(--sans);color:var(--pencil)}
+.verdict .p b{display:block;font:700 24px/1.1 var(--sans);color:var(--ink)}
+.note{position:relative;margin:30px 6px 0;padding:22px 20px 20px;background:#fffaf0;box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 18px -12px rgba(60,40,10,.35);transform:rotate(1.2deg)}
+.note .hd{font:400 26px/1 var(--hand);color:var(--acc);margin-bottom:8px}
+.note p{font:400 19px/1.4 var(--sans)}
+.note small{display:block;margin-top:10px;font:400 13px/1.3 var(--sans);color:var(--pencil)}
+.nextl{display:flex;align-items:center;justify-content:space-between;margin-top:26px;font:400 22px/1 var(--hand);color:var(--pencil)}
+
+/* odhad */
+.field{display:flex;align-items:center;gap:12px;margin-top:26px}
+.field .box{flex:1;display:flex;align-items:baseline;gap:8px;min-height:72px;padding:12px 18px}
+.field .in{flex:1;font:700 42px/1 var(--sans)}
+.field .cur{display:inline-block;width:2px;height:38px;background:var(--acc);margin-left:3px;vertical-align:-5px}
+.field .u{font:400 20px/1 var(--sans);color:var(--pencil)}
+.field .go{width:72px;height:72px;display:grid;place-items:center}
+.field .go .ico{width:30px;height:30px;stroke-width:2.2}
+.mults{display:flex;gap:14px;margin-top:18px}
+.mults button{flex:1;min-height:48px;display:grid;place-items:center;font:700 16px/1 var(--sans)}
+.kb{position:absolute;left:0;right:0;bottom:0;height:291px;background:#d3d5db;padding:8px 6px 0;z-index:3}
+.kb .g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.kb .g span{height:46px;border-radius:6px;background:#fff;box-shadow:0 1px 0 #898a8d;display:grid;place-items:center;font:400 25px/1 -apple-system,system-ui,sans-serif;color:#000}
+.kb .g span.e{background:none;box-shadow:none}
+.kb .g span small{display:block;font:700 9px/1 -apple-system,system-ui,sans-serif;letter-spacing:.18em;margin-top:1px}
+
+/* výsledky */
+.pagehd{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 10px;border-bottom:0;font:400 22px/1 var(--hand);color:var(--pencil)}
+.res h2{font:400 46px/1 var(--hand);margin:16px 0 0}
+.bigd{position:relative;font:400 124px/.9 var(--hand);margin:22px 0 0 -4px;display:inline-block}
+.bigd small{font:700 26px/1 var(--sans);margin-left:8px}
+.bigd .ul{position:absolute;left:0;bottom:-14px;width:100%;height:20px}
+.stamp{position:absolute;pointer-events:none;z-index:2}
+.prev{margin-top:24px;font:400 16px/1.3 var(--sans);color:var(--pencil)}
+.prev b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0 0;padding:16px 4px 14px}
+.stats div{padding:0 12px;text-align:center}
+.stats div+div{border-left:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='80' preserveAspectRatio='none'%3E%3Cpath d='M2 2 Q3 30 1.6 50 T2.2 78' fill='none' stroke='%231f2b37' stroke-width='1.4' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E") left center/4px 100% no-repeat}
+.stats b{display:block;font:400 48px/1 var(--hand)}
+.stats small{display:block;margin-top:4px;font:400 14px/1.25 var(--sans);color:var(--pencil)}
+.spark{margin-top:22px}
+.spark .hd{display:flex;justify-content:space-between;font:400 15px/1.3 var(--sans);color:var(--pencil);margin-bottom:6px}
+.spark svg{display:block;width:100%;height:70px;overflow:visible}
+.btns2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.pct{font:400 34px/1.05 var(--hand);margin-top:22px}
+.pct small{font:400 15px/1 var(--sans);color:var(--pencil);margin-left:6px}
+.streak{display:flex;align-items:center;gap:10px;margin-top:14px;font:400 16px/1.2 var(--sans);color:var(--pencil)}
+.streak b{font:400 34px/1 var(--hand);color:var(--ink)}
+.streak svg{height:28px}
+.avg{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding:14px 18px;font:400 16px/1 var(--sans);color:var(--pencil)}
+.avg b{font:700 22px/1 var(--sans);color:var(--ink)}
+.sec{margin-top:30px}
+.sec .sh{display:flex;justify-content:space-between;align-items:baseline;font:400 30px/1 var(--hand);margin-bottom:8px}
+.sec .sh small{font:400 14px/1 var(--sans);color:var(--pencil)}
+.fr{display:grid;grid-template-columns:30px 1fr auto;align-items:center;min-height:46px;font:400 17px/1 var(--sans);border-bottom:1.5px dashed rgba(31,43,55,.22)}
+.fr span{font:400 22px/1 var(--hand);color:var(--pencil)}
+.fr em{font-style:normal;font-weight:700}
+.fr.me b{font:400 26px/1 var(--hand);color:var(--acc)}
+.qi{position:relative;display:grid;grid-template-columns:34px 1fr auto;column-gap:6px;padding:14px 0 14px;border-bottom:1.5px dashed rgba(31,43,55,.22)}
+.qi .no{width:26px;height:26px;display:grid;place-items:center;font:400 20px/1 var(--hand);margin-top:-2px}
+.qi .qq{font:700 16px/1.3 var(--sans)}
+.qi .pts{text-align:right;font:700 17px/1 var(--sans);padding-left:8px;white-space:nowrap}
+.qi .pts small{display:block;margin-top:4px;font:400 21px/1 var(--hand);color:var(--acc)}
+.qi .pts small.m{color:var(--pencil)}
+.qi .det{grid-column:2/4;margin-top:6px;font:400 14px/1.45 var(--sans);color:var(--pencil)}
+.qi .det b{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="intro">
+ <div class="k">Deepr · mockup B</div>
+ <h1>Terénní deník mořského biologa</h1>
+ <p>Papír se zrnem a mřížkou zápisníku, inkoustové linky a korálová jako jediný akcent. Nadpisy ručně psaným Caveat Brush, text a čísla ve čtivém Atkinson Hyperlegible. Obrysy jsou nepravidelné SVG čáry, prvky jsou mírně natočené, ikony jsou perokresby a výsledek dostane razítko. <a href="./">← rozcestník</a> · <a href="editorial.html">směr A</a></p>
+</header>
+
+<!-- sdílené symboly: stavový řádek, perokresby (ikony), razítkový filtr -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <filter id="inky" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+  <filter id="stampf" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.32" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency="2" numOctaves="1" seed="2" result="n2"/><feDisplacementMap in="c" in2="n2" scale="1.8"/></filter>
+ </defs>
+ <symbol id="status" viewBox="0 0 78 14"><g fill="currentColor"><rect x="0" y="9" width="3" height="5" rx=".7"/><rect x="5" y="6" width="3" height="8" rx=".7"/><rect x="10" y="3" width="3" height="11" rx=".7"/><rect x="15" y="0" width="3" height="14" rx=".7"/><path d="M29 3.2a10 10 0 0 1 13 0l-1.5 1.6a7.8 7.8 0 0 0-10 0zM31.6 6a6.2 6.2 0 0 1 7.8 0l-1.5 1.6a4 4 0 0 0-4.8 0zM35.5 12.6l-2.2-2.3a3 3 0 0 1 4.4 0z"/><rect x="50" y="1" width="24" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="52" y="3" width="18" height="8" rx="2"/><path d="M75.5 5v4c.9-.3 1.5-1 1.5-2s-.6-1.7-1.5-2z" opacity=".45"/></g></symbol>
+ <!-- perokresby: lehce nepravidelné tahy -->
+ <symbol id="i-cal" viewBox="0 0 26 26"><path d="M4.2 6.6c5.8-.5 11.8-.4 17.6.1.4 5 .3 10.4-.2 15.6-5.6.4-11.6.4-17.2-.1-.5-5.2-.6-10.4-.2-15.6z"/><path d="M4.4 11.2c5.6-.3 11.4-.2 17.2.2M9 3.6v4.4M17.2 3.4v4.6"/><path d="M9.4 16.4l2.6 2.4 4.8-5.2"/></symbol>
+ <symbol id="i-hl" viewBox="0 0 40 40"><path d="M13 33.5c.3-8.6.1-17.2-.4-25.6M6.8 13.6c2-2.2 4-4.2 6-6.2 2 2 4.1 4.2 5.8 6.4"/><path d="M27 6.6c.2 8.6.4 17.4 0 26.2M21 27.4c2 2 4 4.2 6 6.2 2-2.2 4-4.2 6.2-6.4"/></symbol>
+ <symbol id="i-est" viewBox="0 0 40 40"><path d="M20.2 5.6c8.4.1 14.6 6.6 14.4 14.6-.2 8.2-6.8 14.2-14.8 14.2C11.6 34.2 5.4 27.8 5.6 19.6 5.8 11.6 12.2 5.4 20.2 5.6z"/><path d="M20 12.4c4.2-.1 7.6 3.4 7.4 7.6-.1 4.2-3.4 7.4-7.6 7.2-4-.1-7.2-3.4-7-7.4.2-4 3.2-7.4 7.2-7.4z"/><path d="M20.4 20.2 35.8 5.2M31 4.6l5.2.4.2 4.8"/><circle cx="20.2" cy="20" r=".9" fill="currentColor"/></symbol>
+ <symbol id="i-sw" viewBox="0 0 26 26"><path d="M5 21.6 19.6 6.4M17.2 4.4l4.6-.4-.6 4.6M3.4 17.6l4.8 4.6M3 22.8l2-2"/><path d="M21.2 21.4 6.4 6.6M4.4 8.6 4 4l4.6.4M22.6 17.4l-4.6 4.6M23 22.8l-2-2"/></symbol>
+ <symbol id="i-key" viewBox="0 0 26 26"><path d="M9.4 6.2c3-.2 5.2 2 5.2 4.8 0 2.8-2.4 5-5.2 4.8-2.6 0-4.8-2.2-4.6-5 0-2.6 2-4.6 4.6-4.6z"/><path d="M13.4 13.8c2.8 2.6 5.4 5.4 8.2 8M17.4 17.8l2.6-2.4M20 20.4l2.2-2"/><circle cx="8.8" cy="10.6" r="1.2"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 26 26"><path d="M4 13.4c5.8-.4 11.8-.6 17.6-.2M15.6 7.2c2 2 4 4 6 5.8-2 2.2-4.2 4.2-6.2 6"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 26 26"><path d="M3.6 7.4c3.4-.2 6.6-.2 10-.1M18.8 7.2c1.2 0 2.4.1 3.6.2M3.4 18.4c1.4 0 2.6-.1 4 0M12.2 18.6c3.4-.2 6.8-.2 10.2 0"/><path d="M16.2 4.8c1.6-.1 2.8 1.2 2.7 2.6 0 1.5-1.3 2.6-2.8 2.5-1.4-.1-2.5-1.2-2.4-2.6.1-1.4 1.1-2.5 2.5-2.5zM9.6 15.8c1.5 0 2.6 1.2 2.6 2.6 0 1.4-1.2 2.6-2.7 2.5-1.4 0-2.5-1.2-2.4-2.6 0-1.4 1.1-2.5 2.5-2.5z"/></symbol>
+ <symbol id="i-user" viewBox="0 0 26 26"><path d="M13 4.4c2.6 0 4.4 2 4.4 4.4 0 2.6-2 4.6-4.5 4.5-2.4 0-4.3-2-4.3-4.5C8.6 6.4 10.6 4.4 13 4.4zM4.6 22c.8-4.4 4.2-7 8.6-7 4.2 0 7.6 2.8 8.2 7"/></symbol>
+ <symbol id="bub" viewBox="0 0 26 26"><path d="M13.2 3.6c5.4 0 9.4 4.2 9.2 9.6-.1 5.2-4.4 9.2-9.6 9.1-5.2-.1-9.2-4.4-9-9.6.1-5 4.2-9.2 9.4-9.1z"/><path d="M8.6 9.6c.8-1.6 2.2-2.6 3.8-2.9" stroke-width="1.5"/></symbol>
+ <symbol id="jelly" viewBox="0 0 90 140"><path d="M10 46C10 20 26 6 45 6s35 14 35 40c-4 3-8 1-11 3s-6 4-11 1-8-2-12 1-8 2-12-1-7-2-11 0-8-1-13-4z"/><path d="M28 50c-4 16 6 24 0 40s4 24-2 40M42 52c2 18-6 26 0 44s-4 22 2 36M56 50c-4 14 6 24 1 40s4 22-1 34M68 48c4 12-4 20 0 32"/><path d="M24 30c4-10 12-15 20-16" stroke-width="1.2"/></symbol>
+ <symbol id="fish" viewBox="0 0 80 40"><path d="M6 20c10-12 30-16 46-8 6 3 10 6 12 8-2 2-6 5-12 8-16 8-36 4-46-8zM62 20l12-10c-1 7-1 13 0 20z"/><circle cx="18" cy="18" r="1.6" fill="currentColor"/><path d="M28 12c3 5 3 11 0 16" stroke-width="1.2"/></symbol>
+</svg>
+
+<!-- 1 · úvod -->
+<section class="shot">
+ <div class="cap"><b>01</b> Úvodní obrazovka</div>
+ <div class="phone" id="b-home">
+  <svg class="doodle" style="right:40px;bottom:44px;width:54px;height:27px"><use href="#fish"/></svg>
+  <svg class="doodle" style="right:104px;bottom:58px;width:30px;height:15px;transform:scaleX(-1)"><use href="#fish"/></svg>
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr">
+   <div class="topbar">
+    <span class="acc"><svg class="ico"><use href="#i-user"/></svg>Přihlásit se</span>
+    <div class="lang" aria-label="Jazyk"><span class="on sk" data-shape="circle" data-s="#e2654d">CS</span><span>EN</span><span>DE</span></div>
+    <button class="gear" aria-label="Nastavení"><svg class="ico"><use href="#i-gear"/></svg></button>
+   </div>
+   <div class="logo">
+    <span class="date">pondělí 14. 12. 2026</span>
+    <span class="w" aria-label="Deepr">deepr</span>
+    <svg class="ul" viewBox="0 0 230 22" fill="none" stroke="#e2654d" stroke-width="4" stroke-linecap="round" filter="url(#inky)"><path d="M4 12c30-6 64-8 98-6s70 6 124-2"/><path d="M40 18c34-4 70-5 112-3" stroke-width="2.6"/></svg>
+    <svg class="boat" viewBox="0 0 150 96" fill="none" stroke="#1f2b37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+     <path d="M20 70c26 1 70 1 104-1l-12 15c-24 1-52 1-78 0z"/>
+     <path d="M44 70c0-6 0-12 .4-17 12-.4 24-.4 36 .2 3 5 6 11 8 16"/><path d="M52 53c0-3 .2-6 .6-8.6 6-.2 12-.2 18 .2l.2 8.4"/>
+     <path d="M54 62h8M68 61.6h8"/><path d="M102 69c0-16 .2-34 .6-50M103 22c6 1.6 11 3.6 16 6-5 2-10 4-15.6 5"/>
+     <path d="M118 66c3-5 8-6 11-2M128 64c1-2 3-3 5-2" stroke-width="1.4"/>
+     <path d="M86 46c-2-4 0-8 4-8 3 0 5 3 4 6-1 4-6 5-8 2z" stroke-width="1.3"/>
+    </svg>
+   </div>
+   <svg class="waves" viewBox="0 0 490 30" fill="none" stroke="#1f2b37" stroke-linecap="round" aria-hidden="true"><path d="M0 12c18-7 30 7 48 0s30-7 48 0 30 7 48 0 30-7 48 0 30 7 48 0 30-7 48 0 30 7 48 0 30-7 48 0 30 7 48 0 30-7 48 0" stroke-width="1.8"/><path d="M14 24c14-5 24 5 38 0s24-5 38 0M150 25c14-5 24 5 38 0M300 24c14-5 24 5 38 0s24-5 38 0" stroke-width="1.1" opacity=".55"/></svg>
+
+   <section class="daily sk tilt-l" data-f="#fbf6ea">
+    <span class="tape" style="left:-14px;top:-10px;transform:rotate(-24deg)"></span>
+    <div class="h"><svg class="ico" style="width:30px;height:30px"><use href="#i-cal"/></svg><span class="t">Denní ponor č. 12</span><span class="stampN">Nový</span></div>
+    <div class="m"><span>6 otázek · 1 pokus</span>
+     <span class="tally" title="Série dní"><svg viewBox="0 0 74 26" fill="none" stroke="#e2654d" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.6c.4 5.6.2 11 .4 16.6M10 4c-.2 5.8.2 11.4.2 17M16 4.4c.2 5.4.4 11.2 0 16.8M22 4.2c.4 5.8.2 11.4.4 17M1.6 18.4C9 13.6 17 9.8 25.4 6.6"/><path d="M38 4.2c.2 5.8.4 11.2 0 17M44.2 4.6c-.2 5.4 0 11 .4 16.4M50.4 4c.2 5.8 0 11.4.2 17.2"/></svg><b>8 dní</b></span></div>
+    <button class="btn p sk" data-f="#e2654d" style="width:100%">Zahrát<svg class="ico"><use href="#i-arrow"/></svg></button>
+   </section>
+
+   <div class="modes">
+    <button class="mode sk tilt-r" data-f="#fbf6ea"><svg class="ico"><use href="#i-hl"/></svg><span class="t">Vyšší, nebo nižší?</span><span class="r">Rekord<b class="tab">4 350 m</b></span></button>
+    <button class="mode sk tilt-l" data-f="#fbf6ea" style="transform:rotate(-.7deg) translateY(4px)"><svg class="ico"><use href="#i-est"/></svg><span class="t">Odhad</span><span class="r">Rekord<b class="tab">6 120 m</b></span></button>
+   </div>
+   <div class="chal">
+    <button class="btn sk" style="font-size:15px;padding:0 12px"><svg class="ico"><use href="#i-sw"/></svg>Vyzvat kamaráda</button>
+    <button class="btn sk" style="font-size:15px;padding:0 12px"><svg class="ico"><use href="#i-key"/></svg>Mám kód</button>
+   </div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<!-- 2 · vyšší, nebo nižší? – otázka -->
+<section class="shot">
+ <div class="cap"><b>02</b> Vyšší, nebo nižší? — otázka</div>
+ <div class="phone" id="b-hl">
+  <svg class="doodle" style="right:26px;top:330px;width:70px;height:110px"><use href="#jelly"/></svg>
+  <svg class="doodle" style="left:46px;top:452px;width:60px;height:30px;transform:scaleX(-1)"><use href="#fish"/></svg>
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr fx">
+   <div class="hud">
+    <div><span class="lab">Hloubka</span><span class="v tab">1 250<small>m</small></span></div>
+    <div class="r"><span class="lab">Kyslík</span>
+     <div class="bub" aria-label="Kyslík 2 ze 3"><svg class="ico"><use href="#bub"/></svg><svg class="ico"><use href="#bub"/></svg><svg class="ico" style="color:var(--faint)" viewBox="0 0 26 26"><use href="#bub"/><path d="M4 22 22 4" stroke="#e2654d" stroke-width="2.2"/></svg></div>
+     <div class="strk">série <b>2</b> · bonus za <b>3</b></div></div>
+   </div>
+   <svg class="timer" viewBox="0 0 370 18" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M2 9c40-3 80 2 122 0s84-3 124 0 80 2 120-1" stroke="#1f2b37" stroke-opacity=".22" stroke-width="2"/><path d="M2 9c40-3 80 2 122 0s84-3 112-.4" stroke="#e2654d" stroke-width="5"/><text x="368" y="17" text-anchor="end" font-family="Caveat Brush" font-size="0">.</text></svg>
+   <div><span class="tag sk tilt-l" data-f="#fbf6ea">Otázka 7 · <b>Střední ×1,5</b></span></div>
+   <h2 class="q">Kde žije víc lidí?</h2>
+   <div class="opts push">
+    <button class="opt sk tilt-s" data-f="#fbf6ea"><span class="n">Texas</span><svg class="ico" style="color:var(--pencil)"><use href="#i-arrow"/></svg></button>
+    <span class="or sk" data-shape="circle" data-f="#f3ebda">nebo</span>
+    <button class="opt sk tilt-r" data-f="#fbf6ea"><span class="n">Austrálie</span><svg class="ico" style="color:var(--pencil)"><use href="#i-arrow"/></svg></button>
+   </div>
+   <p class="hintl">Ťukni na správnou odpověď.</p>
+   <div style="height:16px"></div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<!-- 3 · vyšší, nebo nižší? – po odpovědi -->
+<section class="shot">
+ <div class="cap"><b>03</b> Vyšší, nebo nižší? — po odpovědi, zajímavost</div>
+ <div class="phone" id="b-hl2">
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr fx">
+   <div class="hud">
+    <div><span class="lab">Hloubka</span><span class="v tab">1 400<small>m</small></span></div>
+    <div class="r"><span class="lab">Kyslík</span>
+     <div class="bub"><svg class="ico"><use href="#bub"/></svg><svg class="ico"><use href="#bub"/></svg><svg class="ico" style="color:var(--faint)" viewBox="0 0 26 26"><use href="#bub"/><path d="M4 22 22 4" stroke="#e2654d" stroke-width="2.2"/></svg></div>
+     <div class="strk">série <b>3</b> · bonus za <b>2</b></div></div>
+   </div>
+   <svg class="timer" viewBox="0 0 370 18" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M2 9c40-3 80 2 122 0s84-3 124 0 80 2 120-1" stroke="#1f2b37" stroke-opacity=".22" stroke-width="2"/></svg>
+   <div class="verdict"><span class="w">Správně!</span><span class="p">Střední ×1,5<b class="tab">+150 m</b></span></div>
+   <div class="opts">
+    <div class="opt sk tilt-s" data-f="#fbf6ea" style="position:relative"><span class="n" style="position:relative">Texas<svg class="circ" data-circ style="left:-22px;top:-16px;width:150px;height:76px"></svg></span><span class="v tab">31 mil.<small>obyvatel</small></span></div>
+    <span class="or sk" data-shape="circle" data-f="#f3ebda">nebo</span>
+    <div class="opt dim sk tilt-r" data-f="#fbf6ea"><span class="n">Austrálie</span><span class="v tab">27 mil.<small>obyvatel</small></span></div>
+   </div>
+   <div class="note">
+    <span class="tape" style="left:50%;top:-11px;margin-left:-37px;transform:rotate(-3deg)"></span>
+    <div class="hd">Zajímavost</div>
+    <p>Texas má víc obyvatel než celý australský kontinent.</p>
+    <small>Zaokrouhleno, 2024</small>
+   </div>
+   <div class="nextl push"><span>další otázka</span><svg viewBox="0 0 150 20" style="width:150px;height:20px" fill="none" stroke="#1f2b37" stroke-width="1.8" stroke-linecap="round"><path d="M2 10c40-2 90-3 136 0M128 3l10 7-10 7"/></svg></div>
+   <div style="height:16px"></div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<!-- 4 · odhad – otázka -->
+<section class="shot">
+ <div class="cap"><b>04</b> Odhad — otázka s klávesnicí</div>
+ <div class="phone" id="b-est">
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr">
+   <div class="hud">
+    <div><span class="lab">Hloubka</span><span class="v tab">2 140<small>m</small></span></div>
+    <div class="r"><span class="lab">Otázka</span><span class="v" style="font-size:54px">3<small style="color:var(--pencil)">/ 10</small></span></div>
+   </div>
+   <svg class="timer" viewBox="0 0 370 18" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M2 9c40-3 80 2 122 0s84-3 124 0 80 2 120-1" stroke="#1f2b37" stroke-opacity=".22" stroke-width="2"/><path d="M2 9c40-3 80 2 122 0s84-3 124 0 40 1 40 0" stroke="#e2654d" stroke-width="5"/></svg>
+   <div><span class="tag sk tilt-l" data-f="#fbf6ea">Zvířata · <b>odpověz číslem</b></span></div>
+   <h2 class="q" style="font-size:48px">Kolik kilogramů průměrně váží emu?</h2>
+   <div class="field">
+    <div class="box sk tilt-s" data-f="#fffaf0"><span class="in tab">45<span class="cur"></span></span><span class="u">kg</span></div>
+    <button class="go sk" data-f="#e2654d" aria-label="Odeslat"><svg class="ico"><use href="#i-arrow"/></svg></button>
+   </div>
+   <div class="mults"><button class="sk tilt-r" data-f="#fbf6ea">tis.</button><button class="sk tilt-l" data-f="#fbf6ea">mil.</button><button class="sk tilt-r" data-f="#fbf6ea">mld.</button></div>
+  </div>
+  <div class="kb" aria-hidden="true"><div class="g">
+   <span>1</span><span>2<small>ABC</small></span><span>3<small>DEF</small></span><span>4<small>GHI</small></span><span>5<small>JKL</small></span><span>6<small>MNO</small></span><span>7<small>PQRS</small></span><span>8<small>TUV</small></span><span>9<small>WXYZ</small></span><span class="e">,</span><span>0</span><span class="e">⌫</span>
+  </div></div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<!-- 5 · výsledek běžné hry -->
+<section class="shot">
+ <div class="cap"><b>05</b> Výsledek běžné hry</div>
+ <div class="phone res" id="b-end">
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr fx">
+   <div class="pagehd"><span>Zápis č. 24</span><span>14. 12. 2026</span></div>
+   <svg viewBox="0 0 370 8" style="display:block;width:100%;height:8px" fill="none" stroke="#1f2b37" stroke-width="1.6" stroke-linecap="round"><path d="M1 4c60-2 120 1 184 0s126-2 184 1"/></svg>
+   <h2>Vyšší, nebo nižší?</h2>
+   <div style="position:relative">
+    <div class="bigd tab">3 450<small>m</small><svg class="ul" viewBox="0 0 300 20" preserveAspectRatio="none" fill="none" stroke="#e2654d" stroke-width="4" stroke-linecap="round"><path d="M4 10c60-6 140-8 290-2"/><path d="M30 17c60-4 140-4 220-2" stroke-width="2.4"/></svg></div>
+    <svg class="stamp" style="right:-12px;top:-2px;width:124px;height:124px;transform:rotate(-12deg)" viewBox="0 0 132 132" aria-label="Razítko: nový rekord">
+     <g filter="url(#stampf)" fill="none" stroke="#e2654d">
+      <circle cx="66" cy="66" r="60" stroke-width="3.4"/><circle cx="66" cy="66" r="52" stroke-width="1.4"/><circle cx="66" cy="66" r="31" stroke-width="1.4"/>
+      <defs><path id="sc1" d="M66 66m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
+      <text font-family="Atkinson Hyperlegible" font-weight="700" font-size="12.5" letter-spacing="3.2" fill="#e2654d" stroke="none"><textPath href="#sc1" startOffset="2%">NOVÝ REKORD ★ DEEPR ★ ZÁPIS 24 ★</textPath></text>
+      <text x="66" y="62" text-anchor="middle" font-family="Caveat Brush" font-size="24" fill="#e2654d" stroke="none">3 450</text>
+      <text x="66" y="80" text-anchor="middle" font-family="Atkinson Hyperlegible" font-weight="700" font-size="12" letter-spacing="2" fill="#e2654d" stroke="none">METRŮ</text>
+     </g>
+    </svg>
+   </div>
+   <p class="prev">Nový rekord · předchozí <b class="tab">2 900 m</b></p>
+   <div class="stats sk tilt-s" data-f="#fbf6ea">
+    <div><b class="tab">18</b><small>správně</small></div>
+    <div><b class="tab">86 %</b><small>úspěšnost</small></div>
+    <div><b class="tab">9</b><small>nejdelší série</small></div>
+   </div>
+   <div class="spark">
+    <div class="hd"><span>Hra č. 24 · průměr posledních 10 her <b style="color:var(--ink)">2 140 m</b></span></div>
+    <svg viewBox="0 0 370 70" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+     <path d="M2 68c120-1 240 1 366-1" stroke="#1f2b37" stroke-width="1.4" opacity=".5"/>
+     <path d="M2 38c60 0 300 1 366-.4" stroke="#1f2b37" stroke-width="1.2" stroke-dasharray="4 6" opacity=".45"/>
+     <path d="M6 48 L44 36 L82 55 L120 27 L158 42 L196 33 L234 52 L272 19 L310 39 L356 6" stroke="#1f2b37" stroke-width="2" filter="url(#inky)"/>
+     <g fill="#1f2b37"><circle cx="6" cy="48" r="2.6"/><circle cx="44" cy="36" r="2.6"/><circle cx="82" cy="55" r="2.6"/><circle cx="120" cy="27" r="2.6"/><circle cx="158" cy="42" r="2.6"/><circle cx="196" cy="33" r="2.6"/><circle cx="234" cy="52" r="2.6"/><circle cx="272" cy="19" r="2.6"/><circle cx="310" cy="39" r="2.6"/></g>
+     <circle cx="356" cy="6" r="6" fill="#e2654d"/>
+    </svg>
+   </div>
+   <div class="btns2 push">
+    <button class="btn p sk" data-f="#e2654d">Ponořit se znovu</button>
+    <button class="btn sk">Jiný režim</button>
+   </div>
+   <div style="height:12px"></div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<!-- 6 · výsledek denního ponoru -->
+<section class="shot">
+ <div class="cap"><b>06</b> Výsledek Denního ponoru (posouvá se)</div>
+ <div class="phone tall res" id="b-daily">
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr">
+   <div class="pagehd"><span>Denní ponor č. 12</span><span>14. 12. 2026</span></div>
+   <svg viewBox="0 0 370 8" style="display:block;width:100%;height:8px" fill="none" stroke="#1f2b37" stroke-width="1.6" stroke-linecap="round"><path d="M1 4c60-2 120 1 184 0s126-2 184 1"/></svg>
+   <div style="position:relative">
+    <div class="bigd tab" style="margin-top:26px">4 490<small>m</small><svg class="ul" viewBox="0 0 300 20" preserveAspectRatio="none" fill="none" stroke="#e2654d" stroke-width="4" stroke-linecap="round"><path d="M4 10c60-6 140-8 290-2"/></svg></div>
+    <svg class="stamp" style="right:-12px;top:6px;width:124px;height:124px;transform:rotate(10deg)" viewBox="0 0 132 132" aria-label="Razítko: hlouběji než 72 % hráčů">
+     <g filter="url(#stampf)" fill="none" stroke="#e2654d">
+      <circle cx="66" cy="66" r="60" stroke-width="3.4"/><circle cx="66" cy="66" r="52" stroke-width="1.4"/>
+      <defs><path id="sc2" d="M66 66m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
+      <text font-family="Atkinson Hyperlegible" font-weight="700" font-size="12" letter-spacing="3" fill="#e2654d" stroke="none"><textPath href="#sc2" startOffset="3%">HLOUBĚJI NEŽ ★ DENNÍ PONOR 12 ★</textPath></text>
+      <text x="66" y="76" text-anchor="middle" font-family="Caveat Brush" font-size="36" fill="#e2654d" stroke="none">72 %</text>
+     </g>
+    </svg>
+   </div>
+   <p class="pct">Hlouběji než 72 % hráčů<small>zatím</small></p>
+   <div class="streak"><svg viewBox="0 0 74 26" fill="none" stroke="#e2654d" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.6c.4 5.6.2 11 .4 16.6M10 4c-.2 5.8.2 11.4.2 17M16 4.4c.2 5.4.4 11.2 0 16.8M22 4.2c.4 5.8.2 11.4.4 17M1.6 18.4C9 13.6 17 9.8 25.4 6.6"/><path d="M38 4.2c.2 5.8.4 11.2 0 17M44.2 4.6c-.2 5.4 0 11 .4 16.4M50.4 4c.2 5.8 0 11.4.2 17.2"/></svg><b>8</b>dní v řadě</div>
+   <div class="avg sk tilt-s" data-f="#fbf6ea"><span>Průměr dne</span><b class="tab">2 960 m</b></div>
+
+   <div class="sec">
+    <div class="sh">Kamarádi <small>3 hráči</small></div>
+    <div class="fr"><span>1.</span><b style="font-weight:400">petr</b><em class="tab">4 610 m</em></div>
+    <div class="fr me"><span>2.</span><b>Ty</b><em class="tab" style="color:var(--acc)">4 490 m</em></div>
+    <div class="fr"><span>3.</span><b style="font-weight:400">jana.k</b><em class="tab">3 120 m</em></div>
+   </div>
+
+   <div class="sec">
+    <div class="sh">Otázky dne <small>od lehké po těžkou</small></div>
+    <div class="qi"><span class="no sk" data-shape="circle">1</span><span class="qq">Kolik kostí má dospělý člověk?</span><span class="pts tab">+1 000 m<small>Přesně!</small></span><span class="det">tip <b class="tab">200</b> · skutečnost <b class="tab">206 kostí</b> · blíž než 64 % hráčů</span></div>
+    <div class="qi"><span class="no sk" data-shape="circle">2</span><span class="qq">Kolik wattů má mikrovlnná trouba?</span><span class="pts tab">+930 m<small>Skoro!</small></span><span class="det">tip <b class="tab">900</b> · skutečnost <b class="tab">800 W</b> · blíž než 71 % hráčů</span></div>
+    <div class="qi"><span class="no sk" data-shape="circle">3</span><span class="qq">Kolik gramů váží jedna běžná jahoda?</span><span class="pts tab">+610 m<small class="m">Blízko</small></span><span class="det">tip <b class="tab">20</b> · skutečnost <b class="tab">12 g</b> · blíž než 38 % hráčů</span></div>
+    <div class="qi"><span class="no sk" data-shape="circle">4</span><span class="qq">Kolik kilogramů průměrně váží emu?</span><span class="pts tab">+680 m<small class="m">Blízko</small></span><span class="det">tip <b class="tab">60</b> · skutečnost <b class="tab">40 kg</b> · blíž než 55 % hráčů</span></div>
+    <div class="qi"><span class="no sk" data-shape="circle">5</span><span class="qq">Kolik kilokalorií má 100&nbsp;g máslových sušenek?</span><span class="pts tab">+870 m<small>Skoro!</small></span><span class="det">tip <b class="tab">400</b> · skutečnost <b class="tab">480 kcal</b> · blíž než 80 % hráčů</span></div>
+    <div class="qi"><span class="no sk" data-shape="circle">6</span><span class="qq">Kolik dní obvykle vydrží člověk bez vody?</span><span class="pts tab">+400 m<small class="m">Daleko</small></span><span class="det">tip <b class="tab">7</b> · skutečnost <b class="tab">3 dny</b> · blíž než 21 % hráčů</span></div>
+   </div>
+   <div style="margin-top:28px"><button class="btn sk" style="width:100%">Hlavní nabídka<svg class="ico"><use href="#i-arrow"/></svg></button></div>
+   <div style="height:24px"></div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<script>
+/* Ručně kreslené obrysy: ke každému .sk se dokreslí SVG s nepravidelným obdélníkem (nebo kroužkem, data-shape="circle").
+   Každá hrana je samostatný tah s mírným přetažením v rozích, kreslí se dvakrát (silnější a slabší čára) jako perem.
+   Náhoda je deterministická (seed z pořadí prvku), takže snímky vypadají pokaždé stejně. */
+(function(){
+ const NS="http://www.w3.org/2000/svg";
+ const rnd=s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
+ const f=n=>n.toFixed(1);
+ function edge(r,x1,y1,x2,y2,j){const J=()=>(r()-.5)*2*j,mx=(x1+x2)/2+J()*1.6,my=(y1+y2)/2+J()*1.6;
+  return`M${f(x1+J())} ${f(y1+J())}Q${f(mx)} ${f(my)} ${f(x2+J())} ${f(y2+J())}`}
+ function rect(r,w,h,j,o){return[edge(r,-o*.6,0,w+o,0,j),edge(r,w,-o*.4,w,h+o,j),edge(r,w+o*.5,h,-o,h,j),edge(r,0,h+o*.6,0,-o,j)].join("")}
+ function fill(r,w,h,j){const J=()=>(r()-.5)*2*j;return`M${f(J())} ${f(J())}Q${f(w/2)} ${f(J())} ${f(w+J())} ${f(J())}Q${f(w+J())} ${f(h/2)} ${f(w+J())} ${f(h+J())}Q${f(w/2)} ${f(h+J())} ${f(J())} ${f(h+J())}Q${f(J())} ${f(h/2)} ${f(J())} ${f(J())}Z`}
+ function ring(r,w,h,turns){const cx=w/2,cy=h/2,n=48,pts=[];let a0=r()*6.28;
+  for(let i=0;i<=n*turns;i++){const a=a0+i/n*6.283,k=1+(r()-.5)*.05+i/(n*turns)*.07;pts.push([cx+Math.cos(a)*w/2*k,cy+Math.sin(a)*h/2*k])}
+  return"M"+pts.map(p=>f(p[0])+" "+f(p[1])).join("L")}
+ document.fonts.ready.then(()=>{
+ let seed=11;
+ for(const el of document.querySelectorAll(".sk")){const r=rnd(seed+=97),w=el.offsetWidth,h=el.offsetHeight;
+  const s=document.createElementNS(NS,"svg");s.setAttribute("class","rough");s.setAttribute("width",w);s.setAttribute("height",h);s.setAttribute("aria-hidden","true");
+  const stroke=el.dataset.s||"#1f2b37",circle=el.dataset.shape==="circle",F=el.dataset.f;
+  const add=(d,a)=>{const p=document.createElementNS(NS,"path");p.setAttribute("d",d);for(const k in a)p.setAttribute(k,a[k]);s.appendChild(p)};
+  if(circle){if(F)add(ring(r,w,h,1),{fill:F});add(ring(r,w+4,h+2,1.12).replace(/^M/,"M"),{fill:"none",stroke,"stroke-width":1.8,"stroke-linecap":"round",transform:"translate(-2 -1)"})}
+  else{const j=Math.min(2.2,1+Math.min(w,h)/90);
+   if(F)add(fill(r,w,h,j*.8),{fill:F});
+   add(rect(r,w,h,j,4),{fill:"none",stroke,"stroke-width":2,"stroke-linecap":"round"});
+   add(rect(r,w,h,j*1.3,3),{fill:"none",stroke,"stroke-width":.9,"stroke-linecap":"round",opacity:.5})}
+  el.prepend(s)}
+ // kroužek kolem správné odpovědi (korálová, víc než jedna otáčka)
+ for(const s of document.querySelectorAll("svg[data-circ]")){const r=rnd(7),w=s.clientWidth||150,h=s.clientHeight||76;
+  const p=document.createElementNS(NS,"path");p.setAttribute("d",ring(r,w-8,h-8,1.2));p.setAttribute("transform","translate(4 4)");
+  p.setAttribute("fill","none");p.setAttribute("stroke","#e2654d");p.setAttribute("stroke-width","3");p.setAttribute("stroke-linecap","round");s.appendChild(p)}
+ document.body.classList.add("drawn")});
+})();
+</script>
+</body>
+</html>

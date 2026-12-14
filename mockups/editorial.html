@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Deepr – mockup A: Dokumentární / editorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300..700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Mockup A – Dokumentární / editorial. Statická ukázka, hra ho nenačítá.
+   Barvy: hluboká voda (ploché tóny podle hloubky), teplá bílá jako papír časopisu a jediný akcent – mosaz potápěčských přístrojů. */
+:root{
+ --ink:#ece5d8; --mute:rgba(236,229,216,.58); --faint:rgba(236,229,216,.34); --line:rgba(236,229,216,.16); --line2:rgba(236,229,216,.32);
+ --acc:#c9a46b; --acc-ink:#15110a; --bad:#b9877c;
+ --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+ --sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --surf:#16262b; --shallow:#0d1c21; --mid:#0a151a; --deep:#070e12;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050a0d;color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{padding:40px 16px 80px}
+@media (max-width:470px){body{padding:28px 0 60px}.intro,.cap{padding:0 20px}.phone{outline:0}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.tab{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+
+/* úvod stránky mockupu (mimo telefon) */
+.intro{max-width:430px;margin:0 auto 48px}
+.intro .k{font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.intro h1{font:400 44px/1.02 var(--serif);margin:14px 0 12px}
+.intro h1 i{font-style:italic}
+.intro p{font:400 15px/1.55 var(--sans);color:var(--mute)}
+.intro a{color:var(--ink)}
+
+/* telefon 430 × 932 (iPhone na výšku), safe-area nahoře 54 px a dole 34 px */
+.shot{max-width:430px;margin:0 auto 56px}
+.cap{display:flex;gap:12px;align-items:baseline;font:500 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+.cap b{color:var(--acc);font-weight:500}
+.phone{position:relative;width:430px;height:932px;overflow:hidden;background:var(--mid);outline:1px solid #1b2a30}
+.phone.tall{height:auto;min-height:932px}
+.sb{height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 40px;font:600 16px/1 var(--sans);position:relative;z-index:2}
+.sb svg{display:block}
+.hi{position:absolute;left:50%;bottom:8px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:rgba(236,229,216,.85);z-index:3}
+.scr{position:relative;z-index:1;padding:0 28px 34px}
+
+/* typografie */
+.kick{font:500 11px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.kick .n{color:var(--acc)}
+.rule{height:1px;background:var(--line)}
+.unit{font:400 .34em/1 var(--sans);letter-spacing:0;color:var(--mute);margin-left:.18em}
+
+/* tlačítka: obdélník bez zaoblení, plný akcent / jen linka / text */
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;padding:0 20px;font:500 16px/1 var(--sans);letter-spacing:.01em;border-radius:2px}
+.btn.p{background:var(--acc);color:var(--acc-ink)}
+.btn.o{box-shadow:inset 0 0 0 1px var(--line2)}
+.btn svg{width:22px;height:22px;flex:none}
+
+/* ---------- 1 úvod ---------- */
+.home{background:var(--mid)}
+.home .sky{position:absolute;left:0;right:0;top:0;height:351px;background:var(--surf)}
+.home .sea0{position:absolute;left:0;right:0;top:316px;height:150px;background:var(--shallow)}
+.topbar{display:flex;justify-content:space-between;align-items:center;height:44px;font:500 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.topbar .l{display:flex;gap:4px}
+.topbar .l span{padding:6px 7px;color:var(--faint)}
+.topbar .l span.on{color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+.topbar .acc{color:var(--mute)}
+.gear{width:44px;height:44px;display:grid;place-items:center;margin-right:-12px}
+.gear svg{width:22px;height:22px}
+.mast{padding:18px 0 0}
+.mast .issue{display:flex;justify-content:space-between;font:500 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.word{font:italic 400 136px/.8 var(--serif);letter-spacing:-.035em;margin:26px 0 0 -6px}
+.word i{font-style:italic;color:var(--acc)}
+.horizon{position:relative;height:84px;margin:0 -28px}
+.horizon svg{position:absolute;left:0;bottom:0;width:430px;height:84px}
+.surfl{position:absolute;right:28px;bottom:-22px;font:500 10px/1 var(--sans);letter-spacing:.14em;color:var(--faint)}
+.daily{padding:44px 0 34px}
+.daily .row1{display:flex;justify-content:space-between;align-items:baseline}
+.daily h2{font:400 44px/1 var(--serif);margin:14px 0 8px;letter-spacing:-.01em}
+.daily h2 em{font-style:italic;color:var(--acc)}
+.daily .meta{display:flex;gap:18px;font:400 14px/1.3 var(--sans);color:var(--mute);margin-bottom:20px}
+.daily .meta b{color:var(--ink);font-weight:500}
+.new{font:500 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);padding:5px 7px;box-shadow:inset 0 0 0 1px var(--acc)}
+.modes{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line2);border-bottom:1px solid var(--line)}
+.mode{display:block;text-align:left;padding:20px 0 22px;min-height:168px}
+.mode+.mode{padding-left:20px;border-left:1px solid var(--line)}
+.mode .t{font:400 27px/1.02 var(--serif);margin:12px 0 18px;display:block;min-height:56px}
+.mode .r{font:500 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:6px}
+.mode .v{font:300 26px/1 var(--sans);display:block}
+.mode .v small{font-size:13px;color:var(--mute);margin-left:3px}
+.chal{display:grid;grid-template-columns:1fr 1fr}
+.chal button{display:flex;align-items:center;gap:10px;height:64px;font:500 15px/1 var(--sans)}
+.chal button+button{padding-left:20px;border-left:1px solid var(--line)}
+.chal svg{width:18px;height:18px;color:var(--acc)}
+
+/* ---------- HUD a hra ---------- */
+.hud{display:flex;justify-content:space-between;align-items:flex-end;padding:6px 0 14px}
+.hud .d .kick{display:block;margin-bottom:6px}
+.hud .d .v{font:300 54px/.9 var(--sans);letter-spacing:-.02em}
+.hud .o{text-align:right}
+.o2{display:flex;gap:6px;justify-content:flex-end;margin:6px 0 8px}
+.o2 i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ink)}
+.o2 i.f{background:var(--ink)}
+.strk{font:400 13px/1 var(--sans);color:var(--mute)}
+.strk b{color:var(--ink);font-weight:500}
+.timer{position:relative;height:1px;background:var(--line);margin:0 0 30px}
+.timer i{position:absolute;left:0;top:-1px;height:3px;background:var(--acc)}
+.timer span{position:absolute;right:0;top:8px;font:500 10px/1 var(--sans);letter-spacing:.12em;color:var(--faint)}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.q{font:400 50px/1.02 var(--serif);letter-spacing:-.012em;margin-bottom:34px}
+.q em{font-style:italic}
+.opts{border-top:1px solid var(--line2)}
+.opt{display:grid;grid-template-columns:34px 1fr auto;align-items:center;width:100%;text-align:left;min-height:104px;border-bottom:1px solid var(--line2);padding:16px 0}
+.opt .k{font:500 11px/1 var(--sans);letter-spacing:.12em;color:var(--faint);align-self:start;padding-top:10px}
+.opt .n{font:400 36px/1.05 var(--serif)}
+.opt .val{font:300 22px/1 var(--sans);text-align:right}
+.opt .val small{display:block;font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-top:6px}
+.opt .ar{width:22px;height:22px;color:var(--faint)}
+.or{font:italic 400 22px/1 var(--serif);color:var(--faint);padding:12px 0 12px 34px;border-bottom:1px solid var(--line2)}
+.hintl{margin-top:20px;font:400 13px/1.4 var(--sans);color:var(--faint)}
+.opt.ok .n,.opt.ok .val{color:var(--ink)}
+.opt.ok .k{color:var(--acc)}
+.opt.ok{box-shadow:inset 3px 0 0 var(--acc);padding-left:14px;grid-template-columns:20px 1fr auto}
+.opt.dim .n,.opt.dim .val{color:var(--faint)}
+.verdict{display:flex;align-items:baseline;gap:14px;margin-bottom:26px}
+.verdict .w{font:italic 400 50px/1 var(--serif);color:var(--acc)}
+.verdict .p{font:400 14px/1.3 var(--sans);color:var(--mute)}
+.verdict .p b{color:var(--ink);font-weight:500}
+.quote{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.quote blockquote{font:italic 400 30px/1.12 var(--serif);text-indent:-.4em}
+.quote cite{display:block;margin-top:14px;font:normal 400 12px/1.4 var(--sans);color:var(--faint)}
+.next{display:flex;justify-content:space-between;align-items:center;margin-top:28px;font:500 13px/1 var(--sans);letter-spacing:.04em;color:var(--mute)}
+.next .bar{flex:1;height:1px;background:var(--line);margin:0 14px;position:relative}
+.next .bar i{position:absolute;left:0;top:0;height:1px;width:62%;background:var(--ink)}
+
+/* odhad */
+.field{display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-top:6px}
+.field .in{flex:1;font:300 64px/1 var(--sans);letter-spacing:-.02em}
+.field .in .cur{display:inline-block;width:2px;height:52px;background:var(--acc);margin-left:4px;vertical-align:-6px}
+.field .u{font:400 22px/1 var(--sans);color:var(--mute);padding-bottom:8px}
+.field .go{width:56px;height:56px;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink);border-radius:2px}
+.field .go svg{width:24px;height:24px}
+.mults{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border:1px solid var(--line2)}
+.mults button{height:50px;font:500 15px/1 var(--sans);color:var(--mute)}
+.mults button+button{border-left:1px solid var(--line2)}
+.mults button.on{background:var(--ink);color:var(--mid)}
+.preview{margin-top:16px;font:400 14px/1.4 var(--sans);color:var(--faint)}
+.kb{position:absolute;left:0;right:0;bottom:0;height:291px;background:#1b1f22;border-top:1px solid #2a3034;padding:10px 6px 0}
+.kb .g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.kb .g span{height:46px;border-radius:6px;background:#3a3f43;display:grid;place-items:center;font:400 24px/1 var(--sans);color:#f2f2f2}
+.kb .g span.e{background:none}
+.kb .g span small{display:block;font:600 9px/1 var(--sans);letter-spacing:.18em;color:#bfbfbf;margin-top:2px}
+
+/* výsledky */
+.res .kick{display:block}
+.res h2{font:400 40px/1 var(--serif);margin:12px 0 0}
+.bigd{font:200 132px/.86 var(--sans);letter-spacing:-.045em;margin:36px 0 0 -6px}
+.bigd .unit{font-size:.26em;font-weight:400;letter-spacing:0}
+.recl{display:flex;align-items:center;gap:12px;margin:22px 0 0;font:400 14px/1.3 var(--sans);color:var(--mute)}
+.recl b{font:italic 400 24px/1 var(--serif);color:var(--acc)}
+.recl:before{content:"";width:28px;height:1px;background:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:40px 0 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line)}
+.stats div{padding:18px 0 18px}
+.stats div+div{padding-left:16px;border-left:1px solid var(--line)}
+.stats b{display:block;font:300 34px/1 var(--sans);letter-spacing:-.01em}
+.stats small{display:block;margin-top:8px;font:500 10px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.hist{margin:18px 0 0;font:400 13px/1.5 var(--sans);color:var(--faint)}
+.spark{margin-top:26px}
+.spark .kick{margin-bottom:12px}
+.spark svg{display:block;width:100%;height:64px}
+.btns{display:grid;gap:10px;margin-top:34px}
+.btns2{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:34px}
+
+/* denní ponor */
+.pct{font:italic 400 30px/1.15 var(--serif);margin-top:22px}
+.pct em{font-style:normal;font-family:var(--sans);font-weight:400;font-size:13px;color:var(--faint);letter-spacing:.02em;margin-left:6px}
+.streak{display:flex;align-items:baseline;gap:10px;margin-top:16px;font:400 14px/1 var(--sans);color:var(--mute)}
+.streak b{font:300 22px/1 var(--sans);color:var(--ink)}
+.ticks{display:flex;gap:4px;margin-left:6px;align-self:center}
+.ticks i{width:4px;height:14px;background:var(--acc)}
+.ticks i.o{background:var(--line2)}
+.sec{margin-top:34px}
+.sec>.kick{display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.fr{display:grid;grid-template-columns:28px 1fr auto;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line);font:400 16px/1 var(--sans)}
+.fr span{color:var(--faint);font-size:13px}
+.fr em{font-style:normal}
+.fr.me b{font:italic 400 20px/1 var(--serif);color:var(--acc)}
+.fr.me em{color:var(--acc)}
+.avg{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);font:400 14px/1 var(--sans);color:var(--mute)}
+.avg b{font:300 22px/1 var(--sans);color:var(--ink)}
+.ql{counter-reset:q}
+.qi{display:grid;grid-template-columns:28px 1fr auto;column-gap:4px;padding:16px 0;border-bottom:1px solid var(--line)}
+.qi .no{font:500 11px/1 var(--sans);letter-spacing:.08em;color:var(--faint);padding-top:5px}
+.qi .qq{font:400 20px/1.15 var(--serif)}
+.qi .pts{font:400 15px/1 var(--sans);text-align:right;padding-top:4px;padding-left:10px}
+.qi .pts small{display:block;margin-top:6px;font:italic 400 15px/1 var(--serif);color:var(--acc)}
+.qi .pts small.m{color:var(--mute)}
+.qi .det{grid-column:2/4;margin-top:8px;font:400 13px/1.45 var(--sans);color:var(--mute)}
+.qi .det b{color:var(--ink);font-weight:500}
+.qi .det span{color:var(--faint)}
+
+.snow{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='215' height='233'%3E%3Cg fill='%23ece5d8'%3E%3Ccircle cx='12' cy='30' r='1' opacity='.35'/%3E%3Ccircle cx='70' cy='12' r='.8' opacity='.25'/%3E%3Ccircle cx='140' cy='64' r='1.2' opacity='.3'/%3E%3Ccircle cx='190' cy='22' r='.7' opacity='.2'/%3E%3Ccircle cx='38' cy='120' r='.8' opacity='.22'/%3E%3Ccircle cx='108' cy='150' r='1' opacity='.3'/%3E%3Ccircle cx='170' cy='190' r='.8' opacity='.25'/%3E%3Ccircle cx='60' cy='210' r='1.1' opacity='.28'/%3E%3Ccircle cx='200' cy='120' r='.9' opacity='.2'/%3E%3C/g%3E%3C/svg%3E")}
+.ruler{position:absolute;right:0;top:220px;bottom:40px;width:60px;z-index:0;pointer-events:none}
+.ruler:before{content:"";position:absolute;right:0;top:0;bottom:0;width:12px;background:repeating-linear-gradient(to bottom,rgba(236,229,216,.2) 0 1px,transparent 1px 24px)}
+.ruler span{position:absolute;right:18px;font:500 9px/1 var(--sans);letter-spacing:.08em;color:var(--faint);transform:translateY(-50%)}
+.ruler span.now{color:var(--acc)}
+.ruler span.now:after{content:"";position:absolute;right:-18px;top:50%;width:18px;height:1px;background:var(--acc)}
+.scr.fx{display:flex;flex-direction:column;min-height:878px}
+.push{margin-top:auto}
+</style>
+</head>
+<body>
+
+<header class="intro">
+ <div class="kick" style="color:var(--acc)">Deepr · mockup A</div>
+ <h1>Dokumentární, <i>editorial</i></h1>
+ <p>Přírodopisný dokument a prémiový časopis: velký serif Instrument Serif, čísla v groteskovém Inter Tight s tabulkovými číslicemi, tma, vzduch a tenké linky místo karet. Jediný akcent je tlumená mosaz potápěčských přístrojů. Žádné sklo, rozostření, gradienty ani emoji. <a href="./">← rozcestník</a> · <a href="paper.html">směr B</a></p>
+</header>
+
+<!-- SVG symboly sdílené obrazovkami -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="status" viewBox="0 0 78 14"><g fill="currentColor"><rect x="0" y="9" width="3" height="5" rx=".7"/><rect x="5" y="6" width="3" height="8" rx=".7"/><rect x="10" y="3" width="3" height="11" rx=".7"/><rect x="15" y="0" width="3" height="14" rx=".7"/><path d="M29 3.2a10 10 0 0 1 13 0l-1.5 1.6a7.8 7.8 0 0 0-10 0zM31.6 6a6.2 6.2 0 0 1 7.8 0l-1.5 1.6a4 4 0 0 0-4.8 0zM35.5 12.6l-2.2-2.3a3 3 0 0 1 4.4 0z"/><rect x="50" y="1" width="24" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="52" y="3" width="18" height="8" rx="2"/><path d="M75.5 5v4c.9-.3 1.5-1 1.5-2s-.6-1.7-1.5-2z" opacity=".45"/></g></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></symbol>
+</svg>
+
+<!-- 1 · úvod -->
+<section class="shot">
+ <div class="cap"><b>01</b> Úvodní obrazovka</div>
+ <div class="phone home" id="a-home">
+  <div class="sky"></div><div class="snow" style="top:351px"></div>
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr">
+   <div class="topbar">
+    <span class="acc">Přihlásit se</span>
+    <div class="l" role="radiogroup" aria-label="Jazyk"><span class="on">CS</span><span>EN</span><span>DE</span></div>
+    <button class="gear" aria-label="Nastavení"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11M18 7h3M3 17h3M10 17h11"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button>
+   </div>
+   <div class="mast">
+    <div class="issue"><span>Č. 12</span><span>Pondělí 14. prosince 2026</span></div>
+    <div class="word" aria-label="Deepr">deepr<i>.</i></div>
+   </div>
+   <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 430 84">
+     <!-- loď jako perokresba na hladině -->
+     <g fill="none" stroke="#ece5d8" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M268 62h96l-10 14h-78z"/>
+      <path d="M290 62V48h34l8 14"/><path d="M296 48v-8h18v8"/><path d="M300 54h8M314 54h8"/>
+      <path d="M342 62V20M342 24l18 6-18 6" stroke-width="1"/>
+      <path d="M352 58c3-5 9-6 12-2" stroke-width="1"/>
+     </g>
+     <path d="M0 76.5H430" stroke="#ece5d8" stroke-opacity=".5"/>
+     <path d="M30 80h26M88 81h14M200 80h40M392 81h18" stroke="#ece5d8" stroke-opacity=".25"/>
+    </svg>
+    <span class="surfl">0 M · HLADINA</span>
+   </div>
+   <section class="daily">
+    <div class="row1"><span class="kick"><span class="n">01</span> — Dnešní vydání</span><span class="new">Nový</span></div>
+    <h2>Denní ponor <em class="tab">č. 12</em></h2>
+    <div class="meta"><span>6 otázek · 1 pokus</span><span>Série <b class="tab">8</b> dní v řadě</span></div>
+    <button class="btn p"><span>Zahrát</span><svg><use href="#arrow"/></svg></button>
+   </section>
+   <div class="modes">
+    <button class="mode"><span class="kick"><span class="n">02</span> — Režim</span><span class="t">Vyšší, nebo nižší?</span><span class="r">Rekord</span><span class="v tab">4 350<small>m</small></span></button>
+    <button class="mode"><span class="kick"><span class="n">03</span> — Režim</span><span class="t">Odhad</span><span class="r">Rekord</span><span class="v tab">6 120<small>m</small></span></button>
+   </div>
+   <div class="chal">
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M4 20 18 6M15 4h5v5M20 20 6 6M4 9V4h5"/></svg>Vyzvat kamaráda</button>
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="10"/><path d="M7 12h.01M11 12h.01M15 12h.01" stroke-width="2.2" stroke-linecap="round"/></svg>Mám kód</button>
+   </div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<!-- 2 · vyšší, nebo nižší? – otázka -->
+<section class="shot">
+ <div class="cap"><b>02</b> Vyšší, nebo nižší? — otázka</div>
+ <div class="phone" id="a-hl" style="background:#0a171b">
+  <div class="snow"></div>
+  <div class="ruler" aria-hidden="true" style="top:330px;bottom:auto;height:226px"><span class="tab now" style="top:-2px">1 250</span><span class="tab" style="top:96px">1 350</span><span class="tab" style="top:192px">1 450</span></div>
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr fx">
+   <div class="hud">
+    <div class="d"><span class="kick">Hloubka</span><span class="v tab">1 250<span class="unit">m</span></span></div>
+    <div class="o"><span class="kick">Kyslík</span><div class="o2" aria-label="Kyslík 2 ze 3"><i class="f"></i><i class="f"></i><i></i></div><div class="strk">Série <b class="tab">2</b> · do bonusu <b class="tab">3</b></div></div>
+   </div>
+   <div class="timer"><i style="width:64%"></i><span class="tab">0:10</span></div>
+   <div class="qhead"><span class="kick"><span class="n">Otázka 7</span> — Střední · ×1,5 hloubky</span></div>
+   <h2 class="q">Kde žije víc&nbsp;lidí?</h2>
+   <div class="opts push">
+    <button class="opt"><span class="k">A</span><span class="n">Texas</span><svg class="ar"><use href="#arrow"/></svg></button>
+    <div class="or">nebo</div>
+    <button class="opt"><span class="k">B</span><span class="n">Austrálie</span><svg class="ar"><use href="#arrow"/></svg></button>
+   </div>
+   <p class="hintl">Ťukni na správnou odpověď. Na počítači šipky nebo 1 a 2.</p>
+   <div style="height:18px"></div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<!-- 3 · vyšší, nebo nižší? – po odpovědi -->
+<section class="shot">
+ <div class="cap"><b>03</b> Vyšší, nebo nižší? — po odpovědi, citace faktu</div>
+ <div class="phone" id="a-hl2" style="background:#0a171b">
+  <div class="snow"></div>
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr">
+   <div class="hud">
+    <div class="d"><span class="kick">Hloubka</span><span class="v tab">1 400<span class="unit">m</span></span></div>
+    <div class="o"><span class="kick">Kyslík</span><div class="o2"><i class="f"></i><i class="f"></i><i></i></div><div class="strk">Série <b class="tab">3</b> · do bonusu <b class="tab">2</b></div></div>
+   </div>
+   <div class="timer"><i style="width:64%;background:var(--line2)"></i><span>POZASTAVENO</span></div>
+   <div class="verdict"><span class="w">Správně.</span><span class="p">Střední ×1,5 · <b class="tab">+150 m</b></span></div>
+   <div class="opts">
+    <div class="opt ok"><span class="k">A</span><span class="n">Texas</span><span class="val tab">31&nbsp;mil.<small>obyvatel</small></span></div>
+    <div class="or">nebo</div>
+    <div class="opt dim"><span class="k">B</span><span class="n">Austrálie</span><span class="val tab">27&nbsp;mil.<small>obyvatel</small></span></div>
+   </div>
+   <figure class="quote">
+    <div class="kick" style="margin-bottom:14px"><span class="n">Zajímavost</span></div>
+    <blockquote>„Texas má víc obyvatel než celý australský kontinent.“</blockquote>
+    <cite>Zaokrouhleno, 2024</cite>
+   </figure>
+   <div class="next"><span>Další otázka</span><span class="bar"><i></i></span><span>ťukni</span></div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<!-- 4 · odhad – otázka -->
+<section class="shot">
+ <div class="cap"><b>04</b> Odhad — otázka s klávesnicí</div>
+ <div class="phone" id="a-est" style="background:#09141a">
+  <div class="snow"></div>
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr">
+   <div class="hud">
+    <div class="d"><span class="kick">Hloubka</span><span class="v tab">2 140<span class="unit">m</span></span></div>
+    <div class="o"><span class="kick">Otázka</span><div style="font:300 34px/1 var(--sans);margin-top:6px" class="tab">3<span style="color:var(--faint);font-size:18px"> / 10</span></div></div>
+   </div>
+   <div class="timer"><i style="width:78%"></i><span class="tab">0:23</span></div>
+   <div class="qhead"><span class="kick"><span class="n">Zvířata</span> — odpověz číslem</span></div>
+   <h2 class="q" style="font-size:44px;margin-bottom:30px">Kolik kilogramů průměrně váží <em>emu</em>?</h2>
+   <div class="field"><span class="in tab">45<span class="cur"></span></span><span class="u">kg</span><button class="go" aria-label="Odeslat"><svg><use href="#arrow"/></svg></button></div>
+   <div class="mults"><button>tis.</button><button>mil.</button><button>mld.</button></div>
+  </div>
+  <div class="kb" aria-hidden="true"><div class="g">
+   <span>1</span><span>2<small>ABC</small></span><span>3<small>DEF</small></span><span>4<small>GHI</small></span><span>5<small>JKL</small></span><span>6<small>MNO</small></span><span>7<small>PQRS</small></span><span>8<small>TUV</small></span><span>9<small>WXYZ</small></span><span class="e">,</span><span>0</span><span class="e">⌫</span>
+  </div></div>
+  <div class="hi" style="background:#f2f2f2"></div>
+ </div>
+</section>
+
+<!-- 5 · výsledek běžné hry -->
+<section class="shot">
+ <div class="cap"><b>05</b> Výsledek běžné hry</div>
+ <div class="phone res" id="a-end" style="background:var(--surf)">
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr fx">
+   <div style="height:26px"></div>
+   <span class="kick"><span class="n">Konec ponoru</span> — hra č. 24</span>
+   <h2>Vyšší, nebo nižší?</h2>
+   <div class="bigd tab">3 450<span class="unit">m</span></div>
+   <div class="recl"><b>Nový rekord</b><span class="tab">předchozí 2 900 m</span></div>
+   <div class="stats">
+    <div><b class="tab">18</b><small>správně</small></div>
+    <div><b class="tab">86 %</b><small>úspěšnost</small></div>
+    <div><b class="tab">9</b><small>nejdelší série</small></div>
+   </div>
+   <div class="spark">
+    <div class="kick">Posledních 10 her · průměr 2 140 m</div>
+    <svg viewBox="0 0 374 64" preserveAspectRatio="none" aria-hidden="true">
+     <path d="M0 63.5H374" stroke="rgba(236,229,216,.16)"/>
+     <path d="M0 26.7H374" stroke="rgba(236,229,216,.3)" stroke-dasharray="2 4"/>
+     <g fill="rgba(236,229,216,.38)"><rect x="0" y="40" width="26" height="24"/><rect x="38" y="30" width="26" height="34"/><rect x="76" y="46" width="26" height="18"/><rect x="114" y="22" width="26" height="42"/><rect x="152" y="35" width="26" height="29"/><rect x="190" y="28" width="26" height="36"/><rect x="228" y="44" width="26" height="20"/><rect x="266" y="16" width="26" height="48"/><rect x="304" y="33" width="26" height="31"/></g>
+     <rect x="342" y="0" width="32" height="64" fill="#c9a46b"/>
+    </svg>
+   </div>
+   <div class="btns2 push">
+    <button class="btn p"><span>Ponořit se znovu</span><svg><use href="#arrow"/></svg></button>
+    <button class="btn o"><span>Jiný režim</span></button>
+   </div>
+   <div style="height:10px"></div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+<!-- 6 · výsledek denního ponoru -->
+<section class="shot">
+ <div class="cap"><b>06</b> Výsledek Denního ponoru (posouvá se)</div>
+ <div class="phone tall res" id="a-daily" style="background:var(--surf)">
+  <div class="sb"><span>9:41</span><svg width="78" height="14"><use href="#status"/></svg></div>
+  <div class="scr">
+   <div style="height:26px"></div>
+   <span class="kick"><span class="n">Denní ponor č. 12</span> — 14. prosince 2026</span>
+   <div class="bigd tab" style="margin-top:26px">4 490<span class="unit">m</span></div>
+   <p class="pct">Hlouběji než 72 % hráčů<em>zatím</em></p>
+   <div class="streak"><b class="tab">8</b> dní v řadě<span class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></span></div>
+   <div class="avg" style="margin-top:28px;border-top:1px solid var(--line2)"><span>Průměr dne</span><b class="tab">2 960 m</b></div>
+
+   <div class="sec">
+    <div class="kick"><span><span class="n">I.</span> — Kamarádi</span><span>3 hráči</span></div>
+    <div class="fr"><span class="tab">1.</span><b style="font-weight:400">petr</b><em class="tab">4 610 m</em></div>
+    <div class="fr me"><span class="tab">2.</span><b>Ty</b><em class="tab">4 490 m</em></div>
+    <div class="fr"><span class="tab">3.</span><b style="font-weight:400">jana.k</b><em class="tab">3 120 m</em></div>
+   </div>
+
+   <div class="sec">
+    <div class="kick"><span><span class="n">II.</span> — Otázky dne</span><span>od lehké po těžkou</span></div>
+    <div class="qi"><span class="no tab">01</span><span class="qq">Kolik kostí má dospělý člověk?</span><span class="pts tab">+1 000<small>Přesně!</small></span><span class="det">tip <b class="tab">200</b> · skutečnost <b class="tab">206 kostí</b> <span>· blíž než 64 % hráčů</span></span></div>
+    <div class="qi"><span class="no tab">02</span><span class="qq">Kolik wattů má mikrovlnná trouba?</span><span class="pts tab">+930<small>Skoro!</small></span><span class="det">tip <b class="tab">900</b> · skutečnost <b class="tab">800 W</b> <span>· blíž než 71 % hráčů</span></span></div>
+    <div class="qi"><span class="no tab">03</span><span class="qq">Kolik gramů váží jedna běžná jahoda?</span><span class="pts tab">+610<small class="m">Blízko</small></span><span class="det">tip <b class="tab">20</b> · skutečnost <b class="tab">12 g</b> <span>· blíž než 38 % hráčů</span></span></div>
+    <div class="qi"><span class="no tab">04</span><span class="qq">Kolik kilogramů průměrně váží emu?</span><span class="pts tab">+680<small class="m">Blízko</small></span><span class="det">tip <b class="tab">60</b> · skutečnost <b class="tab">40 kg</b> <span>· blíž než 55 % hráčů</span></span></div>
+    <div class="qi"><span class="no tab">05</span><span class="qq">Kolik kilokalorií má 100&nbsp;g máslových sušenek?</span><span class="pts tab">+870<small>Skoro!</small></span><span class="det">tip <b class="tab">400</b> · skutečnost <b class="tab">480 kcal</b> <span>· blíž než 80 % hráčů</span></span></div>
+    <div class="qi"><span class="no tab">06</span><span class="qq">Kolik dní obvykle vydrží člověk bez vody?</span><span class="pts tab">+400<small class="m">Daleko</small></span><span class="det">tip <b class="tab">7</b> · skutečnost <b class="tab">3 dny</b> <span>· blíž než 21 % hráčů</span></span></div>
+   </div>
+   <div class="btns"><button class="btn o"><span>Hlavní nabídka</span><svg><use href="#arrow"/></svg></button></div>
+   <div style="height:20px"></div>
+  </div>
+  <div class="hi"></div>
+ </div>
+</section>
+
+</body>
+</html>

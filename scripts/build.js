@@ -39,6 +39,10 @@ html = html.replace(/(<script[^>]*\ssrc="|<link[^>]*\shref=")([^"/:][^":]*\.(?:j
 if (!hashed.length) throw new Error("build: v index.html nejsou žádné skripty");
 // ostatní statické soubory beze změny názvu (krátká cache, viz vercel.json)
 for (const f of ["icon.svg", "apple-touch-icon.png", "icon-512.png", "og-image.png", "manifest.webmanifest", "robots.txt", "admin"]) cpSync(join(root, f), join(out, f), { recursive: true });
+// mockupy vizuální identity (/mockups/) jen mimo produkci: preview deploy pull requestu a lokální build; do produkce se nedostanou
+// (snímky pro popis pull requestu v mockups/shots/ se nenasazují)
+if (process.env.VERCEL_ENV !== "production" && existsSync(join(root, "mockups")))
+  cpSync(join(root, "mockups"), join(out, "mockups"), { recursive: true, filter: (s) => !/[\\/]shots([\\/]|$)/.test(s) });
 
 // verze = hash výsledného obsahu: nové nasazení se stejnými soubory hráče zbytečně neobnoví
 const sha = (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7);
