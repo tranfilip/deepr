@@ -62,10 +62,9 @@
     paint();
   }
   // přepínač s reproduktorem (vpravo nahoře pod přepínačem jazyka, mimo kartu)
-  const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>';
-  const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  // ikony reproduktoru jsou ve společné sadě src/ikony.js (ic)
   let btn = null;
-  function paint() { if (!btn) return; btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", String(on)); const T = (k) => (typeof tt === "function" ? tt(k) : k); btn.setAttribute("aria-label", T(on ? "snd.on" : "snd.off")); btn.title = T(on ? "snd.onT" : "snd.offT"); }
+  function paint() { if (!btn) return; btn.innerHTML = ic(on ? "sndOn" : "sndOff"); btn.setAttribute("aria-pressed", String(on)); const T = (k) => (typeof tt === "function" ? tt(k) : k); btn.setAttribute("aria-label", T(on ? "snd.on" : "snd.off")); btn.title = T(on ? "snd.onT" : "snd.offT"); }
   function mount() {
     btn = document.createElement("button"); btn.type = "button"; btn.className = "sndb glass"; btn.id = "sndb";
     btn.addEventListener("click", () => set(!on)); document.body.appendChild(btn); paint();
