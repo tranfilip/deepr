@@ -11,27 +11,29 @@ function swap(html,after){clearTimeout(swap.t);
  // překreslení po změně jazyka: hned, bez animace a se zachovaným posunem
  if(swap.now){swap.t=0;const y=stage.scrollTop;card.classList.remove("out");card.innerHTML=html;CG.dirty=true;stage.scrollTop=y;after&&after();return}
  card.classList.add("out");swap.t=setTimeout(()=>{swap.t=0;stage.scrollTop=0;card.innerHTML=html;CG.dirty=true;card.classList.remove("out","in");void card.offsetWidth;card.classList.add("in");after&&after()},170)}
+// počet otázek Odhadu: běžná hra EST_N, Denní ponor DAILY.N
+const estN=()=>run&&run.dl?DAILY.N:EST_N;
 function o2(effect){const e=$("o2"),qc=(n,N)=>`<span class="qc">${Math.max(1,Math.min(n,N))}<small> / ${N}</small></span>`;
- if(run&&run.mode==="est"){e.classList.remove("low");e.innerHTML=qc(run.n,EST_N);return}
+ if(run&&run.mode==="est"){e.classList.remove("low");e.innerHTML=qc(run.n,estN());return}
  const n=run?run.o2:HL_O2;e.innerHTML=[...Array(HL_O2).keys()].map(i=>`<i class="${i>=n?"off":""}${effect&&effect.i===i?" "+effect.c:""}"></i>`).join("");e.classList.toggle("low",n===1);
  if(run&&run.mode==="hl"){const k=run.streak||0;e.insertAdjacentHTML("beforeend",`<span class="streak${k?"":" off"}${effect&&effect.hot?" hot":""}" aria-label="${esc(tt("hud.streak",{n:k}))}">${FLAME}<b>${k}</b><small class="snext" aria-hidden="true">${k%STREAK_N}/${STREAK_N}</small></span>`)}}
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
 function setDepth(m,slow){ease=slow?2600:1000;if(m>target){kick=1;const d=$("dm");d.classList.add("bump");setTimeout(()=>d.classList.remove("bump"),350)}target=m}
-/* úvodní obrazovka: výběr režimu (loď, moře i seskok jsou pro všechny režimy stejné) */
+/* úvodní obrazovka: název, karta Denního ponoru přes celou šířku (src/denni.js), dvě karty režimů, výzvy (loď, moře i seskok jsou pro všechny režimy stejné) */
 // obrazovky mimo hru (úvod, nastavení, účet, výzvy): kamera u lodi, HUD skrytý, žádná otázka ani časovač
-function menuBase(){run=null;document.body.classList.remove("chal","done");document.body.classList.add("menu");o2();setDepth(0,true);stage.classList.remove("play");card.onclick=null;stopT();clearTimeout(advT);advT=null}
+function menuBase(){run=null;document.body.classList.remove("chal","done","dlr");document.body.classList.add("menu");o2();setDepth(0,true);stage.classList.remove("play");card.onclick=null;stopT();clearTimeout(advT);advT=null}
 function home(){if(CHS)chStop(); // odchod z výzvy: konec pollingu, duchů a jazyka výzvy
  view=null;if(LANG!==SET.lang)setLang(SET.lang);chSetUrl("");menuBase();view=home;verMenu(); // kontrola nové verze (src/verze.js)
  const rec=b=>b?tt("home.rec",{m:fmt(b)}):tt("home.norec"),M=[["hl","#8ef0c6",ms.hl.best],["est","#63b6ff",ms.est.best]].map(([k,c,b])=>[k,c,tt("mode."+k),b]);
- swap(`<button class="gear" id="gear" type="button" aria-label="${tt("set.gear")}" title="${tt("set.gear")}">${SLIDERS}</button><h1>${tt("brand")}</h1><p class="lede">${tt("home.lede")}</p><div class="modes hm">${M.map(([k,c,t,b],i)=>modeTile(k,c,i,`<span class="mr${b?"":" no"}">${rec(b)}</span>`)).join("")}</div>
+ swap(`<button class="gear" id="gear" type="button" aria-label="${tt("set.gear")}" title="${tt("set.gear")}">${SLIDERS}</button><h1>${tt("brand")}</h1><div class="dlw" id="dlw">${dlCardHtml()}</div><div class="modes hm hmh">${M.map(([k,c,t,b],i)=>modeTile(k,c,i,`<span class="mr${b?"":" no"}">${rec(b)}</span>`)).join("")}</div>
  <div class="hch"><button class="btn g sm" id="chn" type="button">${SWORDS}${tt("ch.btn")}</button><button class="btn g sm" id="chk" type="button">${KEYI}${tt("ch.have")}</button></div>`,
-  ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings;$("chn").onclick=chNew;$("chk").onclick=()=>chCode("")})}
+  ()=>{for(const b of card.querySelectorAll(".mode"))b.onclick=()=>openMode(b.dataset.m);$("gear").onclick=settings;dlWire();$("chn").onclick=chNew;$("chk").onclick=()=>chCode("")})}
 // dva zkřížené meče (plná silueta): čepel se špičkou, záštita, rukojeť, kulatá hlavice; spodní meč má mezeru kolem horního (maska)
 const SWORDS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><defs><g id="dpr-sw"><path d="M12-2.4l2.1 3.8V17.2h-4.2V1.4z"/><rect x="8.7" y="17" width="6.6" height="2.3" rx="1.15"/><rect x="10.95" y="19" width="2.1" height="3.6"/><circle cx="12" cy="24.1" r="1.95"/></g><mask id="dpr-swm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><use href="#dpr-sw" transform="rotate(-45 12 12)" fill="#000" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/></mask></defs><g mask="url(#dpr-swm)"><use href="#dpr-sw" transform="rotate(45 12 12)"/></g><use href="#dpr-sw" transform="rotate(-45 12 12)"/></svg>';
 const KEYI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h.01M11 12h.01M15 12h.01"/></svg>';
 /* společný seskok z lodi pro všechny režimy. Karta se vytvoří hned při tapnutí a input dostane fokus v rámci
    tapnutí (jinak iOS neotevře klávesnici); do dopadu je karta skrytá třídou .stage.intro. */
-function launch(html,setup,first){view=null;document.body.classList.remove("menu","chal","done");target=0;o2();card.onclick=null;stopT();clearTimeout(advT);advT=null;busy=false;
+function launch(html,setup,first){view=null;document.body.classList.remove("menu","chal","done","dlr");target=0;o2();card.onclick=null;stopT();clearTimeout(advT);advT=null;busy=false;
  // poloha lodi a hladiny se změří ještě s úvodní kartou, pak se karta přepne do herního rozložení
  const done=()=>{document.removeEventListener("pointerdown",skip,true);stage.classList.remove("intro");card.classList.remove("in");void card.offsetWidth;card.classList.add("in");first()};
  if(RM){S.m="dive";S.co=0;S.dv=null;depth=0}else{beginRoll(done);stage.classList.add("intro")}
@@ -79,12 +81,12 @@ const MODE_ICON={hl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 // dlaždice režimu (úvod i výběr režimu výzvy): odznak s ikonou, název, volitelně rekord
 const modeTile=(k,c,i,x="")=>`<button class="mode" type="button" data-m="${k}" style="--c:${c};--i:${i}"><span class="mi" aria-hidden="true">${MODE_ICON[k]}</span><span class="mn">${tt("mode."+k)}</span>${x}</button>`;
 const SLIDERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
-const MODE_START={hl:c=>startHL(c),est:c=>startEst(c)}; // c = výzva {m, s: seed} (src/vyzva.js), jinak nic
+const MODE_START={hl:c=>startHL(c),est:c=>startEst(c),dl:()=>startDaily()}; // c = výzva {m, s: seed} (src/vyzva.js), jinak nic; dl = Denní ponor (src/denni.js)
 // návody: [název, barva, body, text tlačítka?]; čísla z konfigurace hry – texty ze slovníku v jazyce hry
-const HELPC={hl:"#8ef0c6",est:"#63b6ff"};
-const HELPP={hl:{s:STREAK_N,n:HL_O2},est:{n:EST_N}};
+const HELPC={hl:"#8ef0c6",est:"#63b6ff",dl:"#ffd36e"};
+const HELPP={hl:{s:STREAK_N,n:HL_O2},est:{n:EST_N},dl:{n:DAILY.N,t:EST_T}};
 const HELP=k=>[tt("mode."+k),HELPC[k],[1,2,3].map(i=>tt(`help.${k}.${i}`,k==="est"&&i===3?{n:EST_T}:HELPP[k]))];
-function openMode(k){if(SET.seen[k])MODE_START[k]();else helpCard(k)}
+function openMode(k){if(k==="dl"&&dlPlayed(dlToday())){dlResult(false);return}if(SET.seen[k])MODE_START[k]();else helpCard(k)}
 // tlačítko „Ponořit se“ spouští hru přímo v tapnutí → iOS otevře klávesnici (viz launch)
 function helpCard(k,back){view=()=>helpCard(k,back);const[ti,c,P,go]=HELP(k);
  swap(`<div class="help" style="--c:${c}"><div class="qn">${tt("help.head")}</div><h2>${ti}</h2><ol>${P.map((x,i)=>`<li style="--i:${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></li>`).join("")}</ol>

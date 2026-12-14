@@ -3,6 +3,7 @@
 // Redis: u:<jméno malými> = {n, ph (hash hesla), rh (hash záchranného kódu), ct, ss: {hash tokenu: platnost}},
 //        d:<jméno> = data synchronizace (api/sync.js), lf:<jméno> = neúspěšné pokusy, rl:* = limity podle IP.
 import { forgetUser } from "./challenge.js";
+import { forgetDaily } from "./_lib/daily.js";
 import {
   db, handler, send, fail, readJson, clientIp, sleep, limit, checkName, hashSecret, verifySecret, DUMMY_HASH,
   recoveryCode, normRecovery, addSession, sessionCookie, clearCookie, currentUser, parseUser,
@@ -75,7 +76,7 @@ export default handler(async (req, res) => {
     if (a === "password" && !passOk(b.pass)) fail(400, "pass.len");
     await guard(r, req);
     if (!(await verifySecret(String(b.old ?? "").slice(0, PASS_MAX), me.u.ph))) fail(401, "pass.wrong");
-    if (a === "delete") { await forgetUser(r, me.key); await r.del("u:" + me.key, "d:" + me.key, "lf:" + me.key, "vs:" + me.key); return send(res, 200, { ok: true }, { "Set-Cookie": clearCookie() }); }
+    if (a === "delete") { await forgetUser(r, me.key); await forgetDaily(r, me.key); await r.del("u:" + me.key, "d:" + me.key, "lf:" + me.key, "vs:" + me.key); return send(res, 200, { ok: true }, { "Set-Cookie": clearCookie() }); }
     me.u.ph = await hashSecret(b.pass);
     const keep = me.u.ss[me.th]; me.u.ss = { [me.th]: keep }; // ostatní zařízení se odhlásí
     await r.set("u:" + me.key, JSON.stringify(me.u));

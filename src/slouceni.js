@@ -1,8 +1,9 @@
 // Deepr – Synchronizace účtu: sloučení dat hráče z více zařízení (rekordy, počty her, poslední výsledky, paměť otázek,
-// jazyk, viděné návody). Stejný kód běží v prohlížeči (klasický skript, sdílí horní const) i na serveru
+// jazyk, viděné návody, historie Denního ponoru). Stejný kód běží v prohlížeči (klasický skript, sdílí horní const) i na serveru
 // (api/sync.js ho načte jako modul a vezme si globalThis.DEEPR_SYNC) – proto žádné import/export ani DOM.
 // Pravidla sloučení: rekord = maximum, počty her = součet přes zařízení (u každého zařízení maximum), výsledky = sjednocení
 // podle času, paměť otázek = sjednocení (u každého ID pozdější použití), jazyk = naposledy změněný. Nic se neztratí.
+// Denní ponor: dl = {h: {číslo hádanky: hloubka}} – sjednocení (série dní se z něj počítá, src/denni-pravidla.js).
 const SYNC=(()=>{
  const N=x=>{x=+x;return x>0&&isFinite(x)?x:0},I=x=>Math.min(1e12,Math.round(N(x)));
  const PL_KEEP=6000,LIM={il:20000,pl:9000,ql:10000},isKey=k=>typeof k==="string"&&k.length<=40&&/^[0-9a-z._]+$/.test(k),isDev=k=>typeof k==="string"&&/^[A-Za-z0-9_-]{6,32}$/.test(k);
@@ -14,16 +15,21 @@ const SYNC=(()=>{
  function side(s,map,round){s=obj(s)?s:{};const o={best:N(s.best)<=1e7?Math.round(N(s.best)):0,rb:cleanMap(s.rb,50,isDev),sc:cleanSc(s.sc),seq:I(s.seq),[round]:I(s[round]),[map]:cleanMap(s[map],LIM[map])};
   if(map==="il")o.pl=cleanMap(s.pl,LIM.pl);
   o.seq=Math.max(o.seq,maxOf(o[map]),o.pl?maxOf(o.pl):0);o[round]=Math.min(o[round],o.seq);return o}
+ // historie Denního ponoru: číslo hádanky → hloubka (0–6 000 m), nejvýš DL_KEEP nejnovějších
+ const DL_KEEP=400;
+ function cleanDl(x){const h={};if(obj(x)&&obj(x.h)){let e=Object.entries(x.h).filter(([k,v])=>/^[1-9]\d{0,5}$/.test(k)&&Number.isFinite(+v)&&+v>=0&&+v<=6000);
+  if(e.length>DL_KEEP){e.sort((a,b)=>b[0]-a[0]);e=e.slice(0,DL_KEEP)}for(const[k,v]of e)h[k]=Math.round(+v)}return{h}}
  // očištěná data (i od klienta – server nevěří ničemu, co přijde)
- function clean(d){d=obj(d)?d:{};const L=["cs","en","de"],seen={};if(obj(d.seen))for(const k of["hl","est"])if(d.seen[k])seen[k]=1;
-  return{v:1,hl:side(d.hl,"il","xc"),est:side(d.est,"ql","cyc"),lang:L.includes(d.lang)?d.lang:"",langT:I(d.langT),seen}}
+ function clean(d){d=obj(d)?d:{};const L=["cs","en","de"],seen={};if(obj(d.seen))for(const k of["hl","est","dl"])if(d.seen[k])seen[k]=1;
+  return{v:1,hl:side(d.hl,"il","xc"),est:side(d.est,"ql","cyc"),lang:L.includes(d.lang)?d.lang:"",langT:I(d.langT),seen,dl:cleanDl(d.dl)}}
  const mergeMap=(a,b)=>{const o=Object.assign({},a);for(const k in b)if(!(o[k]>=b[k]))o[k]=b[k];return o};
  const mergeSc=(a,b)=>{const m=new Map();for(const x of a.concat(b))m.set(x[0]+":"+x[1],x);return[...m.values()].sort((x,y)=>x[0]-y[0]).slice(-20)};
  function mergeSide(a,b,map,round){const o={best:Math.max(a.best,b.best),rb:mergeMap(a.rb,b.rb),sc:mergeSc(a.sc,b.sc),seq:Math.max(a.seq,b.seq),[round]:Math.max(a[round],b[round]),[map]:mergeMap(a[map],b[map])};
   if(map==="il"){o.pl=mergeMap(a.pl,b.pl);if(Object.keys(o.pl).length>PL_KEEP)o.pl=cleanMap(o.pl,PL_KEEP)}
   return o}
  function merge(a,b){a=clean(a);b=clean(b);const l=b.langT>a.langT?b:a;
-  return{v:1,hl:mergeSide(a.hl,b.hl,"il","xc"),est:mergeSide(a.est,b.est,"ql","cyc"),lang:l.lang||a.lang||b.lang,langT:l.langT,seen:Object.assign({},a.seen,b.seen)}}
+  const dh=Object.assign({},a.dl.h);for(const k in b.dl.h)if(!(dh[k]>=b.dl.h[k]))dh[k]=b.dl.h[k];
+  return{v:1,hl:mergeSide(a.hl,b.hl,"il","xc"),est:mergeSide(a.est,b.est,"ql","cyc"),lang:l.lang||a.lang||b.lang,langT:l.langT,seen:Object.assign({},a.seen,b.seen),dl:cleanDl({h:dh})}}
  // posun paměti zařízení za historii účtu při prvním propojení: odehrané otázky zařízení se berou jako nejnovější
  function shift(d,by){d=clean(d);for(const[k,map,round]of[["hl","il","xc"],["est","ql","cyc"]]){const n=I(by&&by[k]),s=d[k];if(!n||!s.seq)continue;
   for(const m of[map,"pl"])if(s[m])for(const id in s[m])s[m][id]+=n;s.seq+=n;if(s[round])s[round]+=n}return d}
