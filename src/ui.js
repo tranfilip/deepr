@@ -121,19 +121,43 @@ const pushScore=(o,m)=>{o.scores=(o.scores||[]).concat(Math.round(m)).slice(-20)
    o.ch = výzva, kterou hráč právě hrál (src/vyzva.js) → místo rekordu pořadí, živá tabulka výzvy a odveta */
 // view.end = výsledky: bezpečná chvíle pro obnovení na novou verzi (src/verze.js)
 function endCard(o){document.body.classList.add("done"); // po konci hry je HUD skrytý (styles.css), launch/menuBase ho vrátí
- if(!o.re){view=re=>endCard(Object.assign(o.mk(),{re}));view.end=1;verMenu()}const{m,prev,ch}=o,rec=!ch&&m>prev&&m>0,L=o.scores.slice(-10),avg=L.length>1?L.reduce((a,b)=>a+b,0)/L.length:0;
- const badge=ch?"":rec?`<div class="rec">${tt("end.newrec")}${prev>0?`<span>${tt("end.prev",{m:fmt(prev)})}</span>`:""}</div>`:prev>0?`<div class="recn">${tt("end.rec",{m:fmt(prev),})}</div>`:"";
- const chOn=ch&&CHS;
- swap(`<div class="end${ch?" chend":o.body?"":" roomy"}"><div class="qn">${esc(o.title)}</div><div class="big">${fmt(m)}</div>${chOn?`<div class="place" id="cpl">${chPlace()}</div>`:""}${badge}
+ if(!o.re){view=re=>endCard(Object.assign(o.mk(),{re}));view.end=1;verMenu()}const{m,prev,ch}=o,rec=!ch&&m>prev&&m>0;
+ const chOn=ch&&CHS,anim=!o.re&&!RM&&m>0; // napočítání hloubky jen při prvním zobrazení (ne po změně jazyka) a bez omezení pohybu
+ // běžná hra: vlevo hloubka (napočítá se od 0) a stav rekordu, vpravo hloubkoměr; průměr posledních her se neukazuje
+ const note=rec?`<div class="rec">${tt("end.newrec")}</div>${anim?`<div class="rbub" aria-hidden="true">${RBUB}</div>`:""}`
+  :prev>0?`<div class="recn">${m===prev?tt("end.tie"):tt("end.gap",{m:fmt(prev-m)})}</div>`:"";
+ const head=ch?`<div class="big">${fmt(m)}</div>${chOn?`<div class="place" id="cpl">${chPlace()}</div>`:""}`
+  :`<div class="ehead"><div class="ehm"><div class="big" id="bigm"><span class="bgv">${fmt(m)}</span><span class="bcn" aria-hidden="true">${fmt(anim?0:m)}</span></div>${note}</div>${depthGauge(m,prev,rec,anim)}</div>`;
+ swap(`<div class="end${ch?" chend":" solo"+(o.body?"":" roomy")}"><div class="qn">${esc(o.title)}</div>${head}
  ${chOn?chEndBody():""}
  <div class="stats">${o.stats.map(([k,v],i)=>`<div style="--i:${i}"><b>${v}</b><small>${k}</small></div>`).join("")}</div>${o.note||""}
- ${o.body}${ch?"":`<div class="hist">${tt("end.game",{n:nf(o.runs)})}${avg?tt("end.avg",{k:L.length,n:L.length,m:fmt(avg)}):""}</div>`}
+ ${o.body}${ch?"":`<div class="hist">${tt("end.game",{n:nf(o.runs)})}</div>`}
  ${ch?(chOn?chEndBtns():`<div class="row"><button class="btn" id="chm" type="button">${tt("ch.home")}</button></div>`)
   :`<div class="row erow"><button class="btn" id="nx" type="button">${tt("end.again")}</button><button class="btn g" id="md" type="button">${tt("end.other")}</button></div>`}</div>`,()=>{
   if(rec&&!o.re){burst("#ffd36e",70);buzz([30,50,30,50,90])}
   if(ch){if(chOn)chEndWire();else $("chm").onclick=home;return}
+  bigFit();if(anim)depthCount(card.querySelector("#bigm .bcn"),m,1000);
   $("nx").onclick=()=>o.again();$("md").onclick=home});
  if(!o.re)ascendLater()}
+// bubliny u nového rekordu (jen CSS animace transform/opacity, jednou; bez animací se neukážou)
+const RBUB=[[8,9,0],[18,6,.25],[30,11,.1],[44,7,.4],[57,9,.15],[70,6,.5],[82,10,.05],[92,7,.35]].map(([x,s,d])=>`<i style="--x:${x}%;--s:${s}px;--d:${d}s"></i>`).join("");
+// velké číslo hloubky: když se dlouhé číslo (např. „12 345 m“) nevejde vedle hloubkoměru, zmenší se písmo
+function bigFit(){const b=$("bigm");if(!b)return;b.style.fontSize="";const w=b.parentNode.clientWidth,g=b.querySelector(".bgv").offsetWidth;if(g>w)b.style.fontSize=Math.floor(parseFloat(getComputedStyle(b).fontSize)*w/g)+"px"}
+// napočítání čísla od 0 za dur ms (ease-out); šířku drží skrytá kopie konečné hodnoty (.bgv), takže text neposkakuje
+function depthCount(el,m,dur){if(!el)return;const t0=performance.now();
+ const f=t=>{if(!el.isConnected)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(k<1?Math.floor(m*e):m);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+// „hezký“ krok stupnice ≥ x: 1, 2, 2,5, 5 × 10^n
+const niceStep=x=>{const p=Math.pow(10,Math.floor(Math.log10(x)));for(const k of[1,2,2.5,5,10])if(k*p>=x)return k*p;return 10*p};
+/* hloubkoměr na koncové kartě: svislá linka (hladina nahoře), rysky po hezkém kroku, značka mé hloubky (napočítá se
+   spolu s číslem) a rekordu, u nového rekordu předchozí rekord; popisky se při blízkých hodnotách rozestoupí */
+function depthGauge(m,prev,rec,anim){const hi=Math.max(m,prev,1),st=niceStep(hi/4),top=Math.ceil(hi*1.08/st)*st,Y=v=>6+88*v/top;
+ let tk="";for(let v=0;v<=top+1e-9;v+=st/2)tk+=`<i class="tk${Math.round(v/st*2)%2?" s":""}" style="--y:${Y(v).toFixed(1)}%"></i>`;
+ const M=[{v:m,c:"me"+(rec?" nr":"")+(anim?" an":""),k:"end.g.you"}];if(prev>0)M.push({v:prev,c:rec?"pb old":"pb",k:rec?"end.g.prev":"end.g.best"});
+ for(const x of M)x.y=x.l=Y(x.v);
+ if(M.length>1){const[a,b]=M,G=30;if(Math.abs(a.l-b.l)<G){const mid=Math.min(88-G/2,Math.max(12+G/2,(a.l+b.l)/2)),dn=a.v>b.v||(a.v===b.v&&!rec);a.l=mid+(dn?G/2:-G/2);b.l=mid+(dn?-G/2:G/2)}}
+ for(const x of M)x.l=Math.min(88,Math.max(12,x.l));
+ const lab=M.map(x=>tt(x.k)+" "+fmt(x.v)).join(", ");
+ return`<div class="dg" role="img" aria-label="${esc(lab)}">${tk}${M.reverse().map(x=>`<div class="gm ${x.c}" style="--y:${x.y.toFixed(1)}%;--l:${x.l.toFixed(1)}%"><i></i><span><small>${tt(x.k)}</small><b>${fmt(x.v)}</b></span></div>`).join("")}</div>`}
 const pct=r=>r<2?tt("pct",{n:Math.max(5,Math.round((r-1)*100))}):`${fmtR(r)}×`;
 // sekundy navíc na přečtení dlouhého zadání: (délka textu − základ) / znaků za sekundu, nejvýš max
 const readT=(len,base,per,max)=>Math.min(max,Math.max(0,Math.round((len-base)/per)));

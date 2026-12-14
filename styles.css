@@ -129,6 +129,8 @@ body:has(.stage.intro) .hud{opacity:0}
 /* koncová karta na telefonu: kompaktnější, aby nad ní byla vidět loď s potápěčem */
 @media(max-width:560px){.end .big{font-size:clamp(44px,12.5vw,60px)}.end .place{margin-top:6px;font-size:15px}.end .row{margin-top:14px;flex-wrap:nowrap}.end .btn{padding:0 22px;min-height:48px;font-size:16px}}
 @media(max-width:360px){.end .btn{white-space:nowrap;padding:0 16px;font-size:15px}}
+/* „Ponořit se znovu“ / „Neu abtauchen“ se na 320 px nevejde na jeden řádek – radši dva řádky než useknutý text */
+@media(max-width:360px){.end .erow .btn{white-space:normal;line-height:1.15;padding:4px 10px}}
 /* ---------- výběr režimu: tři skleněné karty (bez vlastního backdrop-filter – rozmazání už dělá karta pod nimi) ---------- */
 .modes{display:grid;gap:10px;margin:22px 0 2px;text-align:left}
 .mode{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;width:100%;padding:14px 18px 14px 16px;border:0;border-radius:24px;font:inherit;color:var(--ink);cursor:pointer;text-align:left;
@@ -231,6 +233,40 @@ body:has(.stage.intro) .hud{opacity:0}
 .stats b{display:block;font-size:19px;font-weight:780;font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
 .stats small{display:block;font-size:11px;color:var(--mut);line-height:1.2;margin-top:2px}
 .hist{margin-top:10px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+/* ---------- koncová karta běžné hry (.end.solo): hloubka + hloubkoměr vedle sebe, lehké statistiky ---------- */
+.ehead{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,22px);margin-top:4px}
+.ehm{position:relative;flex:1 1 auto;min-width:0;max-width:300px}
+.end.solo .big{font-size:clamp(56px,13vw,84px);display:grid;justify-items:center;background:none;color:#fff;-webkit-background-clip:border-box;background-clip:border-box;white-space:nowrap}
+.solo .big>span{grid-area:1/1}.solo .big .bgv{visibility:hidden}
+.end.solo .rec{display:block;margin-top:8px;padding:0;border-radius:0;background:none;box-shadow:none;color:#ffd36e;font-size:19px;font-weight:800;letter-spacing:.005em;animation:pop .6s .25s both}
+.end.solo .recn{margin-top:8px;font-size:14px;color:var(--mut);text-wrap:balance}
+/* bubliny nového rekordu: stoupají zpod čísla a zmizí (jen transform a opacity); bez animací zůstanou neviditelné */
+.rbub{position:absolute;inset:0;pointer-events:none}
+.rbub i{position:absolute;left:var(--x);bottom:4px;width:var(--s);height:var(--s);border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,236,190,.85);opacity:0;animation:rbub 1.7s cubic-bezier(.3,.6,.4,1) var(--d) both}
+@keyframes rbub{0%{opacity:0;transform:translateY(0) scale(.4)}15%{opacity:.9}100%{opacity:0;transform:translateY(-88px) scale(1.1)}}
+/* hloubkoměr: hladina nahoře, rysky, značka mé hloubky (bílá) a rekordu (zlatá) s popisky */
+.dg{position:relative;flex:none;width:98px;height:124px;text-align:left;contain:layout}
+.dg::before{content:"";position:absolute;left:7px;top:6%;bottom:6%;width:2px;margin-left:-1px;border-radius:1px;background:rgba(255,255,255,.32)}
+.dg .tk{position:absolute;left:2px;top:var(--y);width:10px;height:1.5px;margin-top:-.75px;background:rgba(255,255,255,.42)}.dg .tk.s{left:4px;width:6px;opacity:.6}
+.gm i{position:absolute;left:7px;top:var(--y);width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px rgba(8,34,66,.7)}
+.gm span{position:absolute;left:20px;top:var(--l);transform:translateY(-50%);white-space:nowrap;line-height:1.12}
+.gm small{display:block;font-size:11px;color:var(--mut)}.gm b{display:block;font-size:13.5px;font-weight:760;font-variant-numeric:tabular-nums}
+.gm.pb i{border-radius:2px;transform:rotate(45deg) scale(.86);background:#ffd36e}.gm.pb b{color:#ffe7a3}
+.gm.pb.old i{background:rgba(240,250,255,.7)}.gm.pb.old b{color:var(--mut)}
+.gm.nr i{background:#ffd36e}.gm.nr b{color:#ffd36e}
+.gm.an i{animation:gdn 1s cubic-bezier(.33,1,.68,1) both}.gm.an span{animation:gdl 1s cubic-bezier(.33,1,.68,1) both}
+@keyframes gdn{from{top:6%}}@keyframes gdl{0%,70%{opacity:0}}
+/* statistiky bez rámečků, jen tenké oddělovače */
+.solo .stats{gap:0;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.solo .stats div{background:none;box-shadow:none;border-radius:0;padding:2px 4px;animation:fade .45s both;animation-delay:calc(.25s + var(--i)*.06s)}
+.solo .stats div+div{border-left:1px solid rgba(255,255,255,.12)}
+.end.solo.roomy .big{font-size:clamp(56px,13vw,84px)}.end.solo.roomy .rec,.end.solo.roomy .recn{margin-top:10px}
+.end.solo.roomy .stats{margin-top:22px;padding-top:16px;gap:0}.end.solo.roomy .stats div{padding:2px 4px;border-radius:0}
+@media(max-width:560px){.end.solo .big,.end.solo.roomy .big{font-size:clamp(42px,13.5vw,58px)}.solo .ehead{margin-top:2px}.end.solo .rec{font-size:17px;margin-top:6px}.end.solo .recn{margin-top:6px;font-size:13.5px}.dg{width:92px;height:112px}
+ .solo .stats{margin-top:12px;padding-top:10px}.end.solo.roomy .stats{margin-top:16px;padding-top:12px}.end.solo.roomy .stats div{padding:2px 3px}}
+/* odhad (bez .roomy) má pod tím seznam otázek: nižší hloubkoměr a seznam, ať karta nezakryje loď */
+@media(max-width:560px){.end.solo:not(.roomy) .dg{height:96px}.end.solo:not(.roomy) .elist{max-height:27vh}.end.solo:not(.roomy) .stats{margin-top:10px;padding-top:8px}}
+@media(max-width:360px){.dg{width:84px}.gm b{font-size:12.5px}}
 .gauge{position:relative;height:8px;margin:14px 6px 22px;border-radius:8px;background:linear-gradient(90deg,#ff9a8b40 0 33.3%,#c9a8ff55 33.3% 45%,#63b6ff70 45% 48.4%,#8ef0c6b0 48.4% 51.6%,#63b6ff70 51.6% 55%,#c9a8ff55 55% 66.7%,#ff9a8b40 66.7%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);animation:fade .4s .2s both}
 .gauge::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:#fff}
 .gauge span{position:absolute;top:13px;font-size:11px;color:var(--mut);white-space:nowrap}.gauge span:nth-child(1){left:0}.gauge span:nth-child(2){left:50%;transform:translateX(-50%)}.gauge span:nth-child(3){right:0}
