@@ -27,10 +27,8 @@ const ICONS={
  code:i=>`<defs><mask id="icm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g transform="translate(13.4 13.2) rotate(-26)"><rect x="-4.8" y="-6.8" width="9.6" height="14" rx="3.6" fill="#000" stroke="#000" stroke-width="5"/></g></mask></defs>`+
   `<g transform="translate(13.4 13.2) rotate(-26)"><rect x="-4.8" y="-6.8" width="9.6" height="14" rx="3.6"/><circle cx="0" cy="-3.3" r="1.8"/><path d="M-2 1.4h4M-2 4.2h2.4"/></g>`+
   `<circle cx="7.85" cy="9.05" r="4.2" mask="url(#icm${i})"/>`,
- // Nastavení: ozubené kolo – 8 zubů, otvor uprostřed (v 24 px čitelnější než kormidlo, viz helm)
+ // Nastavení: ozubené kolo – 8 zubů, otvor uprostřed 
  set:()=>'<path d="M10.08 4.85L10.44 2.12A10 10 0 0 1 13.56 2.12L13.92 4.85A7.4 7.4 0 0 1 15.7 5.59L17.88 3.91A10 10 0 0 1 20.09 6.12L18.41 8.3A7.4 7.4 0 0 1 19.15 10.08L21.88 10.44A10 10 0 0 1 21.88 13.56L19.15 13.92A7.4 7.4 0 0 1 18.41 15.7L20.09 17.88A10 10 0 0 1 17.88 20.09L15.7 18.41A7.4 7.4 0 0 1 13.92 19.15L13.56 21.88A10 10 0 0 1 10.44 21.88L10.08 19.15A7.4 7.4 0 0 1 8.3 18.41L6.12 20.09A10 10 0 0 1 3.91 17.88L5.59 15.7A7.4 7.4 0 0 1 4.85 13.92L2.12 13.56A10 10 0 0 1 2.12 10.44L4.85 10.08A7.4 7.4 0 0 1 5.59 8.3L3.91 6.12A10 10 0 0 1 6.12 3.91L8.3 5.59A7.4 7.4 0 0 1 10.08 4.85Z"/><circle cx="12" cy="12" r="3"/>',
- // alternativa k nastavení (nepoužitá): lodní kormidlo – silný věnec, 6 loukotí s držadly za věncem, plný náboj
- helm:()=>'<circle cx="12" cy="12" r="6.6" stroke-width="2.4"/><path d="M12 9.7V3M13.99 10.85L19.79 7.5M13.99 13.15L19.79 16.5M12 14.3V21M10.01 13.15L4.21 16.5M10.01 10.85L4.21 7.5"/><path d="M12 3V1.7M19.79 7.5L20.92 6.85M19.79 16.5L20.92 17.15M12 21V22.3M4.21 16.5L3.08 17.15M4.21 7.5L3.08 6.85" stroke-width="3.4"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>',
  // Účet: hlava potápěče jako běžná ikona uživatele – hlava a ramena, přes oči plný zorník masky se zářezem na nos
  // (obrys hlavy je kolem něj přerušený maskou), pásek vystupuje po stranách, vpravo šnorchl do úst
  acc:i=>`<defs><mask id="icm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="${IC_LENS}" fill="#000" stroke="#000" stroke-width="3.4"/></mask></defs>`+
