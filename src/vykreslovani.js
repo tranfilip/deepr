@@ -3,6 +3,8 @@
 // (loď, seskok, výstup), hlavní smyčka draw a jiskry burst; omezení pohybu a vibrace. Živočichové jsou v src/zvirata.js,
 // potápěč a duchové v src/potapec.js (smyčku draw spouští až jeho konec).
 // Skripty se načítají v pořadí z index.html a sdílejí horní const/let/function (klasické skripty, bez build kroku).
+// písmo textů na plátně (nápis na lodi, popisky hloubky, cedulky duchů) = písmo rozhraní ze styles.css
+const UIF='"Space Grotesk",-apple-system,system-ui,sans-serif';
 /* ---------- klávesnice a sklo ---------- */
 const stage=$("stage"),hud=$("hud"),vv=window.visualViewport;let vTop=0,vH=innerHeight,SAT=0;
 /* edge-to-edge: scéna se kreslí přes celou plochu displeje (100lvh – i pod status bar, Dynamic Island a průhlednou lištu Safari);
@@ -308,7 +310,7 @@ function boatBody(L){const H1=L*.16,G=boatG(L),lw=Math.min(1,L/234);
  cx.lineWidth=1.2*lw;cx.beginPath();for(let x=-.24;x<.33;x+=.12){cx.moveTo(L*x,-H1);cx.lineTo(L*x,-H1-L*.07)}cx.stroke();
  cx.strokeStyle="#ff6a3d";cx.lineWidth=L*.012;cx.beginPath();cx.arc(-L*.3,-H1-L*.035,L*.026,0,7);cx.stroke();cx.strokeStyle="#fff";cx.beginPath();for(let a=0;a<4;a++){cx.moveTo(-L*.3+Math.cos(a*1.57)*L*.026,-H1-L*.035+Math.sin(a*1.57)*L*.026);cx.arc(-L*.3,-H1-L*.035,L*.026,a*1.57,a*1.57+.45)}cx.stroke();
  cx.strokeStyle="#9fb0bd";cx.lineWidth=1.2*lw;cx.beginPath();cx.moveTo(L*.05,-H1-L*.185);cx.lineTo(L*.02,-H1-L*.42);cx.stroke();cx.fillStyle="#f4f8fb";cx.beginPath();cx.ellipse(L*.17,-H1-L*.198,L*.025,L*.014,0,Math.PI,0);cx.fill();
- cx.fillStyle="rgba(30,55,80,.85)";cx.font=`800 ${Math.max(7,L*.042)}px -apple-system,Inter,sans-serif`;cx.textBaseline="middle";cx.fillText(BOATNAME,-L*.33,-H1*.72);
+ cx.fillStyle="rgba(30,55,80,.85)";cx.font=`700 ${Math.max(7,L*.042)}px ${UIF}`;cx.textBaseline="middle";cx.fillText(BOATNAME,-L*.33,-H1*.72);
  // žebřík na zádi (po něm potápěč vyleze zpátky)
  cx.strokeStyle="#b9c7d1";cx.lineWidth=1.8*lw;cx.beginPath();cx.moveTo(-L*.47,-H1-L*.025);cx.quadraticCurveTo(-L*.53,-H1-L*.03,-L*.53,-H1+L*.01);cx.lineTo(-L*.53,L*.07);cx.stroke();
  cx.lineWidth=1.4*lw;cx.beginPath();for(let y=-H1+L*.03;y<L*.07;y+=L*.03){cx.moveTo(-L*.53,y);cx.lineTo(-L*.555,y)}cx.stroke();
@@ -467,8 +469,9 @@ function hiBegin(on,sY,t){if(!on){if(HI.on){HI.on=false;hiShow(HC,0);hiShow(HW,0
    je stránka oddálená (< 1), nejvýš 3. Plátna, sprite lodi (klíč BSP.k) i potápěč (HDC) se kreslí v tomto měřítku a při jeho změně
    (otočení, změna velikosti, jiný displej, oddálení stránky) se samy přestaví – hiBegin ho čte v každém snímku. */
 function hiDpr(){const s=vv&&vv.scale>0&&vv.scale<1?vv.scale:1;return Math.min(3,Math.round((devicePixelRatio||1)*s*1000)/1000)}
-// nápis na lodi: po načtení písem se sprite lodi jednou přestaví (kdyby se nejdřív nakreslil náhradním písmem)
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{BSP.k="";HI.fk++}).catch(()=>{});
+// nápis na lodi a cedulky duchů: po načtení písma se sprity jednou přestaví (kdyby se nejdřív nakreslily náhradním písmem);
+// fonts.load si řez vyžádá, i kdyby ho stránka ještě nezačala stahovat, fonts.ready počká na všechna písma stránky
+if(document.fonts&&document.fonts.ready)Promise.all([document.fonts.load('700 12px "Space Grotesk"').catch(()=>{}),document.fonts.ready]).then(()=>{BSP.k="";HI.fk++;if(typeof GTAG!=="undefined")GTAG.clear()}).catch(()=>{});
 // kreslení na ostrou vrstvu stejným kódem jako na hlavní plátno (cx, DPR a posun vrstvy BX/BY se dočasně přepnou)
 function onHi(c,X,Y,fn){const c0=cx,d0=DPR,bx=BX,by=BY;cx=c;DPR=HI.d;BX=X;BY=Y;try{fn()}finally{cx=c0;DPR=d0;BX=bx;BY=by}}
 const hiMove=(X,Y)=>{const tf=`translate3d(${X}px,${Y}px,0)`;if(tf!==HI.tf){HI.tf=tf;HC.style.transform=tf}};
@@ -590,7 +593,7 @@ function draw(t){const dt=Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;la
  snowLayer(SNOW[0],t,dt,wdy,sY,0);
  if(!lite)godRays(t,sY);
  scenery(t,yOf,sY); // útes, stěny, vraky, průduchy, dno a příkop (za živočichy)
- cx.font="600 11px -apple-system,Inter,sans-serif";cx.textBaseline="middle";
+ cx.font="500 11px "+UIF;cx.textBaseline="middle";
  for(let m=Math.max(500,Math.floor((depth-500)/500)*500);m<depth+900;m+=500){const y=yOf(m);if(y<0||y>H)continue;cx.strokeStyle="rgba(255,255,255,.12)";cx.setLineDash([3,6]);cx.beginPath();cx.moveTo(0,y);cx.lineTo(W*.22,y);cx.stroke();cx.setLineDash([]);cx.fillStyle="rgba(255,255,255,.35)";cx.fillText(mLabel(m),10,y-9)}
  const deep=Math.min(1,Math.max(0,(depth-600)/1800));
  // noc (src/obloha.js): pod hladinou tma a čelovka už od hladiny (camU = jak moc je kamera pod vodou), víc bioluminiscence
