@@ -55,7 +55,8 @@ const step = async (n, f) => { PH.push(n); await phase(n); await f(); };
 const vis = (s, t = 15000) => p.waitForSelector(s, { state: "visible", timeout: t });
 
 await step("load", async () => { await p.goto(URL0); await vis(".stage:not(.intro) #chn", 30000); await sleep(1500); });
-await step("úvod", () => sleep(5000));
+// úvod 12 s (PERF_HOME ms): adaptivní kvalita se mezitím ustálí (v pomalém headless klesne), další fáze se pak srovnávají při stejném Q
+await step("úvod", () => sleep(+(process.env.PERF_HOME || 12000)));
 // --- Vyšší, nebo nižší?
 await step("úvod → seskok (HL)", async () => { await p.click('.mode[data-m="hl"]'); await vis("#hgo"); await sleep(300); await p.click("#hgo"); await sleep(3600); });
 await step("hra HL", async () => {

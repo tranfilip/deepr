@@ -86,7 +86,8 @@ function snowLayer(L,t,dt,dy,sY,deep){const n=Math.ceil(L.P.length*qlerp(QF)),k=
    čáry), CF snímků periodických v čase; generuje se po jednom snímku za frame, pak se jen vyplňuje vzorkem (createPattern) ---------- */
 const CT=128,CF=16,CAU=[],CAUP=[],CX0=cx;let cauN=0;
 const CPTS=(()=>{let s=11;const r=()=>((s=(s*16807)%2147483647)/2147483647),p=[];for(let i=0;i<20;i++)p.push([r()*CT,r()*CT,4+r()*6,r()*6.283,r()<.5?1:-1]);return p})();
-// jeden snímek se počítá po 16 řádcích v několika po sobě jdoucích snímcích hry (žádný záškub po startu); zvlnění souřadnic
+// jeden snímek se počítá po 16 řádcích v několika po sobě jdoucích snímcích hry (žádný záškub po startu) – na palubě v rámci
+// předehřátí (jen ve snímku s rezervou), pod hladinou v každém snímku, dokud nejsou hotové; zvlnění souřadnic
 // závisí jen na řádku / sloupci, takže stačí 2 × 128 sinů na snímek
 let cauJob=null;
 function cauGen(){if(cauN>=CF)return;
@@ -651,8 +652,10 @@ function draw(t){const dt=draw.rs?(draw.rs=0,16):Math.min(t-lastT,50)||16,t0=per
  const dr=Math.round(depth);if(dr!==hudD){hudD=dr;dmEl.textContent=fmt(dr)}
  edgeTint(t,sY,dD);
  // předehřátí spritů (ryby, krajina mělčiny, duchové soupeřů): nejvýš jeden kus za snímek, ne během seskoku a výstupu
- // a jen ve snímku, který má rezervu (kreslení do 6 ms; aspoň jednou za sekundu, ať pomalé zařízení předehřátí nevynechá úplně)
- if((S.m==="deck"||S.m==="dive")&&t>2500&&(performance.now()-t0<6||t-WARM.t>1000)){WARM.t=t;warmStep()}
+ // a jen ve snímku, který má rezervu (zařízení stíhá – průměr snímku pod 20 ms – a kreslení trvalo do 6 ms); jinak nejvýš
+// jednou za 250 ms, ať pomalé zařízení nezatíží, ale předehřátí úplně nevynechá
+ // Na palubě se tak napřed dopočítají i snímky kaustik (cauGen), které by jinak běžely až v prvních sekundách ponoru.
+ if((S.m==="deck"||S.m==="dive")&&t>2500&&(frameAvg<20&&performance.now()-t0<6||t-WARM.t>250)){WARM.t=t;if(!WARMQ.length&&S.m==="deck"&&cauN<CF)cauGen();else warmStep()}
  if(FPS)fpsMeter(t,performance.now()-t0);
  requestAnimationFrame(draw)}
 const FPS=/[?&]fps\b/.test(location.search);let fpsEl=null,fpsN=0,fpsT0=0,fpsMax=0,fpsJs=0;
