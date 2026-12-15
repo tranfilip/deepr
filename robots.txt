@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api
+Disallow: /lab
 
 Sitemap: https://playdeepr.app/sitemap.xml

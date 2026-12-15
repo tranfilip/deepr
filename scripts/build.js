@@ -39,6 +39,26 @@ html = html.replace(/(<script[^>]*\ssrc="|<link[^>]*\shref=")([^"/:][^":]*\.(?:j
 if (!hashed.length) throw new Error("build: v index.html nejsou žádné skripty");
 // ostatní statické soubory beze změny názvu (krátká cache, viz vercel.json)
 for (const f of ["icon.svg", "apple-touch-icon.png", "icon-512.png", "og-image.png", "manifest.webmanifest", "robots.txt", "admin", "fonts"]) cpSync(join(root, f), join(out, f), { recursive: true });
+// public/ = soubory v kořeni webu (např. /fish/shad.png), stejně jako v npm run dev
+if (existsSync(join(root, "public"))) cpSync(join(root, "public"), out, { recursive: true });
+
+// laboratoř /lab/…: samostatné testovací stránky, hlavní hra je nenačítá. Moduly se sbalí esbuildem
+// (three.js se přibalí a rozdělí do líně načítaného kusu), import map pro vývoj ze zdrojů se z HTML odstraní.
+{
+  const { build } = await import("esbuild");
+  for (const page of ["fish-jump"]) {
+    const dir = join(root, "lab", page), to = join(out, "lab", page);
+    mkdirSync(to, { recursive: true });
+    await build({
+      entryPoints: [join(dir, "main.js")], bundle: true, splitting: true, format: "esm", minify: true,
+      target: ["es2020", "safari15"], outdir: to, entryNames: "[name]", chunkNames: "chunks/[name]-[hash]",
+      legalComments: "eof", logLevel: "warning",
+    });
+    const page_html = readFileSync(join(dir, "index.html"), "utf8").replace(/\s*<!--[^>]*-->\s*<script type="importmap">[\s\S]*?<\/script>/, "");
+    if (page_html.includes("importmap")) throw new Error("build: lab/" + page + " – import map se nepodařilo odstranit");
+    writeFileSync(join(to, "index.html"), page_html);
+  }
+}
 
 // verze = hash výsledného obsahu: nové nasazení se stejnými soubory hráče zbytečně neobnoví
 const sha = (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7);
