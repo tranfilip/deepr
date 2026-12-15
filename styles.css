@@ -38,7 +38,7 @@ body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"
  -webkit-backdrop-filter:blur(28px) saturate(150%) brightness(1.04);backdrop-filter:blur(28px) saturate(150%) brightness(1.04);
  box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 2px rgba(255,255,255,.22),inset 0 0 24px rgba(255,255,255,.07),0 34px 70px -24px rgba(0,8,26,.6),0 2px 8px rgba(0,8,26,.18)}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
- background:radial-gradient(90% 70% at var(--mx,30%) var(--my,0%),rgba(255,255,255,.24),transparent 60%),radial-gradient(70% 40% at 50% 110%,rgba(160,240,255,.14),transparent 70%)}
+ background:radial-gradient(90% 70% at 30% 0%,rgba(255,255,255,.24),transparent 60%),radial-gradient(70% 40% at 50% 110%,rgba(160,240,255,.14),transparent 70%)}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;
  background:conic-gradient(from var(--a),rgba(255,255,255,.95),rgba(255,255,255,.08) 22%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.08) 78%,rgba(255,255,255,.95));
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rim 14s linear infinite}
@@ -309,22 +309,17 @@ body:has(.stage.intro) .hud{opacity:0}
 body.menu .hud .pill,body.done .hud .pill{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s} /* HUD jen během hry: v menu i po konci hry skrytý */
 
 /* ---------- jednotný hover/stisk hlavních tlačítek (odpovědi vyšší/nižší, karty režimů, .btn) ----------
-   Animuje se jen transform a opacity (odlesk = ::after posouvaný přes transform). Hover jen pro myš, na dotyku jen stisk. */
+   Bez záře a odlesků: hover (jen myš) = jemně světlejší pozadí nebo okraj, stisk = zmenšení. */
 .opt,.mode,.btn,.skip{position:relative;overflow:hidden;cursor:pointer;animation-fill-mode:backwards}
 .opt:disabled{cursor:default}
-.opt::after,.mode::after,.btn::after,.skip::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;pointer-events:none;opacity:0;
- background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.28) 50%,transparent 80%);transform:translateX(-120%) skewX(-12deg)}
 .opt:not(:disabled):active,.mode:active,.btn:active,.skip:active{transform:scale(.97);transition-duration:.1s}
 @media(hover:hover) and (pointer:fine){
- .opt,.mode,.btn,.skip{transition:transform .2s cubic-bezier(.25,.8,.3,1),opacity .2s,box-shadow .2s,background .2s}
- .opt:not(:disabled):hover,.mode:hover,.btn:hover,.skip:hover{transform:translateY(-2px) scale(1.035)}
+ .opt,.mode,.btn,.skip{transition:transform .2s cubic-bezier(.25,.8,.3,1),opacity .2s,box-shadow .2s,background .2s,filter .2s}
  .skip:hover{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08)),rgba(4,22,46,.32)}
- .opt:not(:disabled):hover,.mode:hover{box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 0 0 1.5px rgba(255,255,255,.42),0 16px 30px -16px rgba(0,10,30,.75)}
- .opt:not(:disabled):hover::after,.mode:hover::after,.btn:hover::after,.skip:hover::after{opacity:1;transform:translateX(240%) skewX(-12deg);transition:transform .7s cubic-bezier(.25,.8,.3,1),opacity .2s}
+ .opt:not(:disabled):hover,.mode:hover{box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 0 0 1.5px rgba(255,255,255,.42),0 14px 28px -18px rgba(0,10,30,.75)}
+ .btn:hover{filter:brightness(1.05)}
  .opt:not(:disabled):active,.mode:active,.btn:active,.skip:active{transform:scale(.97)}
 }
-.no-anim .opt::after,.no-anim .mode::after,.no-anim .btn::after,.no-anim .skip::after{display:none}
-@media(prefers-reduced-motion:reduce){.opt::after,.mode::after,.btn::after,.skip::after{display:none}}
 
 @media(max-height:720px){.setc .qn{display:none}.setc h2{margin-bottom:10px}.setc .hlp{margin-top:10px}.setc .row{margin-top:16px}.setc .sets{gap:6px}.setc .sw{padding:8px 12px 8px 14px}.setc .sw small{font-size:12.5px;line-height:1.25}}
 @media(max-height:620px){.card:has(>.setc){padding:18px 16px}.setc h2{font-size:26px;margin-bottom:8px}.setc .sw{padding:7px 12px 7px 14px}.setc .sw b{font-size:15px}.setc .hlp{margin-top:8px;gap:6px}.setc .hlp .chip{padding-left:12px;padding-right:12px}.setc .row{margin-top:10px}}
@@ -484,45 +479,54 @@ html.sky-n .stage:not(.play) .card{--tint:rgba(0,24,52,.42)}
 @media(max-width:350px){.hm .mode{padding-left:12px;padding-right:10px}.hm .mn{font-size:18px}.hm .mr b{font-size:17px}}
 @media(max-height:620px){.chn .qn{display:none}.chn h2{font-size:26px;margin-bottom:6px}.chn .anote{font-size:13px;margin-bottom:4px}.chn .hm{margin-top:10px}}
 
-/* ---------- Denní ponor (src/denni.js): karta na úvodu přes celou šířku, výraznější než karty režimů (zlatý akcent, světlejší okraj) ---------- */
+/* ---------- Denní ponor (src/denni.js): karta na úvodu přes celou šířku – plná teplá bílá, černý text, jediný akcent
+   = signální oranžová z pruhu lodi a ploutví potápěče (--dlo = #ff8a6b ve src/vykreslovani.js a SUIT.acc ve src/potapec.js):
+   jen plamen série a tlačítko Zahrát. Bez skla, gradientu, záře a stínu; ve dne i v noci stejná. Kontrast: #111 na #f4f1ea 17:1,
+   #4a4a4a 8:1, #111 na oranžové 8:1. ---------- */
 .dlw{margin:16px 0 0;text-align:left}
-.dlc{--c:#ffd36e;position:relative;display:block;width:100%;box-sizing:border-box;padding:14px 14px 14px 16px;border:0;border-radius:26px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;overflow:hidden;
- background:radial-gradient(120% 120% at 100% 0%,rgba(255,196,90,.32),transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(99,182,255,.18),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 55%),rgba(6,30,58,.46);
- box-shadow:inset 0 1px 1px rgba(255,255,255,.85),inset 0 0 0 1.5px rgba(255,226,160,.55),0 0 26px -6px rgba(255,200,90,.45),0 14px 28px -18px rgba(0,10,30,.8);
- animation:rise .5s cubic-bezier(.2,1.2,.3,1) both;transition:transform .25s cubic-bezier(.2,1.6,.4,1),box-shadow .25s}
+.dlc{--c:#111;--dlo:#ff8a6b;--dlbg:#f4f1ea;--dlk:#111;--dlg:#4a4a4a;position:relative;display:block;width:100%;box-sizing:border-box;padding:14px 14px 14px 16px;border:1px solid rgba(17,17,17,.14);border-radius:26px;font:inherit;color:var(--dlk);text-align:left;cursor:pointer;overflow:hidden;
+ background:var(--dlbg);box-shadow:none;text-shadow:none;
+ animation:rise .5s cubic-bezier(.2,1.2,.3,1) both;transition:transform .25s cubic-bezier(.2,1.6,.4,1),border-color .2s,background .2s}
+.dlc *{text-shadow:none}
 .dlc:active{transform:scale(.98)}
-@media(hover:hover) and (pointer:fine){.dlc:hover{transform:translateY(-2px);box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1.5px rgba(255,232,175,.75),0 0 34px -6px rgba(255,200,90,.6),0 18px 32px -18px rgba(0,10,30,.8)}}
+@media(hover:hover) and (pointer:fine){.dlc:hover{border-color:rgba(17,17,17,.32)}.dlc.done:hover{background:#f8f6f1}}
+.dlc:focus-visible{outline:2px solid var(--dlk);outline-offset:2px}
 .dlh{display:flex;align-items:center;gap:10px;min-width:0}
-.dlc .mi svg{width:28px;height:28px}
-.dln{flex:0 1 auto;font-size:clamp(18px,5.3vw,21px);font-weight:800;letter-spacing:-.02em;line-height:1.12;color:#fff;text-shadow:0 1px 3px rgba(0,16,40,.5);min-width:0;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:normal}
+.dlc .mi{color:var(--dlk)}.dlc .mi svg{width:28px;height:28px}
+.dln{flex:0 1 auto;font-size:clamp(18px,5.3vw,21px);font-weight:800;letter-spacing:-.02em;line-height:1.12;color:var(--dlk);min-width:0;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:normal}
 .dln b{white-space:nowrap}:lang(de) .dln{font-size:clamp(17px,4.8vw,20px)}
-.dln b{color:#ffe3a3;font-weight:850}
-.dlnew{flex:none;margin-left:auto;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#3a2400;background:linear-gradient(180deg,#fff0c6,#ffc94d);box-shadow:0 0 14px -2px rgba(255,200,80,.8);text-shadow:none}
+.dln b{color:var(--dlk);font-weight:850}
+.dlnew{flex:none;margin-left:auto;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--dlk)}
 .dlb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
 .dli{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;flex:1 1 auto}
-.dlsub{font-size:14px;font-weight:650;color:#e3eefa;text-shadow:0 1px 2px rgba(0,16,40,.5)}
-.dlgo{flex:none;min-height:48px;padding:0 26px;font-size:17px;font-weight:800;color:#3a2400;background:radial-gradient(140% 120% at 30% 0%,#fff8e4,#ffe09a 55%,#ffc24a);box-shadow:inset 0 1px 1px #fff,inset 0 -3px 6px rgba(140,80,0,.18),0 10px 24px -8px rgba(255,170,40,.6)}
+.dlsub{font-size:14px;font-weight:650;color:var(--dlg)}
+.dlc .dlgo{flex:none;min-height:48px;padding:0 26px;font-size:17px;font-weight:800;color:var(--dlk);background:var(--dlo);box-shadow:none}
+@media(hover:hover) and (pointer:fine){.dlc .dlgo:hover{filter:none;background:#ff7d5c}}
+.dlc .dlgo:focus-visible{outline:2px solid var(--dlk);outline-offset:2px}
 .dlgo.busy{opacity:.7;pointer-events:none}
 .dls{display:inline-flex;align-items:baseline;gap:4px;padding:3px 10px 3px 8px;border-radius:99px;background:rgba(255,140,40,.2);box-shadow:inset 0 0 0 1px rgba(255,180,90,.35);color:#ffe0b0;font-size:13px;font-weight:650;white-space:nowrap;text-shadow:0 1px 2px rgba(40,16,0,.45)}
 .dls svg{flex:none;align-self:center;width:16px;height:16px;color:var(--flame)}.dls.off svg{color:inherit;opacity:.7}.dls b{font-size:15px;font-weight:850;color:#fff;font-variant-numeric:tabular-nums}.dls small{font-size:12px;font-weight:650}
 .dls.off{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#d5e4f3}
+.dlc .dls,.dlc .dls.off{background:transparent;box-shadow:inset 0 0 0 1px rgba(17,17,17,.18);color:var(--dlg)}
+.dlc .dls svg{color:var(--dlo)}.dlc .dls.off svg{color:var(--dlg)}.dlc .dls b{color:var(--dlk)}
 .dlc.done .dlh .dls{margin-left:auto;flex:none}.dlc.done .dlh .dls small{display:none}
 .dlc.done .dlb{justify-content:flex-start;align-items:baseline;gap:10px;margin-top:8px;flex-wrap:wrap}
-.dld{font-size:30px;font-weight:850;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px rgba(0,16,40,.5)}
-.dlpc{font-size:14px;font-weight:700;color:#ffe3a3;text-shadow:0 1px 2px rgba(0,16,40,.55)}.dlpc small{font-size:12.5px;font-weight:650;color:#e8d9b8}
-.dlf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;font-size:13px;font-weight:600;color:#d5e4f3;text-shadow:0 1px 2px rgba(0,16,40,.5)}
-.dlf b{color:#fff;font-variant-numeric:tabular-nums;font-weight:750}
-.dlmore{display:inline-flex;align-items:center;gap:4px;color:#fff;font-weight:750}.dlmore i{font-style:normal;font-size:18px;line-height:1}
+.dld{font-size:30px;font-weight:850;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--dlk)}
+.dlpc{font-size:14px;font-weight:700;color:var(--dlk)}.dlpc small{font-size:12.5px;font-weight:650;color:var(--dlg)}
+.dlc .dlfirst{color:var(--dlk)}
+.dlf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;font-size:13px;font-weight:600;color:var(--dlg)}
+.dlf b{color:var(--dlk);font-variant-numeric:tabular-nums;font-weight:750}
+.dlmore{display:inline-flex;align-items:center;gap:4px;color:var(--dlk);font-weight:750}.dlmore i{font-style:normal;font-size:18px;line-height:1}
 /* úvod: menší karty režimů (ikona vlevo, název a rekord vedle), celá obrazovka se vejde na iPhone bez posouvání */
 .hmh{margin-top:10px}
 .hmh .mode{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i r" "n n";align-items:center;column-gap:8px;row-gap:8px;min-height:0;padding:11px 12px 12px;border-radius:22px}
 .hmh .mi{grid-area:i;justify-self:start}.hmh .mi svg{width:30px;height:30px}
 .hmh .mn{grid-area:n;margin:0;font-size:17px;line-height:1.12;align-self:start}
 .hmh .mr{grid-area:r;margin:0;font-size:11.5px;text-align:right;justify-self:end}.hmh .mr b{display:block;margin:1px 0 0;font-size:15px}
-@media(max-width:350px){.hmh .mode{padding:10px 9px;column-gap:8px}.hmh .mi svg{width:26px;height:26px}.hmh .mn{font-size:15.5px}.dlc .mi{display:none}.dlc{padding:12px 12px 12px 14px}.dlsub{font-size:13px}.dls small{font-size:11px}.dlgo{padding:0 16px;font-size:16px}}
+@media(max-width:350px){.hmh .mode{padding:10px 9px;column-gap:8px}.hmh .mi svg{width:26px;height:26px}.hmh .mn{font-size:15.5px}.dlc .mi{display:none}.dlc{padding:12px 12px 12px 14px}.dlsub{font-size:13px}.dls small{font-size:11px}.dlc .dlgo{padding:0 16px;font-size:16px}}
 .card:has(.dlw) h1{font-size:clamp(42px,10vw,60px)}
 .card:has(.dlw) .hch{margin-top:10px}
-@media(max-height:700px){.card:has(.dlw){padding-top:18px;padding-bottom:16px}.card:has(.dlw) h1{font-size:40px}.dlw{margin-top:10px}.dlc{padding:11px 12px 12px 14px}.dlb{margin-top:7px}.dlgo{min-height:44px}}
+@media(max-height:700px){.card:has(.dlw){padding-top:18px;padding-bottom:16px}.card:has(.dlw) h1{font-size:40px}.dlw{margin-top:10px}.dlc{padding:11px 12px 12px 14px}.dlb{margin-top:7px}.dlc .dlgo{min-height:44px}}
 /* výsledek Denního ponoru */
 body.dlr .lsw,body.dlr .accb{opacity:0;visibility:hidden;pointer-events:none}
 .dlres .big{margin-top:2px}
@@ -555,9 +559,6 @@ body.dlr .lsw,body.dlr .accb{opacity:0;visibility:hidden;pointer-events:none}
 .logo .lgs{fill:var(--lgc)}.logo .lgu{fill:var(--lgu);opacity:var(--lgo)}.logo .lgd{fill:#002448;opacity:var(--lgd,.32)}
 html.sky-n .logo{--lgc:rgba(214,232,252,.82);--lgu:#86bde9;--lgo:.6;--lgd:.4}
 .logo+.dlw{position:relative;z-index:1;margin-top:0}
-/* karta přes logo: dost neprůhledná, aby byl text čitelný a překryv zjevně záměrný */
-.logo+.dlw .dlc{background:radial-gradient(120% 120% at 100% 0%,rgba(255,196,90,.28),transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(99,182,255,.14),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 55%),rgba(7,33,64,.84)}
-html.sky-n .logo+.dlw .dlc{background:radial-gradient(120% 120% at 100% 0%,rgba(255,196,90,.24),transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(99,182,255,.12),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 55%),rgba(4,22,46,.86)}
 
 /* plamen série (FLAME v src/ui.js): jedna teplá akcentová barva, plochý obrys bez gradientu a záře; velikost v celých px kvůli ostrosti */
 :root{--flame:#ffa94d}
