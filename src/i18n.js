@@ -365,11 +365,17 @@ function tt(k,p){let s=I18N[LANG][k];if(s===undefined)s=I18N.cs[k];if(s===undefi
  if(s&&typeof s==="object"&&!Array.isArray(s))s=s[PLR.select(p&&p.n!==undefined?+p.n:0)]||s.other;
  return p&&typeof s==="string"?s.replace(/\{(\w+)\}/g,(m,x)=>p[x]!==undefined?p[x]:m):s}
 // text z dat „česky|anglicky|německy“ (bez | = stejný ve všech jazycích); prázdná část = v tom jazyce není
-const L10N=(s,l=LANG)=>{s=String(s??"");if(s.indexOf("|")<0)return s;const p=s.split("|");return p[LANGS.indexOf(l)]??""};
+// (i-tá část bez split: při startu se volá desettisíckrát a split vytváří pole a tři řetězce – zbytečná práce pro GC)
+const L10I=(s,i)=>{if(i<0)return"";let a=0;for(;i>0;i--){a=s.indexOf("|",a)+1;if(!a)return""}const b=s.indexOf("|",a);return b<0?s.slice(a):s.slice(a,b)};
+const L10N=(s,l=LANG)=>{s=String(s??"");if(s.indexOf("|")<0)return s;return L10I(s,LANGS.indexOf(l))};
 // výchozí text položky (pro stabilní ID): česky, a u otázek jen pro angličtinu a němčinu anglicky
-const L10B=s=>{s=String(s??"");if(s.indexOf("|")<0)return s;const p=s.split("|");return p[0]||p[1]||p[2]||""};
+const L10B=s=>{s=String(s??"");if(s.indexOf("|")<0)return s;return L10I(s,0)||L10I(s,1)||L10I(s,2)};
 // čísla podle jazyka (oddělovače tisíců, desetinná čárka/tečka)
-const nf=(x,d=0,o)=>x.toLocaleString(LOCALE[LANG],Object.assign({maximumFractionDigits:d},o));
+// formátovače Intl.NumberFormat se ukládají podle jazyka a počtu desetinných míst: toLocaleString s volbami vytváří
+// při každém volání nový formátovač (drahé a alokuje), a čísla se přepisují i v každém snímku (hloubka, napočítávání)
+const NFC=new Map();
+const nf=(x,d=0,o)=>{if(o)return x.toLocaleString(LOCALE[LANG],Object.assign({maximumFractionDigits:d},o));const k=LANG+d;let f=NFC.get(k);
+ if(!f){f=new Intl.NumberFormat(LOCALE[LANG],{maximumFractionDigits:d});NFC.set(k,f)}return f.format(x)};
 /* přepnutí jazyka bez reloadu: data (src/data.js), obrazovka (src/ui.js) a zvuky se přihlásí přes LANG_HOOKS */
 const LANG_HOOKS=[];
 function applyDocLang(){if(typeof document==="undefined")return;const d=document;d.documentElement.lang=LANG;d.title=tt("brand");

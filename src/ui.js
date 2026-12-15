@@ -8,7 +8,7 @@ const LVN=l=>tt("lvl."+l); // název obtížnosti 1–4 v jazyce hry
 function swap(html,after){clearTimeout(swap.t);
  // překreslení po změně jazyka: hned, bez animace a se zachovaným posunem
  if(swap.now){swap.t=0;const y=stage.scrollTop;card.classList.remove("out");card.innerHTML=html;CG.dirty=true;stage.scrollTop=y;after&&after();return}
- card.classList.add("out");swap.t=setTimeout(()=>{swap.t=0;stage.scrollTop=0;card.innerHTML=html;CG.dirty=true;card.classList.remove("out","in");void card.offsetWidth;card.classList.add("in");after&&after()},170)}
+ card.classList.add("out");swap.t=setTimeout(()=>{swap.t=0;stage.scrollTop=0;card.innerHTML=html;CG.dirty=true;card.classList.remove("out");replay(card,"in");after&&after()},170)}
 // počet otázek Odhadu: běžná hra EST_N, Denní ponor DAILY.N
 const estN=()=>run&&run.dl?DAILY.N:EST_N;
 function o2(effect){const e=$("o2"),qc=(n,N)=>`<span class="qc">${Math.max(1,Math.min(n,N))}<small> / ${N}</small></span>`;
@@ -41,9 +41,9 @@ function home(){if(CHS)chStop(); // odchod z výzvy: konec pollingu, duchů a ja
    tapnutí (jinak iOS neotevře klávesnici); do dopadu je karta skrytá třídou .stage.intro. */
 function launch(html,setup,first){view=null;document.body.classList.remove("menu","chal","done","dlr");target=0;o2();card.onclick=null;stopT();clearTimeout(advT);advT=null;busy=false;
  // poloha lodi a hladiny se změří ještě s úvodní kartou, pak se karta přepne do herního rozložení
- const done=()=>{document.removeEventListener("pointerdown",skip,true);stage.classList.remove("intro");card.classList.remove("in");void card.offsetWidth;card.classList.add("in");first()};
+ const done=()=>{document.removeEventListener("pointerdown",skip,true);stage.classList.remove("intro");replay(card,"in");first()};
  if(RM){S.m="dive";S.co=0;S.dv=null;depth=0}else{beginRoll(done);stage.classList.add("intro")}
- clearTimeout(swap.t);swap.t=0;stage.classList.add("play");card.classList.remove("out","in");card.innerHTML=html;CG.dirty=true;void card.offsetWidth;card.classList.add("in");
+ clearTimeout(swap.t);swap.t=0;stage.classList.add("play");card.classList.remove("out");card.innerHTML=html;CG.dirty=true;replay(card,"in");
  const a=setup&&setup();
  // iOS otevře klávesnici jen při fokusu v rámci tapnutí → fokus hned teď, karta je zatím neviditelná
  if(a)try{a.focus({preventScroll:true})}catch(e){}

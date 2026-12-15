@@ -38,7 +38,7 @@ html = html.replace(/(<script[^>]*\ssrc="|<link[^>]*\shref=")([^"/:][^":]*\.(?:j
 });
 if (!hashed.length) throw new Error("build: v index.html nejsou žádné skripty");
 // ostatní statické soubory beze změny názvu (krátká cache, viz vercel.json)
-for (const f of ["icon.svg", "apple-touch-icon.png", "icon-512.png", "og-image.png", "manifest.webmanifest", "robots.txt", "admin"]) cpSync(join(root, f), join(out, f), { recursive: true });
+for (const f of ["icon.svg", "apple-touch-icon.png", "icon-512.png", "og-image.png", "manifest.webmanifest", "robots.txt", "admin", "fonts"]) cpSync(join(root, f), join(out, f), { recursive: true });
 
 // verze = hash výsledného obsahu: nové nasazení se stejnými soubory hráče zbytečně neobnoví
 const sha = (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7);

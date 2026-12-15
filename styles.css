@@ -3,6 +3,16 @@
    PICTURE: celoobrazovková hlubina s potápěčem, jehož čelovka svítí do tmy
    COLOUR and TYPE: barvy oceánu podle hloubky, tekuté sklo; SF / Inter
    LAYOUT: skleněná karta dole nad klávesnicí, hloubka a kyslík nahoře */
+/* písmo Inter (SIL OFL 1.1, verze 21 z Google Fonts) ze serveru hry: stejné soubory a unicode-range jako css2?family=Inter:wght@400..800,
+   ale bez CSS třetí strany, které blokovalo první vykreslení i spuštění skriptů (na iPhonu se Inter ani nepoužije – vyhraje SF,
+   prohlížeč pak soubory písma vůbec nestáhne) */
+@font-face{font-family:Inter;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-v21-cyrillic-ext.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-v21-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-v21-greek-ext.woff2) format("woff2");unicode-range:U+1F00-1FFF}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-v21-greek.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-v21-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-v21-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-v21-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @property --a{syntax:"<angle>";inherits:false;initial-value:210deg}
 :root{color-scheme:dark;--ink:#f6fcff;--mut:rgba(240,250,255,.82);--r:34px;--tint:rgba(255,255,255,.06)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -61,8 +71,9 @@ body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"
 @media(min-width:700px) and (min-height:700px){.stage:not(.play){padding-top:max(clamp(90px,calc(100vh - 660px),40vh),calc(env(safe-area-inset-top) + 58px));padding-bottom:max(24px,env(safe-area-inset-bottom))}.stage:not(.play)>.card{margin-bottom:auto}}
 .card{width:min(540px,100%);padding:clamp(24px,5vw,34px);text-align:center;transition:opacity .18s,transform .18s,filter .18s}
 .card.out{opacity:0;transform:translateY(8px) scale(.985);filter:blur(6px)}
-.card.in{animation:rise .55s cubic-bezier(.2,1.2,.3,1)}
-@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(8px)}}
+/* .in / .in2: stejná animace pod dvěma jmény – přepnutím se spustí znovu bez vynuceného přepočtu layoutu (replay v src/rozpoznavani.js) */
+.card.in,.card.in2{animation:rise .55s cubic-bezier(.2,1.2,.3,1)}.card.in2{animation-name:rise2}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(8px)}}@keyframes rise2{from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(8px)}}
 .kb .card{padding:20px 16px 14px}
 .prog{position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.12)}
 .prog i{display:block;height:100%;width:100%;border-radius:4px;will-change:transform;background:linear-gradient(90deg,#aef6ff,#fff);transform-origin:left;box-shadow:0 0 10px rgba(190,250,255,.8)}
@@ -106,9 +117,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .skip.out{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9'/%3E%3C/svg%3E");padding-left:18px}
 @media(pointer:coarse){.skip{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(150,215,240,.22),rgba(6,30,62,.42))}}
 .kb .skip{display:none}
-.shake{animation:sh .42s}@keyframes sh{20%{transform:translateX(-8px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}90%{transform:translateX(2px)}}
+.shake{animation:sh .42s}.shake2{animation:sh2 .42s}@keyframes sh{20%{transform:translateX(-8px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}90%{transform:translateX(2px)}}@keyframes sh2{20%{transform:translateX(-8px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}90%{transform:translateX(2px)}}
 .tier{font-size:clamp(34px,8.5vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1;animation:pop .7s cubic-bezier(.2,1.5,.3,1) both}
-@keyframes pop{0%{opacity:0;transform:scale(.6);filter:blur(10px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6);filter:blur(10px)}100%{opacity:1;transform:none;filter:none}}@keyframes pop2{0%{opacity:0;transform:scale(.6);filter:blur(10px)}100%{opacity:1;transform:none;filter:none}}
 .sub{font-size:15px;color:var(--mut);margin-top:9px;animation:fade .5s .15s both;text-wrap:balance}
 .sub b{color:var(--ink);font-weight:650}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
@@ -126,7 +137,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sndb svg{display:block;width:24px;height:24px}.sndb[aria-pressed="false"]{color:var(--mut)}.sndb:active{transform:scale(.9)}
 body:has(.stage.intro) .sndb{opacity:0;pointer-events:none}
 @media(max-width:380px){.sndb{width:38px;height:38px}}
-@media(pointer:coarse){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(150,215,240,.34),rgba(40,110,160,.30) 45%,rgba(10,40,80,.42));will-change:auto}.play .card{background:linear-gradient(180deg,rgba(120,195,230,.38),rgba(20,70,120,.55) 50%,rgba(6,28,60,.62))}.pill{background:linear-gradient(180deg,rgba(150,215,240,.38),rgba(20,70,120,.5))}#sea,#deck,#deckw{will-change:transform}.card.in{animation-duration:.35s}.glass::after{animation:none}.o2.low i:not(.off){animation:none;box-shadow:inset 0 0 0 1px #ffb3a8,0 0 14px #ff8a7a}}
+@media(pointer:coarse){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(150,215,240,.34),rgba(40,110,160,.30) 45%,rgba(10,40,80,.42));will-change:auto}.play .card{background:linear-gradient(180deg,rgba(120,195,230,.38),rgba(20,70,120,.55) 50%,rgba(6,28,60,.62))}.pill{background:linear-gradient(180deg,rgba(150,215,240,.38),rgba(20,70,120,.5))}#sea,#deck,#deckw{will-change:transform}.card.in,.card.in2{animation-duration:.35s}.glass::after{animation:none}.o2.low i:not(.off){animation:none;box-shadow:inset 0 0 0 1px #ffb3a8,0 0 14px #ff8a7a}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 /* úvodní skok z lodi: karta je už v DOM (kvůli fokusu inputu na iOS), ale ještě není vidět */
 .stage.intro .card{opacity:0;transform:translateY(14px);pointer-events:none;transition:none}
@@ -247,8 +258,8 @@ body:has(.stage.intro) .hud{opacity:0}
 @media(max-width:560px) and (max-height:740px){.hist,.hnote{display:none}.recn{margin-top:4px}}
 /* telefony: přechody karet a nadpisů bez rozmazání (filter: blur na velkých prvcích na iPhonu trhá snímky), sdílecí tlačítko bez backdrop-filter */
 @media(pointer:coarse){.card{transition:opacity .18s,transform .18s}.card.out{filter:none}
- @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
- @keyframes pop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+ @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}@keyframes rise2{from{opacity:0;transform:translateY(18px) scale(.97)}}
+ @keyframes pop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}@keyframes pop2{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
  .btn.g{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.16)}}
 /* skrytý toast nemá točit odleskem rámečku (zbytečné překreslování v každém snímku) */
 .toast:not(.on)::after{animation-play-state:paused}
@@ -394,7 +405,7 @@ body.chal .lsw{opacity:0;visibility:hidden;pointer-events:none}
 .lact{margin-top:12px}.lact .row{margin-top:6px}.lact .anote{margin:8px auto 0;text-wrap:balance}.lact .wait{animation:breathe 2.4s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.6}}
 .cnt{font-size:88px;font-weight:800;line-height:1;color:#fff;text-shadow:0 0 40px color-mix(in srgb,var(--c) 70%,transparent);font-variant-numeric:tabular-nums;min-height:88px}
-.cnt.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.cnt.pop,.cnt.pop2{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}.cnt.pop2{animation-name:pop2}
 /* panel soupeřů ve hře: vlevo dole nad klávesnicí (--vb = spodní okraj viditelné části, nastavuje fit()), bez rozmazání pozadí */
 .rv{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(var(--vb,100vh) - max(10px,env(safe-area-inset-bottom)));transform:translateY(-100%);width:min(210px,56vw);--r:16px;z-index:3;opacity:0;visibility:hidden;pointer-events:none;
  background:linear-gradient(180deg,rgba(10,40,75,.6),rgba(3,18,40,.72));box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 6px 18px -8px rgba(0,8,25,.7);-webkit-backdrop-filter:none;backdrop-filter:none;transition:opacity .3s,visibility 0s .3s,height .3s}

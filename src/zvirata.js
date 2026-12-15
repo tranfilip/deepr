@@ -70,8 +70,12 @@ const FSP={
  snailfish:{L:28,h:.15,p:.22,nose:.45,ped:.03,end:1,g:[[0,"rgba(236,196,200,.78)"],[.5,"rgba(248,222,224,.7)"],[1,"rgba(255,236,236,.62)"]],eye:.045,iris:"#3a2a2c",tail:"none",fin:"rgba(250,215,220,.45)",dor:[.3,.98,.05,.05],ana:[.35,.98,-.05,.05],amp:.08,kw:3.4},
 };
 const FR=8,FK=2,FSPR=new Map();
-// FR snímků jednoho druhu (pro hloubku výskytu d: barvy smíchané s vodou), kreslí se jen jednou
-function fishFrames(id,d){const tk=Math.round(tintOf(d||0)*10),key=id+tk;let a=FSPR.get(key);if(a)return a;const S=FSP[id];a=[];for(let f=0;f<FR;f++)a.push(fishSprite(S,f/FR*TAU,tk/10,d||0));FSPR.set(key,a);return a}
+// FR snímků jednoho druhu (pro hloubku výskytu d: barvy smíchané s vodou), kreslí se jen jednou; fishWarm postaví předem
+// jeden chybějící snímek (předehřátí po snímcích hry, warmStep), fishFrames případný zbytek dostaví hned
+function fishFrames(id,d){const tk=Math.round(tintOf(d||0)*10),key=id+tk;let a=FSPR.get(key);if(a&&a.length===FR)return a;if(!a){a=[];FSPR.set(key,a)}
+ const S=FSP[id];while(a.length<FR)a.push(fishSprite(S,a.length/FR*TAU,tk/10,d||0));return a}
+function fishWarm(id,d){const tk=Math.round(tintOf(d||0)*10),key=id+tk;let a=FSPR.get(key);if(!a){a=[];FSPR.set(key,a)}if(a.length>=FR)return false;
+ a.push(fishSprite(FSP[id],a.length/FR*TAU,tk/10,d||0));return true}
 function fishSprite(S,ph,tk,d){const L=S.L,tl=S.tail==="none"?0:(S.tl||.22),ox=L*(.42+tl)+L*.06+3,hh=L*S.h*Math.max(S.up||1,S.dn||1)+L*Math.max(S.dor?S.dor[2]:0,S.ana?-S.ana[2]:0,S.th||0)+L*.08+3;
  const w=ox+L*.5+4,c=newCv(w*FK,hh*2*FK),b=c.getContext("2d");b.setTransform(FK,0,0,FK,ox*FK,hh*FK);
  // ploutve za tělem
@@ -112,8 +116,8 @@ function schoolStep(s,dt,t,ay,m){const F=s.F,R2=s.R*s.R,sp2=s.sep*s.sep,vmn=s.v[
  for(let i=0;i<m;i++){const a=F[i];a.vx+=a.ax*dt;a.vy+=a.ay*dt;a.vy*=1-Math.min(.5,dt*1.2); // ryby plavou spíš vodorovně
   let v=Math.hypot(a.vx,a.vy)||1;const lim=clp(v,vmn,vmx);a.vx*=lim/v;a.vy*=lim/v;a.x+=a.vx*dt;a.y+=a.vy*dt;
   const tf=a.vx>6?1:a.vx<-6?-1:a.f>0?1:-1;a.f+=(tf-a.f)*Math.min(1,dt*3.5);a.ph+=dt*s.fq*(.35+lim/vmx)}}
-function schoolDraw(s,ay,m,fog){const F=s.F;for(let i=0;i<m;i++){const a=F[i],S=FSP[a.sp],fr=fishFrames(a.sp,s.d)[(((a.ph/TAU*FR)|0)%FR+FR)%FR],sc=a.z*s.sc,f=face(a.f),ang=clp(Math.atan2(a.vy,Math.abs(a.vx)+4),-.55,.55)*(f<0?-1:1);
-  cx.globalAlpha=fog*(.5+.5*a.z);pose(a.x,ay+a.y,ang,f,sc);cx.drawImage(fr,-fr._ox,-fr._oy,fr._w,fr._h)}unpose();cx.globalAlpha=1}
+function schoolDraw(s,ay,m,fog){const F=s.F,FA=s.FA||(s.FA={});for(let i=0;i<m;i++){const a=F[i],fa=FA[a.sp]||(FA[a.sp]=fishFrames(a.sp,s.d)),fr=fa[(((a.ph/TAU*FR)|0)%FR+FR)%FR],sc=a.z*s.sc,f=face(a.f),ang=clp(Math.atan2(a.vy,Math.abs(a.vx)+4),-.55,.55)*(f<0?-1:1);
+  cx.globalAlpha=fog*(.5+.5*a.z)*(i===m-1?s.fd:1);pose(a.x,ay+a.y,ang,f,sc);cx.drawImage(fr,-fr._ox,-fr._oy,fr._w,fr._h)}unpose();cx.globalAlpha=1}
 
 /* ---------- samotáři: křižují obrazovku tam a zpět, plynule zatáčejí, mění rychlost (chobotnice a olihně trhavě
    tryskají), vznášející se druhy (medúzy, ďas) se jen pohupují; všichni uhnou potápěči ---------- */
@@ -303,14 +307,16 @@ const GLOWS={jelly:(a,X,Y,t,l)=>glJelly(a,X,Y,t,l),vamp:(a,X,Y,t,l)=>glVamp(a,X,
    (hejno sdílí jeden) a zahodí se, když živočich 6 s není vidět. Medúzy, sifonofory a hltoun závisí na čase – kreslí se vždy. ---------- */
 const PSP={shark:[1,-114,-44,196,95],dolphin:[1,-61,-32,126,57],turtle:[1,-40,-26,109,85],ray:[2,-128,-88,186,176],octo:[2,-79,-44,115,107],
  squid:[2,-23,-16,47,32],squidB:[2,-80,-45,142,92],vamp:[2,-49,-40,98,81],dumbo:[1,-39,-28,78,55],angler:[4,-55,-49,113,77],chimera:[1,-116,-29,157,68],barreleye:[2,-37,-22,61,39]};
-function procSpr(o,a,k,sc,t){const P=PSP[k==="squid"&&a.big?"squidB":k],m=P[0],nf=16*m,K=Math.min(2,DPR),per=TAU*m;o._pt=t;
- let A=o._ps;if(!A||A.K!==K){const cw=Math.ceil(P[3]*sc*K)+2,ch=Math.ceil(P[4]*sc*K)+2,cols=Math.min(nf,8);
+function procSpr(o,a,k,sc,t,X,Y){const P=PSP[k==="squid"&&a.big?"squidB":k],m=P[0],nf=16*m,K=Math.min(2,DPR),per=TAU*m;
+ // první snímek spritu: nejvýš jeden za snímek hry (při seskoku vplouvá do okraje víc živočichů naráz); kdo je ještě celý
+ // mimo obrazovku, počká na další snímek (null = nekreslit, stejně není vidět)
+ let A=o._ps;if((!A||!A.n||A.K!==Math.min(2,DPR))&&LF.nb<=0){const r=(P[3]+P[4])*sc;if(X<-r||X>W+r||Y<-r||Y>H+r)return null}o._pt=t;if(!A||A.K!==K){const cw=Math.ceil(P[3]*sc*K)+2,ch=Math.ceil(P[4]*sc*K)+2,cols=Math.min(nf,8);
   A=o._ps={K,cw,ch,cols,ok:new Uint8Array(nf),cv:newCv(cw*cols,ch*Math.ceil(nf/cols)),x:P[1]*sc,y:P[2]*sc,w:P[3]*sc,h:P[4]*sc}}
  let i=Math.floor((a.ph%per+per)%per/per*nf)%nf;
  // nejvýš LF.bud nových snímků za snímek hry; jinak nejbližší hotová fáze
  if(!A.ok[i]&&LF.bud<=0&&A.n)for(let d=1;d<nf;d++){if(A.ok[(i+d)%nf]){i=(i+d)%nf;break}if(A.ok[(i-d+nf)%nf]){i=(i-d+nf)%nf;break}}
  const px=i%A.cols*A.cw+1,py=(i/A.cols|0)*A.ch+1;
- if(!A.ok[i]){LF.bud--;A.n=(A.n||0)+1;A.ok[i]=1;const b=A.cv.getContext("2d"),c0=cx,d0=DPR,bx=BX,by=BY;b.save();b.setTransform(1,0,0,1,0,0);b.beginPath();b.rect(px-1,py-1,A.cw,A.ch);b.clip();
+ if(!A.ok[i]){if(!A.n)LF.nb--;LF.bud--;A.n=(A.n||0)+1;A.ok[i]=1;const b=A.cv.getContext("2d"),c0=cx,d0=DPR,bx=BX,by=BY;b.save();b.setTransform(1,0,0,1,0,0);b.beginPath();b.rect(px-1,py-1,A.cw,A.ch);b.clip();
   cx=b;DPR=K;BX=px/K;BY=py/K;try{pose(-P[1]*sc,-P[2]*sc,0,1,sc);DRAW[k]({...a,ph:i/nf*per},t)}finally{cx=c0;DPR=d0;BX=bx;BY=by}
   const tk=tintOf(o.d)*.7;if(tk>0){b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation="source-atop";b.globalAlpha=tk;b.fillStyle=rgb(col(o.d));b.fillRect(px-1,py-1,A.cw,A.ch)}b.restore()}
  A.sx=px;A.sy=py;return A}
@@ -366,25 +372,42 @@ const ZOO=[
  mkSolo({k:"swimcuke",d:9300,xf:.45,hover:true,fq:1.2,yamp:14}),
  mkSolo({k:"amphi",d:10500,xf:.42,hover:true,fq:1,yamp:6}),
 ];
+/* předehřátí: sprity ryb (8 fází na druh a hloubku) a krajiny mělčiny se jinak staví při prvním zobrazení – v prvních
+   snímcích seskoku všechny naráz (záškub desítky ms). Dokud je potápěč na lodi nebo plave, postaví se předem nejvýš jeden
+   kus za snímek, od mělčiny dolů (warmStep z draw). WARMQ = další práce na předehřátí (duchové soupeřů ve výzvě, src/vyzva.js):
+   funkce vrací true, dokud má co dělat. */
+const WARM={q:null,i:0},WARMQ=[],WSC=new Set();
+function warmScn(n){sceneSprites();const k=SCNK.k+"|"+n;if(WSC.has(k))return false;WSC.add(k);sceneSprites()[n];return true}
+function warmStep(){
+ while(WARMQ.length){if(WARMQ[0]())return;WARMQ.shift()}
+ if(!WARM.q){const q=[],seen=new Set(),add=(id,d)=>{const k=id+Math.round(tintOf(d)*10);if(!seen.has(k)){seen.add(k);q.push([d,()=>fishWarm(id,d)])}};
+  for(const o of ZOO){if(o.type==="school"){if(!o.proc)for(const sp of o.mix||[o.sp])add(sp,o.d)}else if(o.k==="fish")add(o.sp,o.d)}
+  // útes (20 m), šelf (240 m), vzdálené hřbety (300 m a 1 250 m)
+  q.push([20,()=>warmScn("reef")],[240,()=>warmScn("shelf")],[300,()=>warmScn("far1")],[1250,()=>warmScn("far2")]);
+  q.sort((a,b)=>a[0]-b[0]);WARM.q=q}
+ const q=WARM.q;while(WARM.i<q.length){if(q[WARM.i][1]())return;WARM.i++}}
 // glow druhy (bioluminiscence)
 const isGlow=o=>o.glow||o.k==="jelly"&&o.kind!=="moon"&&o.kind!=="comb"||o.k==="jelly"&&o.lum||o.k==="vamp"||o.k==="siph"||o.k==="angler";
 const QN=[.5,.75,1];
+// počet ryb hejna podle kvality: při ustálené kvalitě jako dřív (zaokrouhleně), při přechodu (QS mezi úrovněmi) plynule –
+// poslední ryba se prolne (o.fd = její průhlednost), takže při změně kvality nezmizí čtvrtina hejna naráz
+function qCount(n){const s=QS<0?0:QS>2?2:QS,i=s>=1?1:0,k=s-i,a=Math.max(2,Math.round(n*QN[i]));if(!k)return a;const b=Math.max(2,Math.round(n*QN[i+1]));return a+(b-a)*k}
 
 /* jeden snímek života: pohyb (jen u viditelných), tělo; po ztmavení hlubiny se zvlášť kreslí záře (lifeGlow) */
-let LF={on:[],fog:1,t:0,bud:2};
-function lifeFrame(t,dt,yOf,sY,diving,shallowLit){const s=Math.min(.05,dt/1000)*(RM?.55:1),fog=1-Math.min(.42,Math.max(0,depth-120)/2600),qn=QN[Math.max(0,Math.min(2,Q))],on=LF.on;on.length=0;LF.fog=fog;LF.t=t;
+let LF={on:[],fog:1,t:0,bud:2,nb:1};
+function lifeFrame(t,dt,yOf,sY,diving,shallowLit){const s=Math.min(.05,dt/1000)*(RM?.55:1),fog=1-Math.min(.42,Math.max(0,depth-120)/2600),on=LF.on;on.length=0;LF.fog=fog;LF.t=t;
  let best=1e9;LOOK=null;
  for(const o of ZOO){if(o._ps&&t-o._pt>6000)o._ps=null;const ay=yOf(o.d);if(ay<-260||ay>H+260||ay<sY+30||o.reef&&!diving)continue;on.push(o);o.ay=ay;
-  if(o.type==="school"){const m=o.m=Math.max(2,Math.round(o.n*qn));schoolStep(o,s,t,ay,m);
-   if(o.proc){const sp=Q<2;for(let i=0;i<m;i++){const a=o.F[i],f=face(a.f),ang=agAng(a,.5);cx.globalAlpha=fog;
-     if(sp){const A=procSpr(o,a,o.proc,o.sc,t);pose(a.x,ay+a.y,ang,f,a.z);cx.drawImage(A.cv,A.sx,A.sy,A.cw-2,A.ch-2,A.x,A.y,A.w,A.h)}else{pose(a.x,ay+a.y,ang,f,o.sc*a.z);if(o.proc==="dolphin")drDolphin(a);else drSquid(a)}}unpose();cx.globalAlpha=1}
+  if(o.type==="school"){const mf=qCount(o.n),m=o.m=Math.ceil(mf-1e-6);o.fd=1-(m-mf);schoolStep(o,s,t,ay,m);
+   if(o.proc){const sp=Q<2;for(let i=0;i<m;i++){const a=o.F[i],f=face(a.f),ang=agAng(a,.5);cx.globalAlpha=fog*(i===m-1?o.fd:1);
+     if(sp){const A=procSpr(o,a,o.proc,o.sc,t,a.x,ay+a.y);if(!A)continue;pose(a.x,ay+a.y,ang,f,a.z);cx.drawImage(A.cv,A.sx,A.sy,A.cw-2,A.ch-2,A.x,A.y,A.w,A.h)}else{pose(a.x,ay+a.y,ang,f,o.sc*a.z);if(o.proc==="dolphin")drDolphin(a);else drSquid(a)}}unpose();cx.globalAlpha=1}
    else schoolDraw(o,ay,m,fog);
    const a=o.F[0],d=Math.abs(a.x-DIV.x)+Math.abs(ay+a.y-DIV.y);if(d<best){best=d;LOOK={x:a.x,y:ay+a.y}}}
   else{soloStep(o,s,t,ay);const X=o.x,Y=ay+o.y;if(X<-260||X>W+260)continue;
    if(o.k==="amphi"){drAmphi(o,X,Y,t);continue}
    const f=face(o.f),ang=o.hover?0:agAng(o,.4);
-   const draw1=()=>{const ff=o.hover&&o.k!=="angler"&&o.k!=="gulper"?1:f;if(Q<2&&PSP[o.k]){const A=procSpr(o,o,o.k,o.sc,t);pose(X,Y,ang,ff,1);cx.drawImage(A.cv,A.sx,A.sy,A.cw-2,A.ch-2,A.x,A.y,A.w,A.h);unpose();return}
-    pose(X,Y,ang,ff,o.sc);if(o.k==="fish"){const fr=fishFrames(o.sp,o.d)[(((o.ph/TAU*FR)|0)%FR+FR)%FR];cx.drawImage(fr,-fr._ox,-fr._oy,fr._w,fr._h)}else DRAW[o.k](o,t);unpose()};
+   const draw1=()=>{const ff=o.hover&&o.k!=="angler"&&o.k!=="gulper"?1:f;if(Q<2&&PSP[o.k]){const A=procSpr(o,o,o.k,o.sc,t,X,Y);if(!A)return;pose(X,Y,ang,ff,1);cx.drawImage(A.cv,A.sx,A.sy,A.cw-2,A.ch-2,A.x,A.y,A.w,A.h);unpose();return}
+    pose(X,Y,ang,ff,o.sc);if(o.k==="fish"){const fr=(o.FA||(o.FA=fishFrames(o.sp,o.d)))[(((o.ph/TAU*FR)|0)%FR+FR)%FR];cx.drawImage(fr,-fr._ox,-fr._oy,fr._w,fr._h)}else DRAW[o.k](o,t);unpose()};
    cx.globalAlpha=fog;
    // velcí živočichové v mělčině: kaustiky a pohlcení barev přes vrstvu (lit)
    if(shallowLit&&Q>=2&&diving&&(o.k==="turtle"||o.k==="shark"||o.k==="ray")&&o.d<260){const R=(o.k==="shark"?150:95)*o.sc;lit(X-R,Y-R,R*2,R*2,draw1,c=>{c.globalAlpha=tintOf(o.d)*.7;c.fillStyle=rgb(col(o.d));c.fillRect(X-R,Y-R,R*2,R*2);causticFill(c,X-R,Y-R,R*2,R*2,shallowLit*(1-o.d/260),t,sY)})}
@@ -394,8 +417,8 @@ function lifeFrame(t,dt,yOf,sY,diving,shallowLit){const s=Math.min(.05,dt/1000)*
 // bioluminiscence: kreslí se přes tmu hlubiny (lighter), lum = jak moc je tma
 function lifeGlow(t,deep){const lum=Math.min(1,.25+deep*1.1);if(!LF.on.length)return;cx.save();cx.globalCompositeOperation="lighter";
  for(const o of LF.on){if(!isGlow(o))continue;
-  if(o.type==="school"){const S=FSP[o.sp],m=o.m;for(let i=0;i<m;i++){const a=o.F[i],X=a.x,Y=o.ay+a.y;if(o.proc==="squid"){for(let j=0;j<4;j++)glow(X+face(a.f)*(j*7-6)*a.z,Y+(j%2?2:-2),5,"90,170,255",lum*(.5+.5*Math.sin(t/240+i+j)));continue}
-   if(!S||!S.pp)continue;const ga=lum*(.55+.45*Math.sin(t/330+i));if(Q<1){glow(X,Y,S.L*o.sc*a.z*.32,S.gl,ga*.7);continue}cx.globalAlpha=ga;fishLights(S,a,X,Y,o.sc*a.z,agAng(a,.55),a.f)}}
+  if(o.type==="school"){const S=FSP[o.sp],m=o.m;for(let i=0;i<m;i++){const a=o.F[i],X=a.x,Y=o.ay+a.y,fd=i===m-1?o.fd:1;if(o.proc==="squid"){for(let j=0;j<4;j++)glow(X+face(a.f)*(j*7-6)*a.z,Y+(j%2?2:-2),5,"90,170,255",lum*fd*(.5+.5*Math.sin(t/240+i+j)));continue}
+   if(!S||!S.pp)continue;const ga=lum*fd*(.55+.45*Math.sin(t/330+i));if(Q<1){glow(X,Y,S.L*o.sc*a.z*.32,S.gl,ga*.7);continue}cx.globalAlpha=ga;fishLights(S,a,X,Y,o.sc*a.z,agAng(a,.55),a.f)}}
   else{const X=o.x,Y=o.ay+o.y,f=face(o.f);
    if(o.k==="fish"){const S=FSP[o.sp];cx.globalAlpha=lum*.85;fishLights(S,o,X,Y,o.sc,agAng(o,.4),o.f);glow(X+f*S.L*.5,Y+S.L*.1,7,"255,80,70",lum*.7);glow(X+f*S.L*.42,Y+S.L*.28,6,"150,200,255",lum*(.6+.4*Math.sin(t/300)))}
    else if(o.k==="angler"){const[lx,ly]=lurePos(o),g=.7+Math.sin(t/280)*.3;glow(X+f*lx*o.sc,Y+ly*o.sc,34,"140,230,255",lum*g*.55);glow(X+f*lx*o.sc,Y+ly*o.sc,9,"200,250,255",lum*g)}
@@ -405,7 +428,7 @@ function lifeGlow(t,deep){const lum=Math.min(1,.25+deep*1.1);if(!LF.on.length)re
 
 /* ---------- vzdálené siluety (paralaxa 0,45: pohybují se pomaleji, tlumené vodou): keporkak, vorvaň, žraloci, hejno ---------- */
 const FAR=[{k:"hump",d:150,xf:.75,v:-9,s:1},{k:"sharks",d:90,xf:.2,v:14,s:1},{k:"cloud",d:420,xf:.3,v:6,s:1},{k:"sperm",d:1250,xf:.3,v:10,s:1},{k:"hump",d:620,xf:.2,v:7,s:.8}];
-function farLife(t,yFar,sY){const a0=Math.max(0,1-depth/3000);if(a0<=0||Q<1)return;
+function farLife(t,yFar,sY,fa=1){const a0=Math.max(0,1-depth/3000)*fa*qf(1);if(a0<=0)return;
  for(const o of FAR){const y=yFar(o.d);if(y<sY+40||y<-200||y>H+200)continue;const span=W+700,x=((W*o.xf+o.v*t/1000)%span+span)%span-350,dir=o.v<0?-1:1,al=a0*(o.k==="cloud"?.16:.2);
   cx.save();cx.translate(x,y);cx.scale(dir*o.s,o.s);cx.fillStyle=`rgba(0,10,24,${al})`;const ph=t/1600;
   if(o.k==="hump"){cx.beginPath();cx.moveTo(150,4);cx.quadraticCurveTo(140,-22,70,-26);cx.quadraticCurveTo(-60,-24,-150,-4);cx.quadraticCurveTo(-170,-2+Math.sin(ph)*6,-200,-26+Math.sin(ph)*10);cx.quadraticCurveTo(-186,0,-204,22+Math.sin(ph)*10);cx.quadraticCurveTo(-172,8,-150,6);cx.quadraticCurveTo(-40,26,80,24);cx.quadraticCurveTo(140,20,150,4);cx.fill();
