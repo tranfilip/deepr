@@ -479,35 +479,35 @@ html.sky-n .stage:not(.play) .card{--tint:rgba(0,24,52,.42)}
 @media(max-width:350px){.hm .mode{padding-left:12px;padding-right:10px}.hm .mn{font-size:18px}.hm .mr b{font-size:17px}}
 @media(max-height:620px){.chn .qn{display:none}.chn h2{font-size:26px;margin-bottom:6px}.chn .anote{font-size:13px;margin-bottom:4px}.chn .hm{margin-top:10px}}
 
-/* ---------- Denní ponor (src/denni.js): karta na úvodu přes celou šířku – plná teplá bílá, černý text, jediný akcent
+/* ---------- Denní ponor (src/denni.js): karta na úvodu přes celou šířku – plná téměř černá, bílý text, jediný akcent
    = signální oranžová z pruhu lodi a ploutví potápěče (--dlo = #ff8a6b ve src/vykreslovani.js a SUIT.acc ve src/potapec.js):
-   jen plamen série a tlačítko Zahrát. Bez skla, gradientu, záře a stínu; ve dne i v noci stejná. Kontrast: #111 na #f4f1ea 17:1,
-   #4a4a4a 8:1, #111 na oranžové 8:1. ---------- */
+   jen plamen série a tlačítko Zahrát. Bez skla, gradientu, záře a stínu; ve dne i v noci stejná. Kontrast: bílá na #0b1118 19:1,
+   #b4bcc6 10:1, #111 na oranžové 8:1, plamen 8:1. ---------- */
 .dlw{margin:16px 0 0;text-align:left}
-.dlc{--c:#111;--dlo:#ff8a6b;--dlbg:#f4f1ea;--dlk:#111;--dlg:#4a4a4a;position:relative;display:block;width:100%;box-sizing:border-box;padding:14px 14px 14px 16px;border:1px solid rgba(17,17,17,.14);border-radius:26px;font:inherit;color:var(--dlk);text-align:left;cursor:pointer;overflow:hidden;
+.dlc{--c:#111;--dlo:#ff8a6b;--dlbg:#0b1118;--dlk:#fff;--dlg:#b4bcc6;position:relative;display:block;width:100%;box-sizing:border-box;padding:14px 14px 14px 16px;border:1px solid rgba(255,255,255,.16);border-radius:26px;font:inherit;color:var(--dlk);text-align:left;cursor:pointer;overflow:hidden;
  background:var(--dlbg);box-shadow:none;text-shadow:none;
  animation:rise .5s cubic-bezier(.2,1.2,.3,1) both;transition:transform .25s cubic-bezier(.2,1.6,.4,1),border-color .2s,background .2s}
 .dlc *{text-shadow:none}
 .dlc:active{transform:scale(.98)}
-@media(hover:hover) and (pointer:fine){.dlc:hover{border-color:rgba(17,17,17,.32)}.dlc.done:hover{background:#f8f6f1}}
+@media(hover:hover) and (pointer:fine){.dlc:hover{border-color:rgba(255,255,255,.32)}.dlc.done:hover{background:#111924}}
 .dlc:focus-visible{outline:2px solid var(--dlk);outline-offset:2px}
 .dlh{display:flex;align-items:center;gap:10px;min-width:0}
 .dlc .mi{color:var(--dlk)}.dlc .mi svg{width:28px;height:28px}
 .dln{flex:0 1 auto;font-size:clamp(18px,5.3vw,21px);font-weight:800;letter-spacing:-.02em;line-height:1.12;color:var(--dlk);min-width:0;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:normal}
 .dln b{white-space:nowrap}:lang(de) .dln{font-size:clamp(17px,4.8vw,20px)}
 .dln b{color:var(--dlk);font-weight:850}
-.dlnew{flex:none;margin-left:auto;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--dlk)}
+.dlnew{flex:none;margin-left:auto;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#111;background:#fff}
 .dlb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
 .dli{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;flex:1 1 auto}
 .dlsub{font-size:14px;font-weight:650;color:var(--dlg)}
-.dlc .dlgo{flex:none;min-height:48px;padding:0 26px;font-size:17px;font-weight:800;color:var(--dlk);background:var(--dlo);box-shadow:none}
+.dlc .dlgo{flex:none;min-height:48px;padding:0 26px;font-size:17px;font-weight:800;color:#111;background:var(--dlo);box-shadow:none}
 @media(hover:hover) and (pointer:fine){.dlc .dlgo:hover{filter:none;background:#ff7d5c}}
 .dlc .dlgo:focus-visible{outline:2px solid var(--dlk);outline-offset:2px}
 .dlgo.busy{opacity:.7;pointer-events:none}
 .dls{display:inline-flex;align-items:baseline;gap:4px;padding:3px 10px 3px 8px;border-radius:99px;background:rgba(255,140,40,.2);box-shadow:inset 0 0 0 1px rgba(255,180,90,.35);color:#ffe0b0;font-size:13px;font-weight:650;white-space:nowrap;text-shadow:0 1px 2px rgba(40,16,0,.45)}
 .dls svg{flex:none;align-self:center;width:16px;height:16px;color:var(--flame)}.dls.off svg{color:inherit;opacity:.7}.dls b{font-size:15px;font-weight:850;color:#fff;font-variant-numeric:tabular-nums}.dls small{font-size:12px;font-weight:650}
 .dls.off{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#d5e4f3}
-.dlc .dls,.dlc .dls.off{background:transparent;box-shadow:inset 0 0 0 1px rgba(17,17,17,.18);color:var(--dlg)}
+.dlc .dls,.dlc .dls.off{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:var(--dlg)}
 .dlc .dls svg{color:var(--dlo)}.dlc .dls.off svg{color:var(--dlg)}.dlc .dls b{color:var(--dlk)}
 .dlc.done .dlh .dls{margin-left:auto;flex:none}.dlc.done .dlh .dls small{display:none}
 .dlc.done .dlb{justify-content:flex-start;align-items:baseline;gap:10px;margin-top:8px;flex-wrap:wrap}
