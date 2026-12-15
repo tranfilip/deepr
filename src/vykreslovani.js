@@ -585,7 +585,7 @@ function edgeTint(t,sY,dD){if(t-EDT<400)return;EDT=t;let c;
  else{const w=colT(Math.max(0,depth-160)),k=(1-.84*dD)*.88;c=w.map(v=>v*k)}
  const hx="#"+c.map(v=>(sat(Math.round(v),0,255)|0).toString(16).padStart(2,"0")).join("");if(hx===EDK)return;EDK=hx;
  if(THM)THM.setAttribute("content",hx);document.documentElement.style.backgroundColor=hx}
-function draw(t){const dt=draw.rs?(draw.rs=0,16):Math.min(t-lastT,50)||16,t0=FPS?performance.now():0;lastT=t;frameAvg=frameAvg*.95+dt*.05;
+function draw(t){const dt=draw.rs?(draw.rs=0,16):Math.min(t-lastT,50)||16,t0=performance.now();lastT=t;frameAvg=frameAvg*.95+dt*.05;
  // adaptivní kvalita: při dlouhodobě pomalých snímcích (průměr nad 24 ms aspoň 1,5 s – ne kvůli jednomu záškubu) sníží
  // (méně ryb, částic a efektů), po 15 s plynulého běhu ji (nejvýš dvakrát) zase vrátí; QS přechod rozloží do ~1,5 s
  if(t>8000&&t>draw.cool){if(frameAvg>24&&Q>0){if((draw.bad+=dt)>1500){Q--;SBK=0;draw.good=0;draw.bad=0;coolQ(t)}}
@@ -651,7 +651,8 @@ function draw(t){const dt=draw.rs?(draw.rs=0,16):Math.min(t-lastT,50)||16,t0=FPS
  const dr=Math.round(depth);if(dr!==hudD){hudD=dr;dmEl.textContent=fmt(dr)}
  edgeTint(t,sY,dD);
  // předehřátí spritů (ryby, krajina mělčiny, duchové soupeřů): nejvýš jeden kus za snímek, ne během seskoku a výstupu
- if((S.m==="deck"||S.m==="dive")&&t>2500)warmStep();
+ // a jen ve snímku, který má rezervu (kreslení do 6 ms; aspoň jednou za sekundu, ať pomalé zařízení předehřátí nevynechá úplně)
+ if((S.m==="deck"||S.m==="dive")&&t>2500&&(performance.now()-t0<6||t-WARM.t>1000)){WARM.t=t;warmStep()}
  if(FPS)fpsMeter(t,performance.now()-t0);
  requestAnimationFrame(draw)}
 const FPS=/[?&]fps\b/.test(location.search);let fpsEl=null,fpsN=0,fpsT0=0,fpsMax=0,fpsJs=0;

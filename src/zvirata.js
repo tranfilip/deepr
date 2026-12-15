@@ -376,7 +376,7 @@ const ZOO=[
    snímcích seskoku všechny naráz (záškub desítky ms). Dokud je potápěč na lodi nebo plave, postaví se předem nejvýš jeden
    kus za snímek, od mělčiny dolů (warmStep z draw). WARMQ = další práce na předehřátí (duchové soupeřů ve výzvě, src/vyzva.js):
    funkce vrací true, dokud má co dělat. */
-const WARM={q:null,i:0},WARMQ=[],WSC=new Set();
+const WARM={q:null,i:0,t:0},WARMQ=[],WSC=new Set();
 function warmScn(n){sceneSprites();const k=SCNK.k+"|"+n;if(WSC.has(k))return false;WSC.add(k);sceneSprites()[n];return true}
 function warmStep(){
  while(WARMQ.length){if(WARMQ[0]())return;WARMQ.shift()}
