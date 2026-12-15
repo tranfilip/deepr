@@ -9,7 +9,8 @@ import { setDb } from "../api/_lib/core.js";
 import daily from "../api/daily.js";
 import auth from "../api/auth.js";
 import sync from "../api/sync.js";
-import { POOL, DAILY, adminDaily } from "../api/_lib/daily.js";
+import { POOL, DAILY, adminDaily, calibrate, calParse, answersEntry, EST } from "../api/_lib/daily.js";
+import stats from "../api/stats.js";
 import { stats as adminStats } from "../api/admin.js";
 import "../src/slouceni.js";
 
@@ -48,6 +49,8 @@ const D = DAILY, SYNC = globalThis.DEEPR_SYNC;
   for (let n = 1; n <= 120; n++) {
     const ids = D.pick(n, POOL, used);
     if (ids.map((id) => by.get(id).lvl).join("") !== "112233") { check(false, `den ${n}: obtížnosti 2/2/2 seřazené`); break; }
+    const hs = ids.map((id) => DAILY.hardness(by.get(id), {}).h);
+    if (hs[4] - hs[1] < DAILY.TH[1] - DAILY.TH[0]) { check(false, `den ${n}: odstup lehkých a těžkých`); break; }
     for (const id of ids) { if (used[id]) rep++; used[id] = n; }
   }
   check(rep === 0, "120 dní bez jediného opakování otázky: " + rep);
@@ -56,6 +59,32 @@ const D = DAILY, SYNC = globalThis.DEEPR_SYNC;
   const free = POOL.find((x) => x.lvl === 1); delete all[free.id];
   const z = D.pick(999, POOL, all);
   check(z.includes(free.id) && z.length === 6, "po vyčerpání banky se bere poslední nepoužitá a pak nejdéle nepoužité");
+}
+// ruční obtížnost z tabulky data/denni-obtiznost.js (lehké = dobrý odhad z běžné zkušenosti, těžké = netušené řády)
+{
+  const T = globalThis.window.KRILLION_EST_DL, L = DAILY.levels(T), lv = (t) => (POOL.find((x) => x.row[2].startsWith(t)) || {}).lvl;
+  check(POOL.every((x) => L.has(x.id)), "každá otázka banky má ruční obtížnost: chybí " + POOL.filter((x) => !L.has(x.id)).length);
+  check(lv("Kolik minut má jeden den?") === 1 && lv("Kolik nohou má pavouk?") === 1 && lv("Kolik teček je dohromady na hrací kostce?") === 1, "dopočitatelné a známé otázky jsou lehké");
+  check(lv("Kolik kilokalorií má 100 g žampionů?") === 3 && lv("Kolik kávových zrn je v jednom kilogramu kávy?") === 3, "netušené řády jsou těžké");
+}
+// kalibrace: podíl do ±25 %, medián odchylky, obtížnost; od CAL_MIN odpovědí naměřená místo ruční
+{
+  const st = DAILY.calStat([5, 5, 10, 10, 0, 0, 0, 0, 0, 0]);
+  check(st.n === 30 && Math.abs(st.ok25 - 1 / 3) < 1e-9 && Math.abs(st.med - 13.5) < 1e-9, "podíl do ±25 % a medián odchylky z pásem: " + JSON.stringify(st));
+  check(Math.abs(st.h - (0.5 * (2 / 3) + 0.5 * 13.5 / 60)) < 1e-3, "obtížnost z podílu a mediánu: " + st.h);
+  const none = DAILY.calStat([0, 0, 0, 0, 0, 0, 0, 0, 0, 40]), exact = DAILY.calStat([40, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  check(none.h === 1 && none.med === DAILY.QB + 1 && exact.h < 0.05 && DAILY.calStat(null).n === 0, "bez odpovědí = nejtěžší, přesně = nejlehčí");
+  check(DAILY.cBin(0) === 0 && DAILY.cBin(9) === 1 && DAILY.cBin(10) === 2 && DAILY.cBin(DAILY.QB) === DAILY.CN - 2 && DAILY.cBin(DAILY.QB + 1) === DAILY.CN - 1, "pásma kalibrace");
+  // „lehká“ otázka, kterou skoro nikdo netrefí → s 30 odpověďmi patří mezi těžké, s 29 ještě ne
+  const e = POOL.filter((x) => x.lvl === 1), m = POOL.filter((x) => x.lvl === 2), h = POOL.filter((x) => x.lvl === 3), bad = e[5], hardC = [0, 1, 2, 3, 5, 8, 6, 3, 1, 1];
+  check(DAILY.hardness(bad, { [bad.id]: hardC }).s === "m" && DAILY.hCls(DAILY.hardness(bad, { [bad.id]: hardC }).h) === 3, "naměřená obtížnost od 30 odpovědí");
+  check(DAILY.hardness(bad, { [bad.id]: [0, 1, 2, 3, 5, 8, 6, 3, 1, 0] }).s === "r", "pod 30 odpověďmi ruční obtížnost");
+  const P = [bad, e[0], e[1], m[0], m[1], h[0]], ids = DAILY.pick(3, P, {}, { [bad.id]: hardC }), Hs = ids.map((id) => DAILY.hardness(P.find((x) => x.id === id), { [bad.id]: hardC }).h);
+  check(ids.slice(4).includes(bad.id) && ids.length === 6, "otázka naměřená jako těžká jde mezi těžké: " + ids.indexOf(bad.id));
+  check(Hs.every((x, i) => !i || x >= Hs[i - 1]), "sada seřazená od nejlehčí po nejtěžší: " + Hs.join(" "));
+  // lehká naměřená jako lehčí než ruční odhad → první
+  const easyC = [30, 8, 2, 0, 0, 0, 0, 0, 0, 0], ids2 = DAILY.pick(3, P, {}, { [m[0].id]: easyC });
+  check(ids2[0] === m[0].id, "otázka naměřená jako velmi lehká je první");
 }
 // hodnocení shodné s režimem Odhad (estScore v src/data.js)
 {
@@ -127,7 +156,11 @@ let Q;
   check(r.status === 200 && r.json.q.length === 6, "sada otázek dne: " + r.text.slice(0, 200));
   check(/s-maxage=86400/.test(r.headers["cache-control"] || ""), "sada se cachuje na CDN");
   Q = r.json.q;
-  check(Q.map((x) => x.l).join("") === "112233" && Q.every((x) => x.q.split("|").length === 3 && x.v > 0), "otázky s obtížností 2/2/2 a texty ve všech jazycích");
+  check(Q.every((x) => !("l" in x) && x.q.split("|").length === 3 && x.v > 0), "otázky bez obtížnosti (hráčům se neukazuje) a s texty ve všech jazycích");
+  const by = new Map(POOL.map((x) => [x.id, x])), A0 = Object.fromEntries(R.dump().get("dl:a:" + N).v);
+  check(Q.map((x) => by.get(x.id).lvl).join("") === "112233", "sada 2 lehké, 2 střední, 2 těžké, seřazené");
+  const pr = [0, 1, 2, 3, 4, 5].map((i) => /^(\d+)r0$/.exec(A0["p" + i] || "")).map((m) => (m ? +m[1] : NaN));
+  check(pr.every((x, i) => isFinite(x) && (!i || x >= pr[i - 1])), "předpokládaná obtížnost uložená při výběru: " + JSON.stringify(A0));
   const again = await device("10.1.0.2").set(N);
   check(JSON.stringify(again.json.q) === JSON.stringify(Q), "všichni hráči mají stejnou sadu");
   check(JSON.parse(R.dump().get("dl:q:" + N).v).length === 6 && R.dump().get("dl:used").v.size === 6, "sada uložená v Redisu, otázky označené jako použité");
@@ -197,6 +230,36 @@ const vals = () => Q.map((x) => x.v);
   check(s.q.length === 6 && s.q.every((q) => q.q && !q.q.includes("|") && q.t === 16 && q.ok25 >= 0), "správce: úspěšnost dnešních otázek (česky)");
   const full = await adminStats(await (await import("../api/_lib/core.js")).db());
   check(full.daily && Array.isArray(full.daily.days) && "dl" in full.byMode, "přehled správce obsahuje Denní ponor");
+}
+// odpovědi z běžného Odhadu → qa:log (jeden příkaz na hru), pásmo počítá server
+const est = (b, ip = "10.7.0.1") => device(ip).call(stats, "POST", "/api/stats", b);
+{
+  const id0 = Q[0].id, v0 = Q[0].v, other = [...EST.keys()].find((k) => !Q.some((x) => x.id === k));
+  R.reset();
+  const r = await est({ q: [[id0, v0 * 100], [other, 0], ["neznama", 5]] });
+  check(r.status === 204 && R.stats.cmds === 1 && R.stats.byCmd.rpush === 1, "odpovědi hry Odhadu = 1 příkaz: " + r.status + " " + JSON.stringify(R.stats.byCmd));
+  check(R.dump().get("qa:log").v[0] === id0 + ".200 " + other + "." + (D.QB + 1), "položka logu s pásmy podle hodnot serveru: " + R.dump().get("qa:log").v[0]);
+  for (const bad of [[], [[id0, -1]], [[id0, "5"]], [[id0, 1], [id0, 2]], Array(13).fill(0).map((_, i) => ["x" + i, 1]), "x"]) check((await est({ q: bad })).status === 400, "neplatné odpovědi Odhadu: " + JSON.stringify(bad).slice(0, 40));
+  check(answersEntry([["neznama", 1]]) === null, "jen neznámé otázky = nic se neuloží");
+  for (let i = 0; i < 29; i++) await est({ q: [[id0, v0 * 100]] }, "10.7.1." + i);
+}
+// sloučení do kalibrace: log + uzavřené hádanky (statistiky dl:a), jednou denně při vzniku sady
+{
+  const db = await (await import("../api/_lib/core.js")).db(), id0 = Q[0].id;
+  check(!!R.dump().get("qa:lk"), "sloučení proběhlo už při vzniku sady (zámek 60 s)");
+  await R.del("qa:lk"); R.reset();
+  const cal = await calibrate(db, N + 4);
+  const C = calParse(R.dump().get("qa").v), c0 = C.q[id0], n0 = c0.reduce((a, b) => a + b, 0);
+  check(C.d === N && !R.dump().get("qa:log"), "uzavřené hádanky i log započtené, log vyprázdněný: " + C.d);
+  check(n0 === 16 + 30 && c0[D.cBin(200)] === 30, "odpovědi z Denního ponoru (16) i z Odhadu (30): " + JSON.stringify(c0));
+  check(D.hardness(POOL.find((x) => x.id === id0), cal).s === "m", "otázka s aspoň 30 odpověďmi má naměřenou obtížnost");
+  check(R.stats.cmds <= 5 + 2 * 5, "sloučení ≤ 5 + 2 příkazy na nově uzavřenou hádanku: " + R.stats.cmds + " " + JSON.stringify(R.stats.byCmd));
+  R.reset(); await calibrate(db, N + 4); check(R.stats.cmds <= 2, "souběžné sloučení (zámek) jen přečte výsledek: " + R.stats.cmds);
+  await R.del("qa:lk"); R.reset(); await calibrate(db, N + 4);
+  check(R.stats.cmds <= 3 && calParse(R.dump().get("qa").v).q[id0].reduce((a, b) => a + b, 0) === 46, "nic nového = nic se nezapíše ani nezapočte dvakrát: " + R.stats.cmds);
+  const s = await adminDaily(db, N), t = s.sets[0];
+  check(t.n === N && t.q.length === 6 && t.q.every((x) => x.p && x.p.s === "r" && x.t === 16 && x.h >= 0 && x.h <= 1 && x.med >= 0), "správce: předpokládaná a naměřená obtížnost otázek: " + JSON.stringify(t.q[0]).slice(0, 300));
+  check(s.q.length === 6 && s.cal.n >= 1 && s.cal.answers >= 46 && s.cal.off.length >= 1, "správce: shoda ruční obtížnosti s daty: " + JSON.stringify(s.cal).slice(0, 200));
 }
 // dohrání těsně po půlnoci: včerejší hádanka jde ještě uložit, starší ne
 {

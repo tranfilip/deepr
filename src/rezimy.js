@@ -87,7 +87,7 @@ function startEst(ch,dl){ch=dl?null:chRun(ch,"est");statGame(dl?"dl":"est");trac
 function estMulReset(){run.mul=1;for(const o of card.querySelectorAll("#mu button"))o.classList.remove("on")}
 function askEst(){busy=false;advT=null;run.n++;estMulReset();run.qAt=performance.now();o2();const q=run.dl?run.dl.Q[run.n-1]:run.ch?chPickEst(run):pickEst(ms,run);if(!run.ch&&!run.dl)saveM();run.q=q;
  if(run.n===1&&run.ch)chStarted();
- run.paint=re=>{const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:${re===true?"none":"fade .45s both"}"><div class="qn">${run.dl?`<span class="qp l${q.lvl}"><b class="qnum">${run.n}</b><span class="lvl">${LVN(q.lvl)}</span><span class="bb" aria-hidden="true">${"<i></i>".repeat(q.lvl)}</span></span>`:`<span class="qp"><b class="qnum">${run.n}</b><span class="lvl">${tt("est.of",{n:EST_N})}</span></span>`}</div><div class="q">${esc(q.q)}</div></div>`};run.paint();
+ run.paint=re=>{const pn=$("pn");pn.className="panel";pn.onclick=null;pn.innerHTML=`<div style="animation:${re===true?"none":"fade .45s both"}"><div class="qn"><span class="qp"><b class="qnum">${run.n}</b><span class="lvl">${tt("est.of",{n:estN()})}</span></span></div><div class="q">${esc(q.q)}</div></div>`};run.paint();
  const a=$("a");a.value="";$("f").classList.remove("dim");$("h").textContent="";$("un").textContent=SHORTU.has(q.u)?q.u:"";$("mu").style.visibility="";
  try{a.focus({preventScroll:true})}catch(e){}
  tick(EST_T+readT(q.q.length,80,10,5),()=>submitEst(true))}
@@ -102,7 +102,7 @@ function submitEst(timeout){const a=$("a");if(!a||busy||!run||run.mode!=="est")r
  try{a.focus({preventScroll:true})}catch(e){}
  clearTimeout(advT);advT=setTimeout(advEst,5500)}
 function advEst(){if(!advT)return;clearTimeout(advT);advT=null;if(run.n>=estN())endEst();else askEst()}
-function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.classList.remove("play");if(run.dl){dlEnd(run);return}const e=ms.est,m=run.pts,prev=e.best;track("game_end",{mode:"est",depth:Math.round(m/100)*100,challenge:!!run.ch});if(!run.ch){if(m>e.best)e.best=m;e.runs++;pushScore(e,m);saveM();accDirty()}else chFinish();
+function endEst(){stopT();const a=$("a");a&&a.blur();card.onclick=null;stage.classList.remove("play");if(run.dl){dlEnd(run);return}statAnswers(run.res);const e=ms.est,m=run.pts,prev=e.best;track("game_end",{mode:"est",depth:Math.round(m/100)*100,challenge:!!run.ch});if(!run.ch){if(m>e.best)e.best=m;e.runs++;pushScore(e,m);saveM();accDirty()}else chFinish();
  const r0=run,ex=r0.res.filter(x=>x.s.k===0).length,good=r0.res.filter(x=>x.s.k<=1).length,ans=r0.res.filter(x=>x.g>0),dev=ans.length?Math.exp(ans.reduce((s,x)=>s+Math.log(x.s.q),0)/ans.length):0;
  const mk=()=>({title:r0.ch?tt("ch.endTitle",{mode:tt("mode.est")}):tt("est.endTitle"),m,prev,runs:e.runs,scores:e.scores,again:()=>startEst(),
   ch:r0.ch,
