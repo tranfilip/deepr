@@ -653,9 +653,10 @@ function draw(t){const dt=draw.rs?(draw.rs=0,16):Math.min(t-lastT,50)||16,t0=per
  edgeTint(t,sY,dD);
  // předehřátí spritů (ryby, krajina mělčiny, duchové soupeřů): nejvýš jeden kus za snímek, ne během seskoku a výstupu
  // a jen ve snímku, který má rezervu (zařízení stíhá – průměr snímku pod 20 ms – a kreslení trvalo do 6 ms); jinak nejvýš
-// jednou za 250 ms, ať pomalé zařízení nezatíží, ale předehřátí úplně nevynechá
- // Na palubě se tak napřed dopočítají i snímky kaustik (cauGen), které by jinak běžely až v prvních sekundách ponoru.
- if((S.m==="deck"||S.m==="dive")&&t>2500&&(frameAvg<20&&performance.now()-t0<6||t-WARM.t>250)){WARM.t=t;if(!WARMQ.length&&S.m==="deck"&&cauN<CF)cauGen();else warmStep()}
+// jednou za 100 ms, ať pomalé zařízení nezatíží, ale předehřátí úplně nevynechá
+ // Až je hotové, dopočítají se na palubě i snímky kaustik (cauGen), které by jinak běžely v prvních sekundách ponoru – ty se
+// ale počítají po kouscích, takže záškub nedělají a jdou až nakonec.
+ if((S.m==="deck"||S.m==="dive")&&t>2500&&(frameAvg<20&&performance.now()-t0<6||t-WARM.t>100)){WARM.t=t;if(!warmStep()&&S.m==="deck"&&cauN<CF)cauGen()}
  if(FPS)fpsMeter(t,performance.now()-t0);
  requestAnimationFrame(draw)}
 const FPS=/[?&]fps\b/.test(location.search);let fpsEl=null,fpsN=0,fpsT0=0,fpsMax=0,fpsJs=0;

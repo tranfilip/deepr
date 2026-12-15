@@ -375,17 +375,17 @@ const ZOO=[
 /* předehřátí: sprity ryb (8 fází na druh a hloubku) a krajiny mělčiny se jinak staví při prvním zobrazení – v prvních
    snímcích seskoku všechny naráz (záškub desítky ms). Dokud je potápěč na lodi nebo plave, postaví se předem nejvýš jeden
    kus za snímek, od mělčiny dolů (warmStep z draw). WARMQ = další práce na předehřátí (duchové soupeřů ve výzvě, src/vyzva.js):
-   funkce vrací true, dokud má co dělat. */
+   funkce vrací true, dokud má co dělat; warmStep vrací true, když něco postavil. */
 const WARM={q:null,i:0,t:0},WARMQ=[],WSC=new Set();
 function warmScn(n){sceneSprites();const k=SCNK.k+"|"+n;if(WSC.has(k))return false;WSC.add(k);sceneSprites()[n];return true}
 function warmStep(){
- while(WARMQ.length){if(WARMQ[0]())return;WARMQ.shift()}
+ while(WARMQ.length){if(WARMQ[0]())return true;WARMQ.shift()}
  if(!WARM.q){const q=[],seen=new Set(),add=(id,d)=>{const k=id+Math.round(tintOf(d)*10);if(!seen.has(k)){seen.add(k);q.push([d,()=>fishWarm(id,d)])}};
   for(const o of ZOO){if(o.type==="school"){if(!o.proc)for(const sp of o.mix||[o.sp])add(sp,o.d)}else if(o.k==="fish")add(o.sp,o.d)}
   // útes (20 m), šelf (240 m), vzdálené hřbety (300 m a 1 250 m)
   q.push([20,()=>warmScn("reef")],[240,()=>warmScn("shelf")],[300,()=>warmScn("far1")],[1250,()=>warmScn("far2")]);
   q.sort((a,b)=>a[0]-b[0]);WARM.q=q}
- const q=WARM.q;while(WARM.i<q.length){if(q[WARM.i][1]())return;WARM.i++}}
+ const q=WARM.q;while(WARM.i<q.length){if(q[WARM.i][1]())return true;WARM.i++}return false} // false = vše hotové
 // glow druhy (bioluminiscence)
 const isGlow=o=>o.glow||o.k==="jelly"&&o.kind!=="moon"&&o.kind!=="comb"||o.k==="jelly"&&o.lum||o.k==="vamp"||o.k==="siph"||o.k==="angler";
 const QN=[.5,.75,1];
