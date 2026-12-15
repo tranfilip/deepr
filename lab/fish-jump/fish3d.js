@@ -1,9 +1,143 @@
-// Deepr lab – úlovek: 3D část (three.js). Ryba = rovina s průhlednou texturou, mrskání ve vertex shaderu.
-// Modul se načítá líně (import() z main.js), three.js tak stahuje jen tahle stránka.
+// Deepr lab – úlovek: 3D část (three.js). Ryba = „nafouknutá“ silueta: síť podle obrysu z alfa kanálu
+// textury, vrcholy vysunuté do hloubky podle vzdálenosti od okraje (distance field). Přední strana má
+// texturu, zadní tutéž zrcadlově (stejné UV) a na okraji se potkají ve stejných bodech bez švu.
+// Mrskání je ve vertex shaderu. Modul se načítá líně (import() z main.js), three.js tak stahuje jen tahle stránka.
 import * as THREE from "three";
 
-const SEG_X = 160, SEG_Y = 16;   // segmenty roviny – dost na hladký ohyb i světlo
 const SHRINK_N = 12;             // kroky integrace délky páteře (v shaderu i v JS)
+
+// ---- objem z alfa kanálu ------------------------------------------------------------------------
+// přesná euklidovská vzdálenostní transformace (Felzenszwalb & Huttenlocher), vrací vzdálenost v buňkách
+const BIG = 1e10;
+function edt(feature, w, h) {
+  const f = new Float64Array(Math.max(w, h)), d = new Float64Array(Math.max(w, h));
+  const v = new Int32Array(Math.max(w, h)), z = new Float64Array(Math.max(w, h) + 1);
+  const g = new Float64Array(w * h);
+  for (let i = 0; i < w * h; i++) g[i] = feature[i] ? 0 : BIG;
+  const pass = (n) => {
+    let k = 0; v[0] = 0; z[0] = -BIG; z[1] = BIG;
+    for (let q = 1; q < n; q++) {
+      let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+      k++; v[k] = q; z[k] = s; z[k + 1] = BIG;
+    }
+    k = 0;
+    for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
+  };
+  for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; pass(h); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; }
+  for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = g[y * w + x]; pass(w); for (let x = 0; x < w; x++) g[y * w + x] = Math.sqrt(d[x]); }
+  return g;
+}
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// síť: mřížka vrcholů (čtvercové buňky) přes texturu, jen buňky u ryby; z = ± tloušťka v daném bodě
+function buildVolume(image, fish, vol) {
+  const H = image.naturalHeight / image.naturalWidth;
+  const G = vol.grid, NX = G + 1, NY = Math.round(G * H) + 1, n = NX * NY, cs = 1 / G;
+  // pokrytí alfou kolem každého vrcholu (průměr 4×4 px zmenšeného obrázku)
+  const SS = 4, CW = G * SS, CH = (NY - 1) * SS;
+  const c = document.createElement("canvas"); c.width = CW; c.height = CH;
+  const g2 = c.getContext("2d", { willReadFrequently: true });
+  if (fish.facing < 0) { g2.translate(CW, 0); g2.scale(-1, 1); }   // síť je vždy „hlavou vpravo“ (shader ji tak ohýbá)
+  g2.drawImage(image, 0, 0, CW, CH);
+  const px = g2.getImageData(0, 0, CW, CH).data;
+  c.width = c.height = 1;
+  const cov = new Float32Array(n);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const cy0 = (NY - 1 - j) * SS, cx0 = i * SS;  // v roste nahoru, plátno dolů
+    let s = 0, m = 0;
+    for (let yy = cy0 - 2; yy < cy0 + 2; yy++) for (let xx = cx0 - 2; xx < cx0 + 2; xx++) {
+      if (xx < 0 || yy < 0 || xx >= CW || yy >= CH) { m++; continue; }
+      s += px[(yy * CW + xx) * 4 + 3]; m++;
+    }
+    cov[j * NX + i] = s / (255 * m);
+  }
+  const inside = new Uint8Array(n), outside = new Uint8Array(n);
+  for (let k = 0; k < n; k++) { inside[k] = cov[k] > 0.5 ? 1 : 0; outside[k] = 1 - inside[k]; }
+  const dIn = edt(outside, NX, NY), dOut = edt(inside, NX, NY);
+  const sd = new Float32Array(n);  // znaménková vzdálenost od obrysu (buňky, uvnitř kladná)
+  let maxIn = 0;
+  for (let k = 0; k < n; k++) { sd[k] = inside[k] ? dIn[k] - 0.5 : 0.5 - dOut[k]; if (dIn[k] > maxIn) maxIn = dIn[k]; }
+  // tělo = silueta bez tenkých částí (morfologické otevření kruhem): ploutve a ocas do něj nepatří
+  const r = vol.finCut * maxIn, core = new Uint8Array(n);
+  for (let k = 0; k < n; k++) core[k] = dIn[k] >= r ? 1 : 0;
+  const dCore = edt(core, NX, NY), notBody = new Uint8Array(n);
+  for (let k = 0; k < n; k++) notBody[k] = inside[k] && dCore[k] <= r ? 0 : 1;
+  const dB = edt(notBody, NX, NY);
+  let DB = 0;
+  for (let k = 0; k < n; k++) if (dB[k] > DB) DB = dB[k];
+  // tloušťka: tělo zakulacené k okrajům (profil elipsy), ploutve a ocas skoro ploché
+  const a = vol.thickness * H / 2, af = vol.fin * H / 2;
+  let f = new Float32Array(n);
+  for (let k = 0; k < n; k++) {
+    if (sd[k] <= 0) continue;
+    const u = Math.min(1, Math.max(0, dB[k] - 0.5) / Math.max(DB - 0.5, 1));
+    const body = a * Math.pow(Math.max(0, 1 - (1 - u) * (1 - u)), vol.profile);
+    f[k] = Math.max(body, af * sstep(0, 3, sd[k]));
+  }
+  // hladké napojení ploutví na tělo (rozmazání 3×3, dvakrát), na obrysu přesně nula
+  for (let pass = 0; pass < 2; pass++) {
+    const o = new Float32Array(n);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      let s = 0, m = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const ii = i + di, jj = j + dj;
+        if (ii < 0 || jj < 0 || ii >= NX || jj >= NY) continue;
+        const wgt = (di ? 1 : 2) * (dj ? 1 : 2); s += f[jj * NX + ii] * wgt; m += wgt;
+      }
+      o[j * NX + i] = s / m;
+    }
+    f = o;
+  }
+  for (let k = 0; k < n; k++) f[k] *= sstep(0, 1.2, sd[k]);
+  // pro normály: venku plocha pokračuje dolů, takže na obrysu se normála stočí do roviny (oba boky stejně)
+  const fe = new Float32Array(n);
+  for (let k = 0; k < n; k++) fe[k] = sd[k] > 0 ? f[k] : sd[k] * cs;
+  // které buňky do sítě: uvnitř nebo do 1,5 buňky od obrysu (průhledný okraj zahodí fragment shader)
+  const near = new Uint8Array(n);
+  for (let k = 0; k < n; k++) near[k] = dOut[k] <= 1.5 ? 1 : 0;
+  const cell = (i, j) => near[j * NX + i] || near[j * NX + i + 1] || near[(j + 1) * NX + i] || near[(j + 1) * NX + i + 1];
+  const idx = new Int32Array(n).fill(-1);
+  let nv = 0;
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) if (cell(i, j))
+    for (const k of [j * NX + i, j * NX + i + 1, (j + 1) * NX + i, (j + 1) * NX + i + 1]) if (idx[k] < 0) idx[k] = nv++;
+  const pos = new Float32Array(nv * 6), nor = new Float32Array(nv * 6), uvs = new Float32Array(nv * 4);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const k = j * NX + i, q = idx[k];
+    if (q < 0) continue;
+    const u = i / G, v = j / (NY - 1);
+    const fx = (fe[j * NX + Math.min(i + 1, NX - 1)] - fe[j * NX + Math.max(i - 1, 0)]) / (2 * cs);
+    const fy = (fe[Math.min(j + 1, NY - 1) * NX + i] - fe[Math.max(j - 1, 0) * NX + i]) / (2 * cs);
+    const l = 1 / Math.sqrt(fx * fx + fy * fy + 1);
+    for (let sdn = 0; sdn < 2; sdn++) {       // 0 = přední, 1 = zadní strana
+      const o = q + sdn * nv, sg = sdn ? -1 : 1;
+      pos[o * 3] = u - 0.5; pos[o * 3 + 1] = (v - fish.spine) * H; pos[o * 3 + 2] = sg * f[k];
+      nor[o * 3] = -fx * l; nor[o * 3 + 1] = -fy * l; nor[o * 3 + 2] = sg * l;
+      uvs[o * 2] = u; uvs[o * 2 + 1] = v;
+    }
+  }
+  const tri = [];
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+    if (!cell(i, j)) continue;
+    const A = idx[j * NX + i], B = idx[j * NX + i + 1], C = idx[(j + 1) * NX + i + 1], D = idx[(j + 1) * NX + i];
+    tri.push(A, B, C, A, C, D);                                   // přední: proti směru hodinek zepředu
+    tri.push(A + nv, C + nv, B + nv, A + nv, D + nv, C + nv);     // zadní: obráceně
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(nv * 2 > 65535 ? new THREE.Uint32BufferAttribute(tri, 1) : new THREE.Uint16BufferAttribute(tri, 1));
+  return geo;
+}
+// síť se počítá jednou pro obrázek (další „Znovu“ ji jen klonuje do nového kontextu)
+const VOL = new WeakMap();
+function volumeFor(image, fish, vol) {
+  const key = JSON.stringify([fish.facing, fish.spine, vol]);
+  let e = VOL.get(image);
+  if (!e || e.key !== key) { e = { key, geo: buildVolume(image, fish, vol) }; VOL.set(image, e); }
+  return e.geo.clone();
+}
 
 // ---- ohyb těla: stejná funkce v GLSL i v JS (kvůli kapkám z ocasu) -----------------------------
 const GLSL_BEND = /* glsl */ `
@@ -17,8 +151,9 @@ float lat(float s) {
   return uAmp * env * sin(TAU * (uFreq * uTime - uWaves * s));
 }
 vec3 latDir() { return vec3(0.0, sin(uPlane * 1.5707963), cos(uPlane * 1.5707963)); }
-// bod těla pro souřadnice textury; páteř se ohne a průřez se natočí kolmo k ní (délka těla se zachová)
-vec3 bodyPos(vec2 uv, out vec3 yp) {
+// bod páteře pro souřadnice textury a lokální rám průřezu (T = tečna k ocasu, Y = nahoru, Z = z boku ven);
+// páteř se ohne a průřez se natočí kolmo k ní (délka těla se zachová)
+vec3 spineFrame(vec2 uv, out vec3 T, out vec3 Y, out vec3 Z) {
   vec3 L = latDir();
   float s = 1.0 - uv.x;
   float ds = s / float(${SHRINK_N});
@@ -32,28 +167,29 @@ vec3 bodyPos(vec2 uv, out vec3 yp) {
   shrink = min(shrink, 0.5 * max(s, 0.0));
   float e = 0.004;
   float slope = (lat(s + e) - lat(s - e)) / (2.0 * e);
-  vec3 S = vec3(0.5 - s + shrink, 0.0, 0.0) + L * prev;
-  vec3 T = normalize(vec3(-1.0, 0.0, 0.0) + L * slope);
-  vec3 Y = vec3(0.0, 1.0, 0.0);
-  yp = normalize(Y - dot(Y, T) * T);
-  return S + yp * ((uv.y - uSpine) * uH);
+  T = normalize(vec3(-1.0, 0.0, 0.0) + L * slope);
+  vec3 up = vec3(0.0, 1.0, 0.0);
+  Y = normalize(up - dot(up, T) * T);
+  Z = cross(-T, Y);
+  return vec3(0.5 - s + shrink, 0.0, 0.0) + L * prev;
 }
 `;
 
 const VERT = /* glsl */ `
 ${GLSL_BEND}
+uniform float uThick;
 varying vec2 vUv;
-varying vec3 vN, vYp, vView;
+varying vec3 vN, vView;
 void main() {
-  vec3 yp, y1, y2;
-  vec3 p = bodyPos(uv, yp);
-  vec3 pu = bodyPos(uv - vec2(0.003, 0.0), y1);
-  vec3 pv = bodyPos(uv + vec2(0.0, 0.02), y2);
-  vec3 n = normalize(cross(p - pu, pv - p));
+  vec3 T, Y, Z;
+  vec3 S = spineFrame(uv, T, Y, Z);
+  // objem: position.z = vysunutí do hloubky (přední +, zadní −); při nárazu se zploští (uThick)
+  vec3 p = S + Y * ((uv.y - uSpine) * uH) + Z * (position.z * uThick);
+  vec3 nr = normalize(vec3(normal.xy * uThick, normal.z));
+  vec3 n = -T * nr.x + Y * nr.y + Z * nr.z;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vUv = uv;
   vN = normalize(normalMatrix * n);
-  vYp = normalize(normalMatrix * yp);
   vView = -mv.xyz;
   gl_Position = projectionMatrix * mv;
 }
@@ -61,24 +197,22 @@ void main() {
 
 const FRAG = /* glsl */ `
 uniform sampler2D uMap;
-uniform float uFlipU, uRound, uSpine, uSpec, uRim, uDiff, uOpacity;
+uniform float uFlipU, uAmb, uDiff, uSpec, uShine, uRim, uOpacity;
 uniform vec3 uLight;
 varying vec2 vUv;
-varying vec3 vN, vYp, vView;
+varying vec3 vN, vView;
 void main() {
   vec4 tex = texture2D(uMap, vec2(uFlipU > 0.5 ? 1.0 - vUv.x : vUv.x, vUv.y));
   if (tex.a < 0.01) discard;
   vec3 n = normalize(vN);
-  if (!gl_FrontFacing) n = -n;
-  // tělo není placka: normála se k hřbetu a břichu stáčí jako u válce (jen pro světlo, obrys se nemění)
-  float h = clamp((vUv.y - uSpine) / 0.34, -1.0, 1.0) * uRound;
-  n = normalize(n * sqrt(max(1.0 - h * h, 0.0)) + normalize(vYp) * h);
   vec3 v = normalize(vView);
   vec3 l = normalize(uLight);
   float lum = dot(tex.rgb, vec3(0.2126, 0.7152, 0.0722));
-  vec3 col = tex.rgb * (1.0 - uDiff + uDiff * 1.25 * (0.5 + 0.5 * dot(n, l)));
+  // směrové světlo + ambient (mírně obalené, ať stinná strana není černá) a lehký lesk šupin
+  float ndl = dot(n, l);
+  vec3 col = tex.rgb * (uAmb + uDiff * max(ndl * 0.8 + 0.2, 0.0));
   float nh = max(dot(n, normalize(l + v)), 0.0);
-  col += vec3(1.0, 0.97, 0.92) * uSpec * (pow(nh, 60.0) * (0.35 + 1.6 * lum) + 0.07 * pow(nh, 6.0));
+  col += vec3(1.0, 0.97, 0.92) * uSpec * (pow(nh, uShine) * (0.35 + 1.4 * lum) + 0.06 * pow(nh, 6.0));
   col += vec3(0.55, 0.75, 0.95) * uRim * pow(1.0 - abs(dot(n, v)), 3.0) * (0.4 + lum);
   gl_FragColor = vec4(col, tex.a * uOpacity);
   #include <tonemapping_fragment>
@@ -142,14 +276,15 @@ export function createFish3D({ container, before, image, fish, tune, dpr, maxDro
     uTime: { value: 0 }, uAmp: { value: 0 }, uFreq: { value: 4 },
     uWaves: { value: b.waves }, uEnvPow: { value: b.envPow }, uHeadSway: { value: b.headSway },
     uPlane: { value: b.plane }, uHead: { value: fish.head }, uSpine: { value: fish.spine }, uH: { value: H },
-    uMap: { value: tex }, uFlipU: { value: fish.facing < 0 ? 1 : 0 }, uRound: { value: b.puff },
-    uSpec: { value: li.spec }, uRim: { value: li.rim }, uDiff: { value: li.diffuse }, uOpacity: { value: 1 },
+    uMap: { value: tex }, uFlipU: { value: fish.facing < 0 ? 1 : 0 }, uThick: { value: 1 },
+    uAmb: { value: li.ambient }, uDiff: { value: li.diffuse }, uSpec: { value: li.spec }, uShine: { value: li.shine },
+    uRim: { value: li.rim }, uOpacity: { value: 1 },
     uLight: { value: new THREE.Vector3(-0.45, 0.75, 0.55).normalize() },
   };
-  const geo = new THREE.PlaneGeometry(1, H, SEG_X, SEG_Y);
+  const geo = volumeFor(image, fish, tune.volume);
   const mat = new THREE.ShaderMaterial({
     uniforms: U, vertexShader: VERT, fragmentShader: FRAG,
-    side: THREE.DoubleSide, transparent: true, depthWrite: true,
+    side: THREE.FrontSide, transparent: true, depthWrite: true,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.rotation.order = "ZYX";
@@ -270,8 +405,9 @@ export function createFish3D({ container, before, image, fish, tune, dpr, maxDro
       mesh.rotation.set(o.roll, o.yaw, o.heading);
       mesh.scale.setScalar(o.scale || 1);
     },
-    setBend(amp, freq, time, round, opacity = 1) {
-      U.uAmp.value = amp; U.uFreq.value = freq; U.uTime.value = time; U.uRound.value = round; U.uOpacity.value = opacity;
+    // thick = násobek tloušťky těla (1 = plná, při nárazu na sklo se zploští)
+    setBend(amp, freq, time, thick = 1, opacity = 1) {
+      U.uAmp.value = amp; U.uFreq.value = freq; U.uTime.value = time; U.uThick.value = thick; U.uOpacity.value = opacity;
     },
     tailTip, bodyPoint, toScreen, emit, updateDrops, dropsNear,
     resize(cw, ch) {

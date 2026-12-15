@@ -26,11 +26,24 @@ export const TUNE = {
     envPow: 1.7,        // jak rychle amplituda roste k ocasu
     headSway: 0.04,     // zbytkový pohyb hlavy (0 = hlava úplně rovně)
     plane: 0.62,        // 0 = ohyb jen z roviny (do hloubky), 1 = jen v rovině obrázku
-    puff: 0.55,         // zakulacení těla pro světlo a odlesk (0 = placka, 1 = válec), při nárazu se zploští
   },
 
-  // světlo na rybě
-  light: { spec: 0.75, rim: 0.35, diffuse: 0.32 },
+  // objem: síť z alfa kanálu textury „nafouknutá“ podle vzdálenosti od obrysu
+  volume: {
+    thickness: 0.2,     // tloušťka těla v nejtlustším místě, podíl výšky ryby (výšky obrázku); 0,18–0,22 = věrohodná ryba
+    profile: 0.5,       // tvar průřezu: 0,5 = elipsa (zakulacený okraj), víc = ostřejší hřbet, méně = plošší „polštář“
+    fin: 0.02,          // tloušťka ploutví a ocasu, podíl výšky ryby (skoro ploché)
+    finCut: 0.3,        // co je ještě tělo: části užší než finCut × nejširší místo těla se berou jako ploutve
+    grid: 220,          // hustota sítě (vrcholů po délce ryby); víc = hladší ohyb i obrys, víc práce pro GPU
+    squash: 0.4,        // na kolik se tělo při plácnutí o sklo zploští (1 = vůbec)
+  },
+
+  // světlo na rybě: směrové zleva shora zepředu + ambient, lehký lesk
+  light: { ambient: 0.6, diffuse: 0.55, spec: 0.55, shine: 48, rim: 0.3 },
+
+  // natáčení během letu
+  rollMax: 60,          // největší náklon kolem podélné osy (°) – ryba se nikdy neukáže jen hranou
+  yawMax: 0.6,          // natočení hlavou ke kameře (rad) během letu
 
   // zpomalení těsně před dopadem
   slowRamp: 0.03,       // jak plynule se zpomalí (příběhové s)
@@ -51,25 +64,25 @@ export const TUNE = {
 // fill = délka ryby při nárazu vůči šířce obrazovky (> 1 = přesahuje okraje; výška nejvýš fillH × výška obrazovky), flight = délka letu (příběhové s),
 // slowStory + slowSpeed = zpomalený úsek (příběhové s a rychlost; reálně trvá ~slowStory / slowSpeed),
 // amp/freq = mrskání (amplituda ve zlomcích délky ryby, Hz), spins = otočky v rovině obrazovky,
-// roll = převrácení kolem osy těla (otáčky), spray = kapky ve vzduchu, splat = velikost fleku,
+// roll = kolikrát se během letu zhoupne kolem osy těla (vždy nejvýš ±rollMax), spray = kapky ve vzduchu, splat = velikost fleku,
 // drops = počet kapek na skle, shake = otřes (px).
 export const RARITY = {
   small: {
     label: "Malá", fill: 0.85, fillH: 1.2, flight: 0.86,
     slowStory: 0.03, slowSpeed: 0.15,
-    amp: 0.12, freq: 4.6, spins: 1, roll: 0.5,
+    amp: 0.12, freq: 4.6, spins: 1, roll: 1,
     spray: 46, splat: 0.85, drops: 30, shake: 10,
   },
   medium: {
     label: "Střední", fill: 1.08, fillH: 1.5, flight: 0.95,
     slowStory: 0.04, slowSpeed: 0.13,
-    amp: 0.15, freq: 4.0, spins: 1, roll: 0.5,
+    amp: 0.15, freq: 4.0, spins: 1, roll: 1,
     spray: 90, splat: 1.0, drops: 46, shake: 18,
   },
   large: {
     label: "Velká", fill: 1.32, fillH: 1.8, flight: 1.02,
     slowStory: 0.05, slowSpeed: 0.11,
-    amp: 0.17, freq: 3.5, spins: 2, roll: 1,
+    amp: 0.17, freq: 3.5, spins: 2, roll: 1.5,
     spray: 150, splat: 1.2, drops: 68, shake: 28,
   },
 };

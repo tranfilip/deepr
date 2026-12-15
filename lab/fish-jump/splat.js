@@ -1,4 +1,4 @@
-// Deepr lab – úlovek: 2D flek na „skle“ (canvas nad WebGL). Vodní rozplesknutí s paprsky cákanců, rozstřik
+// Deepr lab – úlovek: 2D flek na „skle“ (canvas nad WebGL). Vodní rozplesknutí se zakřivenými cákanci, rozstřik
 // kapek a kapky, které stékají dolů, nechávají tenkou mokrou stopu a nakonec zmizí.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -39,8 +39,8 @@ function dropSprite() {
 }
 
 // ---- vodní rozplesknutí: počítá se jednou z textury (pixelově, mimo animaci) ---------------------------
-// Tvar: obrys ryby hodně rozmazaný a rozvlněný šumem (drží se ho jen přibližně), rozmáznutí dolů,
-// paprsky cákanců do stran zakončené kapkou a pár velkých louží kolem. Vzhled: světlá lesklá voda –
+// Tvar: obrys ryby rozkolébaný, hodně rozmazaný a rozvlněný šumem (drží se ho jen vzdáleně), rozmáznutí dolů,
+// krátké zakřivené cákance do stran zakončené kapkou a louže kolem. Vzhled: světlá lesklá voda –
 // zesvětlení pozadí, jasný meniskus na okraji, bílé odlesky a kaustiky z „výšky“ vodního filmu. Nic tmavého.
 function valueNoise(seed) {
   const h = (x, y) => { let n = (x * 374761393 + y * 668265263 + seed * 982451653) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
@@ -81,14 +81,22 @@ function makeWet(image, fish, seed, mirror) {
   for (let i = 0; i < n; i++) A[i] = src[i * 4 + 3] / 255;
   const noise = valueNoise(seed);
   const rand = (() => { let s = seed * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); })();
-  // 1) obrys rozmáznutý dolů a hodně rozmazaný → jen přibližný tvar ryby
-  const Sm = new Float32Array(n);
-  for (const [dy, wgt] of [[0, 1], [0.02, 0.85], [0.045, 0.65], [0.075, 0.4]]) {
-    const off = Math.round(dy * IW) * SW;
-    for (let i = 0; i < n - off; i++) if (A[i] * wgt > Sm[i + off]) Sm[i + off] = A[i] * wgt;
+  // 1) obrys rozkolébaný (posun pixelů nízkofrekvenčním šumem), rozmáznutý dolů a hodně rozmazaný
+  //    → jen vzdáleně připomíná rybu, působí jako rozteklá voda
+  const warp = IW * 0.09, wf = 0.0042;
+  const Aw = new Float32Array(n);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const sx = Math.round(x + (noise(x * wf + 300, y * wf) - 0.5) * 2 * warp);
+    const sy = Math.round(y + (noise(x * wf, y * wf + 700) - 0.5) * 2 * warp * 0.8);
+    if (sx >= 0 && sy >= 0 && sx < SW && sy < SH) Aw[y * SW + x] = A[sy * SW + sx];
   }
-  const F = boxBlur(Sm, SW, SH, Math.round(IW * 0.03));
-  // 2) paprsky cákanců a louže kolem obrysu
+  const Sm = new Float32Array(n);
+  for (const [dy, wgt] of [[0, 1], [0.025, 0.85], [0.055, 0.65], [0.09, 0.4]]) {
+    const off = Math.round(dy * IW) * SW;
+    for (let i = 0; i < n - off; i++) if (Aw[i] * wgt > Sm[i + off]) Sm[i + off] = Aw[i] * wgt;
+  }
+  const F = boxBlur(Sm, SW, SH, Math.round(IW * 0.075));
+  // 2) cákance a louže kolem obrysu
   const cx = ox + IW / 2, cy = oy + IH / 2, rays = [];
   const stamp = (px, py, R, fn) => {
     for (let yy = Math.max(0, Math.floor(py - R)); yy < Math.min(SH, Math.ceil(py + R)); yy++)
@@ -97,7 +105,7 @@ function makeWet(image, fish, seed, mirror) {
         if (v > F[i]) F[i] = v;
       }
   };
-  // kde paprsek z těžiště opouští mokrou plochu (rozmazaný obrys, bez šumu) – odtud vyráží paprsky a louže
+  // kde paprsek z těžiště opouští mokrou plochu (rozmazaný obrys, bez šumu) – odtud vyráží cákance a louže
   const F0 = new Float32Array(F);
   const edgeAt = (ang) => {
     const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -109,35 +117,43 @@ function makeWet(image, fish, seed, mirror) {
     }
     return [cx + ca * r, cy + sa * r];
   };
-  const NR = 34;
+  // cákance: krátké, mírně zakřivené, různě dlouhé, na konci kapka (ne rovné „praskliny“)
+  const NR = 26;
   for (let k = 0; k < NR; k++) {
-    const ang = (k / NR) * Math.PI * 2 + (rand() - 0.5) * 0.3;
+    const ang = (k / NR) * Math.PI * 2 + (rand() - 0.5) * 0.4;
     const [ex, ey] = edgeAt(ang);
     const ca = Math.cos(ang), sa = Math.sin(ang);
     const side = Math.abs(ca);                                  // do stran delší než nahoru/dolů
-    const len = IW * (0.02 + Math.pow(rand(), 1.5) * 0.2) * (0.45 + 0.85 * side);
-    const wid = IW * (0.003 + rand() * 0.004);
-    // v poli jen krátký kužel: okraj skvrny se do paprsku vytáhne; zbytek se kreslí vektorově (ostrý)
-    const c0 = IW * 0.012, c1 = IW * 0.035;
+    const len = IW * (0.008 + Math.pow(rand(), 1.6) * 0.07) * (0.55 + 0.65 * side);
+    const wid = IW * (0.0035 + rand() * 0.0045);
+    const bend = (rand() - 0.5) * 0.9 * len;                    // prohnutí do strany
+    // v poli jen kořen: okraj skvrny se do cákance plynule vytáhne
+    const c0 = IW * 0.012, c1 = IW * 0.03;
     stamp(ex + ca * (c1 - c0) / 2, ey + sa * (c1 - c0) / 2, (c1 + c0) / 2 + wid * 8, (dx, dy) => {
       const u = dx * ca + dy * sa + (c1 + c0) / 2, v = -dx * sa + dy * ca;
       if (u < 0 || u > c1 + c0) return 0;
-      const w = wid * (3 - 2 * u / (c1 + c0));
+      const w = wid * (3.2 - 2 * u / (c1 + c0));
       return Math.exp(-(v * v) / (w * w)) * 1.02;
     });
-    rays.push({ bx: ex + ca * c1 * 0.55, by: ey + sa * c1 * 0.55, x: ex + ca * (c1 + len), y: ey + sa * (c1 + len), ang, w: wid * 1.15, r: wid * (1.2 + rand()), bulb: rand() < 0.45 });
+    const bx = ex + ca * c1 * 0.55, by = ey + sa * c1 * 0.55, L = c1 * 0.45 + len;
+    rays.push({
+      bx, by, x: bx + ca * L, y: by + sa * L,
+      qx: bx + ca * L * 0.5 - sa * bend, qy: by + sa * L * 0.5 + ca * bend,   // kontrolní bod křivky
+      w: wid, r: wid * (0.85 + rand() * 0.75),
+    });
   }
-  for (let k = 0; k < 6; k++) {                                 // louže těsně za obrysem
-    const ang = rand() * Math.PI * 2, [ex, ey] = edgeAt(ang), R = IW * (0.012 + rand() * 0.022);
-    const px = ex + Math.cos(ang) * R * 0.5, py = ey + Math.sin(ang) * R * 0.5;
-    stamp(px, py, R * 2.2, (dx, dy) => Math.exp(-(dx * dx + dy * dy) / (R * R)) * 1.1);
+  for (let k = 0; k < 9; k++) {                                 // louže a výběžky těsně za obrysem
+    const ang = rand() * Math.PI * 2, [ex, ey] = edgeAt(ang), R = IW * (0.015 + rand() * 0.03);
+    const ca = Math.cos(ang), sa = Math.sin(ang), px = ex + ca * R * 0.05, py = ey + sa * R * 0.05;
+    // výběžek protažený podél okraje – splyne se skvrnou, žádné samostatné kolečko
+    stamp(px, py, R * 3.2, (dx, dy) => { const u = dx * ca + dy * sa, v = -dx * sa + dy * ca; return Math.exp(-(u * u) / (R * R) - (v * v) / (4 * R * R)) * 0.95; });
   }
   // 3) lehké rozmazání (hladké hrany kuželů a louží), práh s šumem → nepravidelný okraj; výška filmu pro světlo
   F.set(boxBlur(F, SW, SH, 3));
   const wet = new Float32Array(n), hgt = new Float32Array(n);
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
     const i = y * SW + x;
-    const f = F[i] + (noise(x * 0.011, y * 0.011) - 0.5) * 0.34 + (noise(x * 0.04 + 50, y * 0.04) - 0.5) * 0.12;
+    const f = F[i] + (noise(x * 0.008, y * 0.008) - 0.5) * 0.42 + (noise(x * 0.03 + 50, y * 0.03) - 0.5) * 0.14;
     wet[i] = smooth(0.25, 0.33, f);
     // výška vodního filmu: úzký meniskus na okraji + jemné zvlnění uvnitř (drobné odlesky)
     hgt[i] = smooth(0.27, 0.37, f) * (0.92 + 0.16 * noise(x * 0.03 + 120, y * 0.03));
@@ -236,13 +252,13 @@ export function createSplat(canvas, tune) {
         const [gx, gy] = toScreen(q.x, q.y);
         return { x: gx, y: gy, dx: (q.tx * cs - q.ty * sn) * q.l * sp / 2, dy: (q.tx * sn + q.ty * cs) * q.l * sp / 2 };
       });
-      S.rays = P.rays.map((ray) => {                                      // paprsky cákanců v obrazovce
-        const [bx, by] = toScreen(ray.bx, ray.by), [tx, ty] = toScreen(ray.x, ray.y);
-        return { bx, by, tx, ty, w: ray.w * sp, r: ray.r * sp, bulb: ray.bulb, d: rnd(0, 0.03) };
+      S.rays = P.rays.map((ray) => {                                      // cákance v obrazovce
+        const [bx, by] = toScreen(ray.bx, ray.by), [tx, ty] = toScreen(ray.x, ray.y), [qx, qy] = toScreen(ray.qx, ray.qy);
+        return { bx, by, tx, ty, qx, qy, w: ray.w * sp, r: ray.r * sp, d: rnd(0, 0.03) };
       });
-      for (const ray of S.rays) {                                       // za konci paprsků odlétají kapky
-        const n = (Math.random() < 0.6 ? 1 : 0) + (sc > 1.1 ? 1 : 0);
-        const dx = ray.tx - ray.bx, dy = ray.ty - ray.by, l = Math.hypot(dx, dy) || 1;
+      for (const ray of S.rays) {                                       // za konci cákanců odlétají kapky
+        const n = (Math.random() < 0.45 ? 1 : 0) + (sc > 1.1 && Math.random() < 0.5 ? 1 : 0);
+        const dx = ray.tx - ray.qx, dy = ray.ty - ray.qy, l = Math.hypot(dx, dy) || 1;
         for (let i = 0; i < n; i++) {
           const ext = (0.04 + 0.07 * i + rnd(0, 0.05)) * fw * 0.5 * sc;
           S.fly.push({ sx: ray.bx, sy: ray.by, tx: ray.tx + dx / l * ext, ty: ray.ty + dy / l * ext, r: Math.max(1, ray.r * rnd(0.5, 1) * (1 - i * 0.3)), t0: rnd(0.01, 0.04), dur: rnd(0.07, 0.14) });
@@ -352,32 +368,39 @@ export function createSplat(canvas, tune) {
           ctx.moveTo(qx - q.dx, qy - q.dy); ctx.lineTo(qx + q.dx, qy + q.dy);
         }
         ctx.stroke();
-        // paprsky: zužují se do špičky, světlý lem na straně ke světlu (vlevo nahoře), občas kapka na konci
+        // cákance: zakřivená kapající stopa (u kořene širší, ke konci krček), na konci kapka; lesk na straně ke světlu
         ctx.globalAlpha = G;
-        const s2 = DS / DR / 2;
+        const s2 = DS / DR / 2, NS = 9;
         for (const ray of S.rays) {
-          const e = easeOutCubic(clamp((t - ray.d) / 0.11));
+          const e = easeOutCubic(clamp((t - ray.d) / 0.12));
           if (e <= 0) continue;
-          const tx = ray.bx + (ray.tx - ray.bx) * e, ty = ray.by + (ray.ty - ray.by) * e;
-          const dx = tx - ray.bx, dy = ty - ray.by, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
-          const w = ray.w;
-          const gr = ctx.createLinearGradient(ray.bx, ray.by, tx, ty);
-          gr.addColorStop(0, "rgba(238,247,255,0.06)"); gr.addColorStop(0.2, "rgba(238,247,255,0.18)"); gr.addColorStop(1, "rgba(245,250,255,0.4)");
+          const B = (u, o) => {                                         // bod křivky v e·u, posunutý o o kolmo
+            const v = u * e, m = 1 - v;
+            const x = m * m * ray.bx + 2 * m * v * ray.qx + v * v * ray.tx, y = m * m * ray.by + 2 * m * v * ray.qy + v * v * ray.ty;
+            let dx = 2 * m * (ray.qx - ray.bx) + 2 * v * (ray.tx - ray.qx), dy = 2 * m * (ray.qy - ray.by) + 2 * v * (ray.ty - ray.qy);
+            const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+            return [x - dy * o, y + dx * o, dx, dy];
+          };
+          const wAt = (u) => ray.w * (1.3 - 0.95 * Math.pow(u, 0.7)) * (0.6 + 0.4 * e);   // ke kapce se zúží do krčku
+          const [ex, ey] = B(1, 0);
+          const gr = ctx.createLinearGradient(ray.bx, ray.by, ex, ey);
+          gr.addColorStop(0, "rgba(238,247,255,0.08)"); gr.addColorStop(0.35, "rgba(238,247,255,0.2)"); gr.addColorStop(1, "rgba(245,250,255,0.38)");
           ctx.fillStyle = gr;
           ctx.beginPath();
-          ctx.moveTo(ray.bx + nx * w, ray.by + ny * w);
-          ctx.quadraticCurveTo(ray.bx + dx * 0.3 + nx * w * 0.3, ray.by + dy * 0.3 + ny * w * 0.3, tx, ty);
-          ctx.quadraticCurveTo(ray.bx + dx * 0.3 - nx * w * 0.3, ray.by + dy * 0.3 - ny * w * 0.3, ray.bx - nx * w, ray.by - ny * w);
+          for (let i = 0; i <= NS; i++) { const u = i / NS, [x, y] = B(u, wAt(u)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+          for (let i = NS; i >= 0; i--) { const u = i / NS, [x, y] = B(u, -wAt(u)); ctx.lineTo(x, y); }
           ctx.closePath(); ctx.fill();
           // lesk: tenká bílá linka podél strany natočené ke světlu (vlevo nahoře)
-          const sd = nx * -0.55 + ny * -0.83 > 0 ? 1 : -1;
-          ctx.strokeStyle = "rgba(255,255,255,0.55)";
-          ctx.lineWidth = Math.max(0.7, w * 0.25);
+          const [, , tdx, tdy] = B(0.5, 0);
+          const sd = -tdy * -0.55 + tdx * -0.83 > 0 ? 1 : -1;
+          ctx.strokeStyle = "rgba(255,255,255,0.5)";
+          ctx.lineWidth = Math.max(0.7, ray.w * 0.3);
           ctx.beginPath();
-          ctx.moveTo(ray.bx + dx * 0.08 + nx * w * 0.55 * sd, ray.by + dy * 0.08 + ny * w * 0.55 * sd);
-          ctx.quadraticCurveTo(ray.bx + dx * 0.3 + nx * w * 0.2 * sd, ray.by + dy * 0.3 + ny * w * 0.2 * sd, tx - dx / l * w * 2, ty - dy / l * w * 2);
+          for (let i = 1; i <= NS - 2; i++) { const u = i / NS, [x, y] = B(u, sd * wAt(u) * 0.5); i > 1 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
           ctx.stroke();
-          if (ray.bulb && e > 0.6) ctx.drawImage(drop, tx - ray.r * s2, ty - ray.r * s2, 2 * ray.r * s2, 2 * ray.r * s2);
+          // kapka na konci: naroste, jak se cákanec dotáhne
+          const rr = ray.r * (0.4 + 0.6 * smooth(0.4, 1, e));
+          ctx.drawImage(drop, ex - rr * s2, ey - rr * s2, 2 * rr * s2, 2 * rr * s2);
         }
         ctx.globalAlpha = 1;
       }

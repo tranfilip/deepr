@@ -19,6 +19,7 @@ let size = RARITY[q.get("size")] ? q.get("size") : "medium";
 let side = q.get("side") === "right" ? -1 : 1;
 slowBox.checked = q.has("slow");
 const FREEZE = q.has("t") ? +q.get("t") : -1;
+const VIEW = q.has("view") ? q.get("view").split(",").map(Number) : null;  // ladění objemu: ?view=yaw,roll (°)
 
 const dprNow = () => Math.min(window.devicePixelRatio || 1, TUNE.maxDpr);
 const splat = createSplat(splatCv, TUNE);
@@ -65,8 +66,9 @@ function flightPose(fl, p, tau) {
   let dir = lerpAngle(dirV, dirF, smooth(0.5, 0.985, p));
   dir += sd * r.spins * TAU * (1 - easeInOutCubic(clamp(p / 0.86)));          // salto v rovině obrazovky
   dir += 0.1 * Math.sin(TAU * r.freq * 0.5 * tau + 1.3) * (1 - smooth(0.7, 1, p));  // cukání celým tělem
-  const roll = sd * r.roll * TAU * (1 - easeInOutCubic(clamp(p / 0.94)));   // převrácení kolem osy těla
-  const yawA = 0.75 * smooth(0, 0.3, p) * (1 - smooth(0.9, 1, p));            // hlavou ke kameře, v zpomaleném záběru se stočí bokem
+  // houpání kolem osy těla: nejvýš ±rollMax, nikdy ne hranou ke kameře; k nárazu se srovná bokem
+  const roll = sd * (TUNE.rollMax * Math.PI / 180) * Math.sin(TAU * r.roll * easeInOutCubic(clamp(p / 0.94)));
+  const yawA = TUNE.yawMax * smooth(0, 0.3, p) * (1 - smooth(0.9, 1, p));    // hlavou ke kameře, v zpomaleném záběru se stočí bokem
   return {
     ...world(fl, nx, ny, d), d, nx, ny,
     heading: dir - baseYaw(sd), yaw: baseYaw(sd) - sd * yawA, roll, scale: 1,
@@ -158,7 +160,7 @@ async function play() {
       f3.setPose(pose);
       // mrskání: hned naplno, v zpomaleném záběru ještě víc, těsně před plácnutím se tělo narovná
       const amp = r.amp * (p < 0.12 ? 0.55 + 3.75 * p : 1) * (1 + 0.45 * smooth(0.85, 0.95, p)) * (1 - smooth(0.993, 1, p));
-      f3.setBend(amp, r.freq, tau + phase, TUNE.bend.puff);
+      f3.setBend(amp, r.freq, tau + phase, 1);
       if (tau === dTau) spray(Math.round(r.spray * 0.35), false);              // voda strhnutá při výskoku
       acc += r.spray * 1.5 * Math.pow(1 - p, 1.3) * dTau;                     // kapky z mrskajícího ocasu
       if (acc >= 1) { const n = acc | 0; acc -= n; spray(n, true); }
@@ -173,10 +175,10 @@ async function play() {
       const ny = h.ny - 0.025 * smooth(0, st, tp) - 0.3 * t2 - 3.6 * t2 * t2;
       const d = h.d + fl.dHit * 1.1 * t2 + fl.dHit * 1.2 * t2 * t2;
       const pos = world(fl, h.nx, ny, d);
-      f3.setPose({ ...pos, heading: h.heading - sd * 1.3 * t2 * t2 - sd * 0.25 * t2, yaw: h.yaw + sd * 0.5 * t2, roll: sd * 0.9 * t2, scale: spread });
+      f3.setPose({ ...pos, heading: h.heading - sd * 1.3 * t2 * t2 - sd * 0.25 * t2, yaw: h.yaw + sd * 0.5 * t2, roll: sd * Math.min(0.9 * t2, 0.6), scale: spread });
       const flat = 1 - smooth(0, TUNE.flatten, tp), wake = smooth(st, st + 0.18, tp);
       const amp = r.amp * Math.max(flat, 0.45 * wake);
-      f3.setBend(amp, r.freq * 1.2, h.tau + phase + t2, TUNE.bend.puff * Math.max(flat, wake), 1 - smooth(0.55, 0.85, t2));
+      f3.setBend(amp, r.freq * 1.2, h.tau + phase + t2, lerp(TUNE.volume.squash, 1, Math.max(flat, wake)), 1 - smooth(0.55, 0.85, t2));
       f3.updateDrops(dt, G);
       const alive = splat.update(tp < TUNE.hitStop ? dt * 0.2 : dt, dt);  // krátké „zamrznutí“ cákance při nárazu
       // otřes celé „obrazovky“ (WebGL i flek na skle)
@@ -208,6 +210,13 @@ async function play() {
     // v klidu dopočítat flek pro druhou stranu, ať další „Znovu“ nečeká
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
     idle(() => { if (!run) splat.ensure(side); });
+  }
+  if (VIEW) {  // ladění: stojící ryba natočená o yaw/roll (°), bez letu – kontrola objemu a světla
+    const rad = Math.PI / 180;
+    f3.setPose({ x: 0, y: 0, z: -fl.dHit * 1.7, heading: 0, yaw: (VIEW[0] || 0) * rad, roll: (VIEW[1] || 0) * rad });
+    f3.setBend(r.amp * (VIEW[2] || 0), r.freq, 0.1, 1);
+    f3.render();
+    return;
   }
   if (FREEZE >= 0) {  // ladění: ?t=1.2 ukáže zastavený snímek v čase t (s od startu)
     for (let e = 0; e < FREEZE; e += 1 / 60) if (!step(1 / 60)) break;
