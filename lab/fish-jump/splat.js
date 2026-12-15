@@ -1,5 +1,5 @@
-// Deepr lab – úlovek: 2D flek na „skle“ (canvas nad WebGL). Otisk ryby, mokrá skvrna s cákanci a kapky,
-// které po chvíli stékají dolů, nechávají mokrou stopu a nakonec zmizí.
+// Deepr lab – úlovek: 2D flek na „skle“ (canvas nad WebGL). Vodní rozplesknutí s paprsky cákanců, rozstřik
+// kapek a kapky, které stékají dolů, nechávají tenkou mokrou stopu a nakonec zmizí.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -9,44 +9,39 @@ const easeOutBack = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1,
 const mkCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 const free = (c) => { if (c) c.width = c.height = 1; };
 
-// ---- kapka na skle: předkreslený sprite (čočka – tmavší horní okraj, světlý dolní lem, odlesk) ----
+// ---- kapka na skle: předkreslený sprite (světlá čočka: jasný lem, odlesk, kaustika dole, jen jemný stín) ----
 const DS = 96, DR = 40;
 function dropSprite() {
   const c = mkCanvas(DS, DS), g = c.getContext("2d"), m = DS / 2;
-  // stín pod kapkou
-  let gr = g.createRadialGradient(m + 3, m + 5, DR * 0.6, m + 3, m + 5, DR + 6);
-  gr.addColorStop(0, "rgba(0,0,0,0.30)"); gr.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = gr; g.beginPath(); g.arc(m + 3, m + 5, DR + 6, 0, 7); g.fill();
-  // tělo kapky
-  gr = g.createRadialGradient(m - 6, m - 9, 2, m, m, DR);
-  gr.addColorStop(0, "rgba(255,255,255,0.10)");
-  gr.addColorStop(0.62, "rgba(150,180,200,0.10)");
-  gr.addColorStop(0.9, "rgba(205,228,245,0.26)");
-  gr.addColorStop(1, "rgba(235,246,255,0.50)");
+  let gr = g.createRadialGradient(m + 2, m + 4, DR * 0.7, m + 2, m + 4, DR + 5);
+  gr.addColorStop(0, "rgba(0,0,0,0.12)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(m + 2, m + 4, DR + 5, 0, 7); g.fill();
+  // tělo: uvnitř zesvětlení pozadí, k okraji jasnější (lom světla v okraji kapky)
+  gr = g.createRadialGradient(m - 5, m - 8, 2, m, m, DR);
+  gr.addColorStop(0, "rgba(255,255,255,0.14)");
+  gr.addColorStop(0.6, "rgba(225,240,255,0.10)");
+  gr.addColorStop(0.85, "rgba(235,246,255,0.22)");
+  gr.addColorStop(1, "rgba(250,253,255,0.45)");
   g.fillStyle = gr; g.beginPath(); g.arc(m, m, DR, 0, 7); g.fill();
-  // tmavší horní okraj (lom tmavého okolí)
-  g.lineCap = "round";
-  g.strokeStyle = "rgba(0,8,16,0.35)"; g.lineWidth = 5;
-  g.beginPath(); g.arc(m, m, DR - 4, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
-  // světlý lem dole (soustředěné světlo)
+  // kaustika: jasný srpek dole uvnitř
   gr = g.createLinearGradient(0, m, 0, m + DR);
-  gr.addColorStop(0, "rgba(230,245,255,0)"); gr.addColorStop(1, "rgba(235,248,255,0.85)");
-  g.strokeStyle = gr; g.lineWidth = 4.5;
-  g.beginPath(); g.arc(m, m, DR - 4, Math.PI * 0.12, Math.PI * 0.88); g.stroke();
-  // odlesk
-  g.save(); g.translate(m - 13, m - 15); g.rotate(-0.7);
-  gr = g.createRadialGradient(0, 0, 0, 0, 0, 11);
-  gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(0.5, "rgba(255,255,255,0.6)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = gr; g.scale(1, 0.62); g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill();
+  gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(255,255,255,0.95)");
+  g.lineCap = "round"; g.strokeStyle = gr; g.lineWidth = 5;
+  g.beginPath(); g.arc(m, m, DR - 5, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+  // odlesk vlevo nahoře + malý protiodlesk
+  g.save(); g.translate(m - 12, m - 15); g.rotate(-0.7);
+  gr = g.createRadialGradient(0, 0, 0, 0, 0, 12);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,0.75)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.scale(1, 0.6); g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill();
   g.restore();
-  g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.arc(m + 12, m + 14, 2.4, 0, 7); g.fill();
+  g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.arc(m + 13, m + 14, 2.6, 0, 7); g.fill();
   return c;
 }
 
-// ---- otisk ryby a mokrá skvrna: počítá se jednou z textury (pixelově, mimo animaci) ------------------
-// Skvrna = vodní film ve tvaru ryby (rozšířený obrys + rozmáznutí dolů + pár výběžků cákanců, okraj
-// rozvlněný šumem). Výška filmu → normála → světlo: světlý meniskus a odlesky na okraji, uvnitř skoro
-// průhledné. Otisk = šupiny ryby (detail z jasu textury) nasvícené stejně, bledne dřív než skvrna.
+// ---- vodní rozplesknutí: počítá se jednou z textury (pixelově, mimo animaci) ---------------------------
+// Tvar: obrys ryby hodně rozmazaný a rozvlněný šumem (drží se ho jen přibližně), rozmáznutí dolů,
+// paprsky cákanců do stran zakončené kapkou a pár velkých louží kolem. Vzhled: světlá lesklá voda –
+// zesvětlení pozadí, jasný meniskus na okraji, bílé odlesky a kaustiky z „výšky“ vodního filmu. Nic tmavého.
 function valueNoise(seed) {
   const h = (x, y) => { let n = (x * 374761393 + y * 668265263 + seed * 982451653) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
   return (x, y) => {
@@ -73,112 +68,122 @@ function boxBlur(src, w, h, r, passes = 2) {
   }
   return o;
 }
-const WET_RGB = [214, 234, 248];
-function shade(h, w, hh, out, { slope, alphaBase, alphaEdge, spec, dark: darkK, tint, tintK, mask }) {
-  // světlo zleva shora (y dolů), pozorovatel kolmo na sklo
-  const L = [-0.42, -0.62, 0.66], Hn = Math.hypot(L[0], L[1], L[2] + 1);
-  const Hx = L[0] / Hn, Hy = L[1] / Hn, Hz = (L[2] + 1) / Hn;
-  const d = out.data;
-  for (let y = 1; y < hh - 1; y++) for (let x = 1; x < w - 1; x++) {
-    const i = y * w + x, m = mask ? mask[i] : 1;
-    if (m < 0.004) continue;
-    const gx = (h[i + 1] - h[i - 1]) * slope, gy = (h[i + w] - h[i - w]) * slope;
-    const nl = 1 / Math.sqrt(gx * gx + gy * gy + 1), nx = -gx * nl, ny = -gy * nl, nz = nl;
-    const g = Math.min(1, Math.hypot(gx, gy));                    // strmost = okraj filmu
-    const sp = Math.pow(Math.max(0, nx * Hx + ny * Hy + nz * Hz), 70) * spec;
-    const lit = Math.max(0, nx * L[0] + ny * L[1]);              // světlá strana okraje
-    const dark = Math.max(0, -(nx * L[0] + ny * L[1]));          // odvrácená strana okraje
-    let a = m * (alphaBase + alphaEdge * g * (0.15 + 1.2 * lit) + sp);
-    const dk = m * dark * g * darkK;                               // tmavý proužek na odvrácené straně
-    const tr = tint ? tintK : 0, o = i * 4;
-    const br = clamp(a + dk) || 1e-6, wa = a / br;              // míchání světlé a tmavé složky
-    d[o] = (WET_RGB[0] * (1 - tr) + (tint ? tint[o] : 0) * tr) * wa;
-    d[o + 1] = (WET_RGB[1] * (1 - tr) + (tint ? tint[o + 1] : 0) * tr) * wa;
-    d[o + 2] = (WET_RGB[2] * (1 - tr) + (tint ? tint[o + 2] : 0) * tr) * wa;
-    d[o + 3] = clamp(a + dk) * 255;
-  }
-}
 function makeWet(image, fish, seed, mirror) {
-  const IW = 760, IH = Math.round(IW * image.naturalHeight / image.naturalWidth);
-  const ox = Math.round(IW * 0.22), oy = Math.round(IW * 0.16);
+  const IW = 640, IH = Math.round(IW * image.naturalHeight / image.naturalWidth);
+  const ox = Math.round(IW * 0.42), oy = Math.round(IW * 0.34);
   const SW = IW + 2 * ox, SH = IH + 2 * oy + Math.round(IW * 0.06), n = SW * SH;
   const c = mkCanvas(SW, SH), g = c.getContext("2d", { willReadFrequently: true });
   if (fish.facing * mirror < 0) { g.translate(ox * 2 + IW, 0); g.scale(-1, 1); }
   g.drawImage(image, ox, oy, IW, IH);
   g.setTransform(1, 0, 0, 1, 0, 0);
   const src = g.getImageData(0, 0, SW, SH).data;
-  const A = new Float32Array(n), LA = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const a = src[i * 4 + 3] / 255;
-    A[i] = a; LA[i] = a * (0.2126 * src[i * 4] + 0.7152 * src[i * 4 + 1] + 0.0722 * src[i * 4 + 2]) / 255;
-  }
+  const A = new Float32Array(n);
+  for (let i = 0; i < n; i++) A[i] = src[i * 4 + 3] / 255;
   const noise = valueNoise(seed);
-  // vodní film: obrys rozmáznutý dolů + výběžky cákanců
-  const F = new Float32Array(n);
-  const shifts = [[0, 1], [0.012, 0.9], [0.026, 0.75], [0.045, 0.55], [0.065, 0.35]];
-  for (const [dy, wgt] of shifts) {
-    const off = Math.round(dy * IW) * SW;
-    for (let i = 0; i < n - off; i++) F[i + off] = Math.max(F[i + off], A[i] * wgt);
-  }
   const rand = (() => { let s = seed * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); })();
-  const cx = ox + IW / 2, cy = oy + IH / 2, lobes = [];
-  for (let k = 0; k < 13; k++) {
-    // výběžek začíná na obrysu ryby a míří od jejího středu
-    let px = 0, py = 0;
-    for (let tries = 0; tries < 40; tries++) {
-      px = ox + Math.round(rand() * IW); py = oy + Math.round(rand() * IH);
-      const i = py * SW + px;
-      if (A[i] > 0.5 && (A[i - 6] < 0.5 || A[i + 6] < 0.5 || A[i - 6 * SW] < 0.5 || A[i + 6 * SW] < 0.5)) break;
-    }
-    const ang = Math.atan2((py - cy) * 2.2, px - cx) + (rand() - 0.5) * 0.5;
-    const len = IW * (0.04 + rand() * 0.1), wid = IW * (0.008 + rand() * 0.014);
-    lobes.push({ x: px + Math.cos(ang) * len, y: py + Math.sin(ang) * len, ang, len });
-    const ca = Math.cos(ang), sa = Math.sin(ang), R = Math.ceil(len + wid * 3);
-    for (let yy = Math.max(0, Math.floor(py - R)); yy < Math.min(SH, py + R); yy++) for (let xx = Math.max(0, Math.floor(px - R)); xx < Math.min(SW, px + R); xx++) {
-      const dx = xx - px, dy = yy - py, u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
-      if (u < 0 || u > len) continue;
-      const wv = wid * (1 - 0.65 * u / len) * (1 + 0.6 * Math.exp(-Math.pow((u - len) / (wid * 1.2), 2)));  // zúžení a kapka na konci
-      const val = Math.exp(-(v * v) / (wv * wv));
-      const i = yy * SW + xx;
-      if (val > F[i]) F[i] = val;
-    }
+  // 1) obrys rozmáznutý dolů a hodně rozmazaný → jen přibližný tvar ryby
+  const Sm = new Float32Array(n);
+  for (const [dy, wgt] of [[0, 1], [0.02, 0.85], [0.045, 0.65], [0.075, 0.4]]) {
+    const off = Math.round(dy * IW) * SW;
+    for (let i = 0; i < n - off; i++) if (A[i] * wgt > Sm[i + off]) Sm[i + off] = A[i] * wgt;
   }
-  const Fb = boxBlur(F, SW, SH, Math.round(IW * 0.014));
-  const wet = new Float32Array(n), hW = new Float32Array(n);
-  const ns = 0.045;
+  const F = boxBlur(Sm, SW, SH, Math.round(IW * 0.03));
+  // 2) paprsky cákanců a louže kolem obrysu
+  const cx = ox + IW / 2, cy = oy + IH / 2, rays = [];
+  const stamp = (px, py, R, fn) => {
+    for (let yy = Math.max(0, Math.floor(py - R)); yy < Math.min(SH, Math.ceil(py + R)); yy++)
+      for (let xx = Math.max(0, Math.floor(px - R)); xx < Math.min(SW, Math.ceil(px + R)); xx++) {
+        const v = fn(xx - px, yy - py), i = yy * SW + xx;
+        if (v > F[i]) F[i] = v;
+      }
+  };
+  // kde paprsek z těžiště opouští mokrou plochu (rozmazaný obrys, bez šumu) – odtud vyráží paprsky a louže
+  const F0 = new Float32Array(F);
+  const edgeAt = (ang) => {
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    let r = 0;
+    for (let d = 0; d < SW; d += 2) {
+      const x = Math.round(cx + ca * d), y = Math.round(cy + sa * d);
+      if (x < 0 || y < 0 || x >= SW || y >= SH) break;
+      if (F0[y * SW + x] > 0.3) r = d;
+    }
+    return [cx + ca * r, cy + sa * r];
+  };
+  const NR = 34;
+  for (let k = 0; k < NR; k++) {
+    const ang = (k / NR) * Math.PI * 2 + (rand() - 0.5) * 0.3;
+    const [ex, ey] = edgeAt(ang);
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const side = Math.abs(ca);                                  // do stran delší než nahoru/dolů
+    const len = IW * (0.02 + Math.pow(rand(), 1.5) * 0.2) * (0.45 + 0.85 * side);
+    const wid = IW * (0.003 + rand() * 0.004);
+    // v poli jen krátký kužel: okraj skvrny se do paprsku vytáhne; zbytek se kreslí vektorově (ostrý)
+    const c0 = IW * 0.012, c1 = IW * 0.035;
+    stamp(ex + ca * (c1 - c0) / 2, ey + sa * (c1 - c0) / 2, (c1 + c0) / 2 + wid * 8, (dx, dy) => {
+      const u = dx * ca + dy * sa + (c1 + c0) / 2, v = -dx * sa + dy * ca;
+      if (u < 0 || u > c1 + c0) return 0;
+      const w = wid * (3 - 2 * u / (c1 + c0));
+      return Math.exp(-(v * v) / (w * w)) * 1.02;
+    });
+    rays.push({ bx: ex + ca * c1 * 0.55, by: ey + sa * c1 * 0.55, x: ex + ca * (c1 + len), y: ey + sa * (c1 + len), ang, w: wid * 1.15, r: wid * (1.2 + rand()), bulb: rand() < 0.45 });
+  }
+  for (let k = 0; k < 6; k++) {                                 // louže těsně za obrysem
+    const ang = rand() * Math.PI * 2, [ex, ey] = edgeAt(ang), R = IW * (0.012 + rand() * 0.022);
+    const px = ex + Math.cos(ang) * R * 0.5, py = ey + Math.sin(ang) * R * 0.5;
+    stamp(px, py, R * 2.2, (dx, dy) => Math.exp(-(dx * dx + dy * dy) / (R * R)) * 1.1);
+  }
+  // 3) lehké rozmazání (hladké hrany kuželů a louží), práh s šumem → nepravidelný okraj; výška filmu pro světlo
+  F.set(boxBlur(F, SW, SH, 3));
+  const wet = new Float32Array(n), hgt = new Float32Array(n);
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
     const i = y * SW + x;
-    const nz = (noise(x * ns, y * ns) - 0.5) * 0.22 + (noise(x * ns * 3.1 + 50, y * ns * 3.1) - 0.5) * 0.1;
-    const f = Fb[i] + nz;
-    wet[i] = smooth(0.3, 0.34, f);
-    // výška filmu: strmý meniskus na okraji, uvnitř mírně zvlněná vrstva
-    hW[i] = smooth(0.3, 0.46, f) * (0.96 + 0.08 * noise(x * 0.02 + 90, y * 0.02));
+    const f = F[i] + (noise(x * 0.011, y * 0.011) - 0.5) * 0.34 + (noise(x * 0.04 + 50, y * 0.04) - 0.5) * 0.12;
+    wet[i] = smooth(0.25, 0.33, f);
+    // výška vodního filmu: úzký meniskus na okraji + jemné zvlnění uvnitř (drobné odlesky)
+    hgt[i] = smooth(0.27, 0.37, f) * (0.92 + 0.16 * noise(x * 0.03 + 120, y * 0.03));
   }
-  const hWb = boxBlur(hW, SW, SH, 2, 1);
-  const wetImg = g.createImageData(SW, SH);
-  shade(hWb, SW, SH, wetImg, { slope: 22, alphaBase: 0.03, alphaEdge: 0.3, spec: 0.95, dark: 0.16, mask: wet });
-  const wetC = mkCanvas(SW, SH); wetC.getContext("2d").putImageData(wetImg, 0, 0);
-  // otisk: detail jasu (šupiny) jako drobný reliéf filmu
-  const bA = boxBlur(A, SW, SH, 5), bLA = boxBlur(LA, SW, SH, 5);
-  const hP = new Float32Array(n), mP = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const a = A[i];
-    if (a < 0.01) continue;
-    const L0 = LA[i] / a, Lb = bLA[i] / Math.max(bA[i], 1e-3);
-    // otisk není dokonalé razítko: místy setřený (šum), u okraje slabší
-    const y = (i / SW) | 0, x = i - y * SW;
-    const patch = 0.2 + 0.8 * smooth(0.3, 0.7, noise(x * 0.012 + 300, y * 0.012));
-    hP[i] = clamp((L0 - Lb) * 3, -1, 1) * a;
-    mP[i] = a * patch;
+  const H = boxBlur(hgt, SW, SH, 1, 1);
+  // 4) světlo: zleva shora, pozorovatel kolmo na sklo
+  const L = [-0.42, -0.62, 0.66], hn = Math.hypot(L[0], L[1], L[2] + 1);
+  const Hx = L[0] / hn, Hy = L[1] / hn, Hz = (L[2] + 1) / hn;
+  const img = g.createImageData(SW, SH), d = img.data;
+  for (let y = 1; y < SH - 1; y++) for (let x = 1; x < SW - 1; x++) {
+    const i = y * SW + x, m = wet[i];
+    if (m < 0.004) continue;
+    const gx = (H[i + 1] - H[i - 1]) * 9, gy = (H[i + SW] - H[i - SW]) * 9;
+    const nl = 1 / Math.sqrt(gx * gx + gy * gy + 1), nx = -gx * nl, ny = -gy * nl, nz = nl;
+    const gm = Math.min(1, Math.hypot(gx, gy));
+    const nh = Math.max(0, nx * Hx + ny * Hy + nz * Hz);
+    const facing = nx * L[0] + ny * L[1];
+    const a = m * (0.075                                          // zesvětlení pozadí pod vodou
+      + gm * (0.07 + 0.65 * Math.pow(Math.max(0, facing), 1.5) + 0.16 * Math.max(0, -facing))  // meniskus: ke světlu jasný, jinde slabší
+      + 1.1 * Math.pow(nh, 80) + 0.05 * Math.pow(nh, 10));        // odlesky
+    const o = i * 4;
+    d[o] = 238; d[o + 1] = 247; d[o + 2] = 255; d[o + 3] = clamp(a) * 255;
   }
-  const printImg = g.createImageData(SW, SH);
-  shade(boxBlur(hP, SW, SH, 1, 1), SW, SH, printImg, { slope: 3.2, alphaBase: 0.012, alphaEdge: 0.16, spec: 0.75, dark: 0.08, mask: mP, tint: src, tintK: 0.35 });
-  const printC = mkCanvas(SW, SH); printC.getContext("2d").putImageData(printImg, 0, 0);
+  const out = mkCanvas(SW, SH);
+  out.getContext("2d").putImageData(img, 0, 0);
+  // odlesky na okraji natočeném ke světlu (kreslí se za běhu jako ostré bílé čárky)
+  const cand = [];
+  for (let y = 2; y < SH - 2; y += 2) for (let x = 2; x < SW - 2; x++) {
+    const i = y * SW + x;
+    if (wet[i] < 0.35 || wet[i] > 0.65) continue;
+    const gx = wet[i + 1] - wet[i - 1], gy = wet[i + SW] - wet[i - SW], gl = Math.hypot(gx, gy);
+    if (gl < 0.02) continue;
+    const nx = -gx / gl, ny = -gy / gl;                          // normála ven ze skvrny
+    if (nx * L[0] + ny * L[1] > 0.6) cand.push([x, y, nx, ny]);
+  }
+  const glints = [];
+  for (let tries = 0; tries < 400 && cand.length && glints.length < 28; tries++) {
+    const [x, y, nx, ny] = cand[Math.floor(rand() * cand.length)];
+    if (glints.some((q) => Math.hypot(q.x - x, q.y - y) < IW * 0.05)) continue;
+    glints.push({ x: x - nx * IW * 0.007, y: y - ny * IW * 0.007, tx: -ny, ty: nx, l: IW * (0.012 + rand() * 0.025) });
+  }
   // spodní okraj skvrny (odtud stékají kapky)
   const bottom = [];
   for (let x = 4; x < SW - 4; x += 4) for (let y = SH - 2; y > 0; y--) if (wet[y * SW + x] > 0.5) { bottom.push([x, y]); break; }
   free(c);
-  return { wet: wetC, print: printC, IW, IH, SW, SH, ox, oy, bottom, lobes };
+  return { wet: out, IW, IH, SW, SH, ox, oy, bottom, rays, glints };
 }
 
 export function createSplat(canvas, tune) {
@@ -203,7 +208,7 @@ export function createSplat(canvas, tune) {
     resize() { resize(); free(trail); trail = tctx = null; if (S) this.arm(); },
     // úklid po animaci: uvolnit velká plátna (stopy), sprity fleku zůstávají pro další průběh
     release() { this.clear(); free(trail); trail = tctx = null; },
-    // skvrna a otisk pro rybu letící zleva (1) a zprava (-1, zrcadlově) se počítají z textury pixelově
+    // mokrá skvrna pro rybu letící zleva (1) a zprava (-1, zrcadlově) se počítají z textury pixelově
     // (stovky ms na telefonu): nejdřív jen ta, kterou potřebuje první průběh, druhá až v klidu po animaci
     prepare(image, fish) { src = { image, fish }; wetBy = {}; },
     ensure(mirror) { const m = mirror > 0 ? 1 : -1; if (!wetBy[m]) wetBy[m] = makeWet(src.image, src.fish, m > 0 ? 7 : 23, m); },
@@ -212,7 +217,7 @@ export function createSplat(canvas, tune) {
       if (trail && trail.width === Math.round(W * dpr) && trail.height === Math.round(H * dpr)) return;
       free(trail);
       trail = mkCanvas(W * dpr, H * dpr); tctx = trail.getContext("2d");
-      tctx.setTransform(dpr, 0, 0, dpr, 0, 0); tctx.lineCap = "round";
+      tctx.setTransform(dpr, 0, 0, dpr, 0, 0); tctx.lineCap = "butt";
     },
     ready(mirror) { return !!wetBy[mirror > 0 ? 1 : -1]; },
 
@@ -225,41 +230,52 @@ export function createSplat(canvas, tune) {
       this.arm();
       const cs = Math.cos(ang), sn = Math.sin(ang), fx = P.ox + P.IW / 2, fy = P.oy + P.IH / 2;
       const toScreen = (px, py) => { const lx = (px - fx) * sp, ly = (py - fy) * sp; return [x + lx * cs - ly * sn, y + lx * sn + ly * cs]; };
-      S = { t: 0, x, y, fw, ang, k, sc, P, sp, rarity, drops: [], fly: [] };
-      // cákance: z těla ke koncům výběžků skvrny a kus za ně, pak se z nich stanou kapky
-      for (const lb of P.lobes) {
-        const [sx, sy] = toScreen(lb.x - Math.cos(lb.ang) * lb.len * 0.8, lb.y - Math.sin(lb.ang) * lb.len * 0.8);
-        const n = sc > 1.1 ? 2 : 1;
+      S = { t: 0, rt: 0, x, y, fw, ang, k, sc, P, sp, rarity, drops: [], fly: [], rays: [], glints: [] };
+      // rozstřik: kapky různých velikostí letí od těla ven (hodně malých, málo velkých)
+      S.glints = P.glints.map((q) => {
+        const [gx, gy] = toScreen(q.x, q.y);
+        return { x: gx, y: gy, dx: (q.tx * cs - q.ty * sn) * q.l * sp / 2, dy: (q.tx * sn + q.ty * cs) * q.l * sp / 2 };
+      });
+      S.rays = P.rays.map((ray) => {                                      // paprsky cákanců v obrazovce
+        const [bx, by] = toScreen(ray.bx, ray.by), [tx, ty] = toScreen(ray.x, ray.y);
+        return { bx, by, tx, ty, w: ray.w * sp, r: ray.r * sp, bulb: ray.bulb, d: rnd(0, 0.03) };
+      });
+      for (const ray of S.rays) {                                       // za konci paprsků odlétají kapky
+        const n = (Math.random() < 0.6 ? 1 : 0) + (sc > 1.1 ? 1 : 0);
+        const dx = ray.tx - ray.bx, dy = ray.ty - ray.by, l = Math.hypot(dx, dy) || 1;
         for (let i = 0; i < n; i++) {
-          const ext = rnd(0.02, 0.09) * P.IW * (i + 0.6) * sc;
-          const [tx, ty] = toScreen(lb.x + Math.cos(lb.ang) * ext, lb.y + Math.sin(lb.ang) * ext);
-          S.fly.push({ sx, sy, tx, ty, r: rnd(2.2, 4.4) * k * (1.1 - i * 0.3), t0: rnd(0, 0.03), dur: rnd(0.06, 0.12) });
+          const ext = (0.04 + 0.07 * i + rnd(0, 0.05)) * fw * 0.5 * sc;
+          S.fly.push({ sx: ray.bx, sy: ray.by, tx: ray.tx + dx / l * ext, ty: ray.ty + dy / l * ext, r: Math.max(1, ray.r * rnd(0.5, 1) * (1 - i * 0.3)), t0: rnd(0.01, 0.04), dur: rnd(0.07, 0.14) });
         }
       }
-      // drobné cákance všude kolem
-      for (let i = 0; i < rarity.drops * 0.4; i++) {
-        const a = rnd(0, Math.PI * 2), rr = rnd(0.62, 1.05) * sc;
-        const ex = Math.cos(a) * fw * 0.5 * rr, ey = Math.sin(a) * fw * 0.24 * rr;
-        S.fly.push({ sx: x + ex * 0.4, sy: y + ey * 0.4, tx: x + ex * cs - ey * sn, ty: y + ex * sn + ey * cs, r: rnd(0.9, 2.6) * k, t0: rnd(0, 0.05), dur: rnd(0.07, 0.16) });
+      for (let i = 0; i < rarity.drops * 1.3; i++) {                  // všude kolem, víc do stran
+        const a = rnd(0, Math.PI * 2), u = Math.random();
+        const dist = rnd(0.5, 1.25) * sc;
+        const ex = Math.cos(a) * fw * 0.55 * dist, ey = Math.sin(a) * fw * 0.3 * dist;
+        const tx = x + ex * cs - ey * sn, ty = y + ex * sn + ey * cs;
+        if (tx < -40 || ty < -40 || tx > W + 40 || ty > H + 40) continue;   // mimo obrazovku nemá smysl
+        S.fly.push({ sx: x + (tx - x) * 0.35, sy: y + (ty - y) * 0.35, tx, ty, r: (0.8 + 6.5 * u * u * u) * k, t0: rnd(0, 0.05), dur: rnd(0.07, 0.17) });
       }
-      // kapky na skvrně: drobné po těle, větší podél spodního okraje (z nich se stéká)
-      for (let i = 0; i < rarity.drops * 0.35; i++) {
-        const [dx, dy] = toScreen(P.ox + rnd(0.1, 0.9) * P.IW, P.oy + rnd(0.3, 0.8) * P.IH);
-        addDrop(dx, dy, rnd(0.8, 2.2) * k);
-      }
-      const bt = P.bottom.filter(([bx]) => bx > P.ox + P.IW * 0.08 && bx < P.ox + P.IW * 0.95);
+      // kapky na mokré ploše; větší podél spodního okraje (odtud se stéká, postupně až do konce)
       for (let i = 0; i < rarity.drops * 0.5; i++) {
+        const [dx, dy] = toScreen(P.ox + rnd(0.05, 0.95) * P.IW, P.oy + rnd(0.15, 0.9) * P.IH);
+        const u = Math.random();
+        addDrop(dx, dy, (1 + 4.5 * u * u * u) * k, { hold: rnd(0, 2.2) });
+      }
+      const bt = P.bottom.filter(([bx]) => bx > P.ox && bx < P.ox + P.IW);
+      for (let i = 0; i < rarity.drops * 0.55; i++) {
         const [bx, by] = bt[(Math.random() * bt.length) | 0];
-        const [dx, dy] = toScreen(bx, by - rnd(3, 9));
-        addDrop(dx, dy, rnd(2.4, 5.4) * k, { hold: rnd(0.0, 0.6) });
+        const [dx, dy] = toScreen(bx, by - rnd(2, 8));
+        addDrop(dx, dy, rnd(2.6, 5.8) * k, { hold: rnd(0.0, 2.4) });
       }
       for (const e of extra) addDrop(e.x, e.y, clamp(e.r, 1.5 * k, 6 * k), { pop: 0 });
     },
 
     // vrací true, dokud je co kreslit
-    update(dt) {
+    // dt = čas fleku (při zamrznutí nárazu zpomalený), real = skutečný čas (záblesk se nezpomaluje)
+    update(dt, real = dt) {
       if (!S) return false;
-      S.t += dt;
+      S.t += dt; S.rt += real;
       const t = S.t, k = S.k;
       for (let i = S.fly.length - 1; i >= 0; i--) {
         const f = S.fly[i];
@@ -269,7 +285,7 @@ export function createSplat(canvas, tune) {
       const rRun = 3.0 * k;
       if (t > tune.dripStart) {
         tctx.globalCompositeOperation = "destination-out";
-        tctx.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt / 1.4)})`;
+        tctx.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt / 2.2)})`;
         tctx.fillRect(0, 0, W, H);
         tctx.globalCompositeOperation = "source-over";
       }
@@ -278,15 +294,15 @@ export function createSplat(canvas, tune) {
       for (const p of D) {
         if (p.dead || t < tune.dripStart || p.r < rRun) { p.vy *= 0.8; continue; }
         if (p.hold > 0) { p.hold -= dt; p.vy *= 0.85; continue; }
-        const vT = (24 + (p.r - rRun) * 60 / k) * k;
+        const vT = (18 + (p.r - rRun) * 45 / k) * k;
         p.vy += (vT - p.vy) * Math.min(1, dt * 5);
         const ox = p.x, oy = p.y;
         p.y += p.vy * dt;
         p.x += Math.sin(p.y * 0.04 / k + p.seed) * p.vy * dt * 0.12;
-        p.r = Math.max(rRun * 0.8, p.r - p.vy * dt * 0.01);
-        tctx.strokeStyle = "rgba(205,228,244,0.13)"; tctx.lineWidth = p.r * 0.9;
+        p.r = Math.max(rRun * 0.8, p.r - p.vy * dt * 0.006);
+        tctx.strokeStyle = "rgba(230,243,255,0.14)"; tctx.lineWidth = p.r * 0.5;
         tctx.beginPath(); tctx.moveTo(ox, oy - p.r * 0.3); tctx.lineTo(p.x, p.y - p.r * 0.3); tctx.stroke();
-        tctx.strokeStyle = "rgba(240,250,255,0.13)"; tctx.lineWidth = Math.max(0.7, p.r * 0.18);
+        tctx.strokeStyle = "rgba(255,255,255,0.22)"; tctx.lineWidth = Math.max(0.6, p.r * 0.13);
         tctx.beginPath(); tctx.moveTo(ox + p.r * 0.35, oy); tctx.lineTo(p.x + p.r * 0.35, p.y); tctx.stroke();
         if (Math.random() < dt * 1.5) { p.hold = rnd(0.04, 0.2); p.vy *= 0.3; }
         for (const q of D) {
@@ -307,25 +323,64 @@ export function createSplat(canvas, tune) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const t = S.t, k = S.k, P = S.P;
       const G = 1 - smooth(tune.fade[0], tune.fade[1], t);
-      // záblesk nárazu
-      if (t < tune.flashTime) {
-        const a = 0.2 * (1 - t / tune.flashTime) * S.sc;
+      // záblesk nárazu: krátce celá obrazovka, pak dozní světlo v místě nárazu
+      if (S.rt < tune.flashTime) {
+        ctx.fillStyle = `rgba(245,250,255,${(0.6 * Math.pow(1 - S.rt / tune.flashTime, 1.5)).toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (t < 0.25) {
+        const a = 0.14 * (1 - t / 0.25) * S.sc;
         const gr = ctx.createRadialGradient(S.x, S.y, 0, S.x, S.y, S.fw * 0.6);
         gr.addColorStop(0, `rgba(235,245,255,${a})`); gr.addColorStop(1, "rgba(235,245,255,0)");
         ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
       }
-      // skvrna a otisk (skvrna se rozlije do strany s mírným překmitem)
-      const grow = easeOutBack(clamp(t / 0.11));
-      const drawSpr = (img, alpha, scl) => {
-        if (alpha < 0.003) return;
+      // vodní skvrna: vystříkne do stran s mírným překmitem
+      const grow = easeOutBack(clamp(t / 0.12));
+      const sc = 0.55 + 0.45 * grow;
+      if (G > 0.003) {
         ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(S.x, S.y); ctx.rotate(S.ang); ctx.scale(S.sp * scl, S.sp * scl);
-        ctx.drawImage(img, -(P.ox + P.IW / 2), -(P.oy + P.IH / 2));
+        ctx.globalAlpha = G * clamp(t / 0.03 + 0.5);
+        ctx.translate(S.x, S.y); ctx.rotate(S.ang); ctx.scale(S.sp * sc, S.sp * sc);
+        ctx.drawImage(P.wet, -(P.ox + P.IW / 2), -(P.oy + P.IH / 2));
         ctx.restore();
-      };
-      drawSpr(P.wet, G * clamp(t / 0.04 + 0.4), 0.82 + 0.18 * grow);
-      drawSpr(P.print, G * (1 - smooth(tune.printFade[0], tune.printFade[1], t)), 0.985 + 0.015 * grow);
+        // ostré odlesky na okraji vody (objeví se, až se skvrna rozlije)
+        ctx.globalAlpha = G * smooth(0.06, 0.16, t);
+        ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineCap = "round"; ctx.lineWidth = Math.max(1, 1.6 * k);
+        ctx.beginPath();
+        for (const q of S.glints) {
+          const qx = S.x + (q.x - S.x) * sc, qy = S.y + (q.y - S.y) * sc;
+          ctx.moveTo(qx - q.dx, qy - q.dy); ctx.lineTo(qx + q.dx, qy + q.dy);
+        }
+        ctx.stroke();
+        // paprsky: zužují se do špičky, světlý lem na straně ke světlu (vlevo nahoře), občas kapka na konci
+        ctx.globalAlpha = G;
+        const s2 = DS / DR / 2;
+        for (const ray of S.rays) {
+          const e = easeOutCubic(clamp((t - ray.d) / 0.11));
+          if (e <= 0) continue;
+          const tx = ray.bx + (ray.tx - ray.bx) * e, ty = ray.by + (ray.ty - ray.by) * e;
+          const dx = tx - ray.bx, dy = ty - ray.by, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+          const w = ray.w;
+          const gr = ctx.createLinearGradient(ray.bx, ray.by, tx, ty);
+          gr.addColorStop(0, "rgba(238,247,255,0.06)"); gr.addColorStop(0.2, "rgba(238,247,255,0.18)"); gr.addColorStop(1, "rgba(245,250,255,0.4)");
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.moveTo(ray.bx + nx * w, ray.by + ny * w);
+          ctx.quadraticCurveTo(ray.bx + dx * 0.3 + nx * w * 0.3, ray.by + dy * 0.3 + ny * w * 0.3, tx, ty);
+          ctx.quadraticCurveTo(ray.bx + dx * 0.3 - nx * w * 0.3, ray.by + dy * 0.3 - ny * w * 0.3, ray.bx - nx * w, ray.by - ny * w);
+          ctx.closePath(); ctx.fill();
+          // lesk: tenká bílá linka podél strany natočené ke světlu (vlevo nahoře)
+          const sd = nx * -0.55 + ny * -0.83 > 0 ? 1 : -1;
+          ctx.strokeStyle = "rgba(255,255,255,0.55)";
+          ctx.lineWidth = Math.max(0.7, w * 0.25);
+          ctx.beginPath();
+          ctx.moveTo(ray.bx + dx * 0.08 + nx * w * 0.55 * sd, ray.by + dy * 0.08 + ny * w * 0.55 * sd);
+          ctx.quadraticCurveTo(ray.bx + dx * 0.3 + nx * w * 0.2 * sd, ray.by + dy * 0.3 + ny * w * 0.2 * sd, tx - dx / l * w * 2, ty - dy / l * w * 2);
+          ctx.stroke();
+          if (ray.bulb && e > 0.6) ctx.drawImage(drop, tx - ray.r * s2, ty - ray.r * s2, 2 * ray.r * s2, 2 * ray.r * s2);
+        }
+        ctx.globalAlpha = 1;
+      }
       // mokré stopy po stékání
       ctx.globalAlpha = G;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -346,7 +401,7 @@ export function createSplat(canvas, tune) {
         ctx.restore();
       }
       // kapky
-      const shrink = 1 - 0.3 * smooth(tune.fade[0], tune.fade[1], t);
+      const shrink = 1 - 0.35 * smooth(tune.fade[0], tune.fade[1], t);
       for (const p of S.drops) {
         const pop = p.pop != null ? 1 + 0.35 * Math.exp(-(t - p.pop) * 18) * Math.cos((t - p.pop) * 40) : 1;
         const st = Math.min(p.vy / (260 * k), 0.45);

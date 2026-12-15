@@ -178,13 +178,13 @@ async function play() {
       const amp = r.amp * Math.max(flat, 0.45 * wake);
       f3.setBend(amp, r.freq * 1.2, h.tau + phase + t2, TUNE.bend.puff * Math.max(flat, wake), 1 - smooth(0.55, 0.85, t2));
       f3.updateDrops(dt, G);
-      const alive = splat.update(tp < TUNE.hitStop ? dt * 0.2 : dt);  // krátké „zamrznutí“ cákance při nárazu
+      const alive = splat.update(tp < TUNE.hitStop ? dt * 0.2 : dt, dt);  // krátké „zamrznutí“ cákance při nárazu
       // otřes celé „obrazovky“ (WebGL i flek na skle)
       const ts = tp / TUNE.shakeTime;
       if (ts < 1) {
         const a = r.shake * Math.pow(1 - ts, 2.2);
         const sx = a * (0.62 * Math.sin(tp * 71 + shPh[0]) + 0.38 * Math.sin(tp * 43 + shPh[1]));
-        const sy = a * (0.62 * Math.sin(tp * 67 + shPh[1]) + 0.38 * Math.sin(tp * 37 + shPh[2])) + a * 0.5 * Math.exp(-tp * 40);
+        const sy = a * (0.62 * Math.sin(tp * 67 + shPh[1]) + 0.38 * Math.sin(tp * 37 + shPh[2])) + a * 0.8 * Math.exp(-tp * 40);  // první cuknutí dolů
         stage.style.transform = `translate3d(${sx.toFixed(2)}px,${sy.toFixed(2)}px,0) rotate(${(a * 0.045 * Math.sin(tp * 53 + shPh[2])).toFixed(3)}deg)`;
         shake = 1;
       } else if (stage.style.transform) stage.style.transform = "";
