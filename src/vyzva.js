@@ -75,7 +75,7 @@ function chLobby(){const c=CHS;if(!c)return;view=chLobby;menuBase();document.bod
  <div class="plist" id="pl" aria-live="polite"></div><div class="lact" id="lact"></div><button class="skip out" id="lbk" type="button">${tt("ch.leave")}</button></div>`,()=>{
   $("lcp").onclick=chCopy;$("lsh").onclick=chShare;$("lbk").onclick=home;c.lact="";chLobbyUpd()})}
 // lobby se překresluje na místě (seznam hráčů a akce), bez výměny karty
-function chLobbyUpd(){const c=CHS;if(!c||view!==chLobby)return;const pl=$("pl"),la=$("lact");if(!pl||!la)return;const now=chNow(),P=c.st.P;
+function chLobbyUpd(){const c=CHS;if(!c||view!==chLobby)return;chWarm();const pl=$("pl"),la=$("lact");if(!pl||!la)return;const now=chNow(),P=c.st.P;
  const se=$("ser"),sh=chSerHtml();if(se&&se._h!==sh){se._h=sh;se.innerHTML=sh}
  const host=P.find(p=>p.id===c.st.h),rows=P.map(p=>{const a=chAt(p,1e12,c.m,now);return`<div class="pr${p.id===c.me?" me":""}"><b>${esc(p.n)}</b>${p.id===c.me?`<span class="tag">${tt("ch.you")}</span>`:""}${p.id===c.st.h?`<span class="tag h">${tt("ch.hostTag")}</span>`:""}<span class="ps s-${a.st}">${p.s?(a.st==="play"?tt("ch.st.play"):fmt(a.d)):tt("ch.st.wait")}</span></div>`}).join("");
  const h=`<div class="pcap">${tt("ch.players",{n:P.length})}</div>${rows}${P.length<2?`<p class="anote">${tt("ch.alone")}</p>`:""}`;if(pl.innerHTML!==h)pl.innerHTML=h;
@@ -90,10 +90,15 @@ async function chStart(){const c=CHS,b=$("lgo");if(!c||c.starting)return;c.start
  try{const j=await api("/api/challenge",{action:"start",tok:c.tok});if(CHS!==c)return;c.off=j.now-Date.now();c.st.t0=j.t0;chLobbyUpd()}
  catch(e){toast(errText(e));if(b)b.disabled=false}finally{c.starting=0}}
 // odpočet 3-2-1 do t0 (čas serveru); hráč se na serveru zapíše jako hrající hned na začátku odpočtu
-function chCount(){const c=CHS;if(!c||c.phase!=="lobby")return;c.phase="count";c.lact="";chLobbyUpd();chBegin();
+// sprity duchů soupeřů (barvy podle pořadí hráčů, chCol) se postaví předem po jednom snímku za snímek hry (WARMQ v
+// src/zvirata.js) – v lobby a při odpočtu; jinak by se všechny stavěly v prvních snímcích hry naráz
+const CHW=new Set();
+function chWarm(){const c=CHS;if(!c||!c.st||!c.st.P)return;const n=Math.min(CH_COL.length,Math.max(0,c.st.P.length-1));
+ for(let i=0;i<n;i++){const col=CH_COL[i];if(!CHW.has(col)){CHW.add(col);WARMQ.push(()=>ghostWarm(col))}}}
+function chCount(){const c=CHS;if(!c||c.phase!=="lobby")return;c.phase="count";c.lact="";chLobbyUpd();chBegin();chWarm();
  const step=()=>{if(CHS!==c||c.phase!=="count")return;const left=c.st.t0-chNow(),n=Math.min(3,Math.ceil(left/1000)),e=$("cnt");
   if(left<=0){chGo(false);return}
-  if(e&&e.dataset.n!==String(n)){e.dataset.n=n;e.textContent=n;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop");buzz(15);const x=window.KRILLION_SFX;if(x&&x.on)x.play("tick")}
+  if(e&&e.dataset.n!==String(n)){e.dataset.n=n;e.textContent=n;replay(e,"pop");buzz(15);const x=window.KRILLION_SFX;if(x&&x.on)x.play("tick")}
   c.ct=setTimeout(step,Math.min(250,Math.max(20,left%1000||1000)))};step()}
 // zápis začátku hry na serveru (každý hráč jen jednou); token s časem začátku pak podepisuje průběh
 function chBegin(){const c=CHS;if(!c)return Promise.resolve();if(c.bp)return c.bp;

@@ -144,10 +144,13 @@ function plankton(t,dt,fx,fy,deep){if(deep>.3&&DV.ka>.2&&FLASH.length<40&&Math.r
    kopu na barvu, jmenovka jako obrázek), takže ve snímku je jen pár drawImage – žádné gradienty, stíny ani text. */
 const RIV=[],GSP=new Map(),GTAG=new Map(),G_F=8,G_W=196,G_H=110,G_OX=134,G_OY=56,G_SC=.8,G_LANE=[-.27,.27,-.17,.17,-.36,.36];
 const shade=(c,k)=>{const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c);if(!m)return c;return"#"+[1,2,3].map(i=>Math.round(parseInt(m[i],16)*k).toString(16).padStart(2,"0")).join("")};
-function ghostSpr(c){let a=GSP.get(c);if(a)return a;a=[];const d=Math.min(devicePixelRatio||1,MOBILE?1.25:2)*G_SC,c0=cx,g0=GCX,suit={s1:shade(c,.32),s2:shade(c,.62),s3:shade(c,.85),acc:c,blade:c,bcd:"#1a2129",bcd2:"#2f3b48",k:"g"+c};
- try{GCX=new Map();for(let i=0;i<G_F;i++){const s=document.createElement("canvas");s.width=Math.ceil(G_W*d);s.height=Math.ceil(G_H*d);const b=s.getContext("2d");cx=b;
-  b.setTransform(d,0,0,d,G_OX*d,G_OY*d);diver(0,0,i*1445/G_F,.12,null,{kp:i/G_F*TAU,ka:.3,look:0,flare:0,spr:0,turn:0,suit});b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation="source-atop";b.globalAlpha=.22;b.fillStyle=c;b.fillRect(0,0,s.width,s.height);a.push(s)}}
- finally{cx=c0;GCX=g0}GSP.set(c,a);return a}
+// sprity ducha v barvě c: G_F fází kopu; ghostWarm postaví předem jeden snímek (během odpočtu výzvy, viz WARMQ), ghostSpr zbytek
+function ghostFrame(c,a){const i=a.length,d=Math.min(devicePixelRatio||1,MOBILE?1.25:2)*G_SC,c0=cx,g0=GCX,suit=a.suit||(a.suit={s1:shade(c,.32),s2:shade(c,.62),s3:shade(c,.85),acc:c,blade:c,bcd:"#1a2129",bcd2:"#2f3b48",k:"g"+c});
+ try{GCX=a.gc||(a.gc=new Map());const s=document.createElement("canvas");s.width=Math.ceil(G_W*d);s.height=Math.ceil(G_H*d);const b=s.getContext("2d");cx=b;
+  b.setTransform(d,0,0,d,G_OX*d,G_OY*d);diver(0,0,i*1445/G_F,.12,null,{kp:i/G_F*TAU,ka:.3,look:0,flare:0,spr:0,turn:0,suit});b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation="source-atop";b.globalAlpha=.22;b.fillStyle=c;b.fillRect(0,0,s.width,s.height);a.push(s)}
+ finally{cx=c0;GCX=g0}}
+function ghostSpr(c){let a=GSP.get(c);if(a&&a.length===G_F)return a;if(!a){a=[];GSP.set(c,a)}while(a.length<G_F)ghostFrame(c,a);a.gc=null;return a}
+function ghostWarm(c){let a=GSP.get(c);if(!a){a=[];GSP.set(c,a)}if(a.length>=G_F)return false;ghostFrame(c,a);if(a.length===G_F)a.gc=null;return true}
 function ghostTag(n,c){const k=n+"|"+c;let s=GTAG.get(k);if(s)return s;if(GTAG.size>60)GTAG.clear();const d=Math.min(devicePixelRatio||1,2),f="700 12px -apple-system,Inter,sans-serif";
  const m=document.createElement("canvas").getContext("2d");m.font=f;const w=Math.ceil(m.measureText(n).width)+26,h=20;s=document.createElement("canvas");s.width=w*d;s.height=h*d;const b=s.getContext("2d");b.scale(d,d);
  b.fillStyle="rgba(3,18,40,.66)";b.beginPath();b.roundRect(0,0,w,h,10);b.fill();b.fillStyle=c;b.beginPath();b.arc(10,10,3.6,0,7);b.fill();b.font=f;b.textBaseline="middle";b.fillStyle="#fff";b.fillText(n,18,10.5);s._w=w;s._h=h;GTAG.set(k,s);return s}
@@ -160,5 +163,8 @@ function rivals(t,dt,dxp,dyp){const sc=H/900,k=Math.min(1,dt/1400);for(const r o
   cx.globalAlpha=fin?.5:.9;cx.drawImage(tag,x-tag._w/2,y-G_OY*G_SC-10,tag._w,tag._h)}
  cx.globalAlpha=1}
 
-draw.good=0;draw.ups=0;
+draw.good=0;draw.ups=0;draw.bad=0;draw.cool=0;draw.rs=0;
+// návrat na skrytou kartu: snímky (requestAnimationFrame) mezitím stály; první snímek po návratu počítá s běžnou délkou,
+// ať pauza nezvedne průměr délky snímku (adaptivní kvalita) ani neposune animace o kus
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw.rs=1});
 requestAnimationFrame(draw); // hlavní smyčka až po načtení všech kreslicích skriptů

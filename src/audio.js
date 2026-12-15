@@ -70,5 +70,9 @@
     btn.addEventListener("click", () => set(!on)); document.body.appendChild(btn); paint();
   }
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+  // zapnuté zvuky z minula: AudioContext a šum se připraví už při prvním dotyku (třeba na úvodu), ne až při prvním zvuku
+  // uprostřed animace seskoku; v rámci dotyku navíc iOS kontext odemkne
+  const warm = () => { if (on && init() && ctx.state === "suspended") ctx.resume().catch(() => {}); };
+  addEventListener("pointerdown", warm, { once: true, passive: true, capture: true });
   window.KRILLION_SFX = { play, set, paint, get on() { return on; } }; // paint = popisek tlačítka v jazyce hry (src/i18n.js)
 })();

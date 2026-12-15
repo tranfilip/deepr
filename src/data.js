@@ -23,7 +23,9 @@ const HIDA=HLD.ID||{},EIDA=window.KRILLION_EST_ID||{},hidA=t=>Object.hasOwn(HIDA
 const hlItemId=(q,n)=>hid(hidA(q)+"\u0001"+hidA(n)),pairId=(a,b)=>a.id<b.id?a.id+"."+b.id:b.id+"."+a.id;
 // jazyky otázky (příznak l v datech: „cs en de“, „cs“ = jen česky, „en de“ = jen anglicky a německy); bez příznaku = všechny.
 // Jazyk, ve kterém některý z textů chybí (prázdná část „…||…“), se vynechá – otázka bez textu se nikdy neukáže.
-const langSet=(l,...t)=>new Set((typeof l==="string"&&l.trim()?l.trim().split(/[\s,]+/):LANGS).filter(x=>LANGS.includes(x)&&t.every(s=>L10N(s,x))));
+// (každý text se rozdělí jen jednou, ne zvlášť pro každý jazyk – při startu se tohle volá pro tisíce položek; výsledek = L10N(s,x) pro všechny texty)
+const LSP=new Map(),langSet=(l,...t)=>{l=typeof l==="string"&&l.trim()?l.trim():"";let L=LSP.get(l);if(!L){L=(l?l.split(/[\s,]+/):LANGS).filter(x=>LANGS.includes(x));LSP.set(l,L)}
+ const ok=L.slice();for(let s of t){s=String(s??"");if(s.indexOf("|")<0){if(!s)ok.length=0;continue}for(let i=ok.length;i--;)if(!L10I(s,LANGS.indexOf(ok[i])))ok.splice(i,1)}return new Set(ok)};
 // texty v datech jsou „česky|anglicky|německy“; ID se počítá z výchozího (českého) textu, takže je stejné ve všech jazycích
 // klíč veličiny pro starý formát paměti (oid) podle původní otázky – položka přesunutá do nové veličiny ho nezmění
 const HLVK=Object.create(null);for(const v in HLD.V){const q=L10B(HLD.V[v][0]);if(!(q in HLVK))HLVK[q]=v}
