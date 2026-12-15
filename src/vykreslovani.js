@@ -18,9 +18,6 @@ if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}addEv
 // otočení displeje: iOS hlásí nové rozměry někdy až chvíli po události – rozvržení i plátno se ověří ještě jednou (rs bez změny nic nedělá)
 addEventListener("orientationchange",()=>{setTimeout(()=>{fit();rs()},120);setTimeout(()=>{fit();rs()},450)});
 addEventListener("scroll",()=>{if(!document.body.classList.contains("kb"))scrollTo(0,0)});
-// odlesk skla za myší: nejvýš jednou za snímek a nejdřív všechna měření, pak zápisy (střídání čtení a zápisu nutí prohlížeč přepočítávat layout)
-if(!matchMedia("(pointer: coarse)").matches){let pe=null,praf=0;addEventListener("pointermove",e=>{pe=e;if(!praf)praf=requestAnimationFrame(()=>{praf=0;const gs=[...document.querySelectorAll(".glass")],rs=gs.map(g=>g.getBoundingClientRect());
- gs.forEach((g,i)=>{const r=rs[i];if(!r.width||!r.height)return;g.style.setProperty("--mx",((pe.clientX-r.left)/r.width*100).toFixed(1)+"%");g.style.setProperty("--my",((pe.clientY-r.top)/r.height*100).toFixed(1)+"%")})})},{passive:true})}
 
 /* ---------- oceán ---------- */
 const cv=$("sea");let cx=cv.getContext("2d"),W=0,H=0; // cx se dočasně přepne jen při kreslení spritů duchů (ghostSpr)
