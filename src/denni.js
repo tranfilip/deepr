@@ -28,11 +28,11 @@ function dlFriend(id,n){if(!id||typeof id!=="string"||id.length>40)return;n=Stri
 // historie z účtu (src/ucet.js → accApply): sjednocení, série se počítá z obou zařízení
 function dlMergeHist(dl){if(!dl||!dl.h)return;let ch=0;for(const k in dl.h)if(!(DL.h[k]>=dl.h[k])){DL.h[k]=dl.h[k];ch=1}if(+dl.bs>DL.bs){DL.bs=+dl.bs;ch=1}if(ch)dlSave()}
 /* ---------- otázky dne ze serveru ---------- */
-const DLQ={}; // číslo hádanky → řádky otázek {id, l, q, v, u, no} (texty „cs|en|de“)
+const DLQ={}; // číslo hádanky → řádky otázek {id, q, v, u, no} (texty „cs|en|de“; obtížnost se hráčům neukazuje)
 function dlFetch(n){if(DLQ[n])return Promise.resolve(DLQ[n]);if(dlFetch.p&&dlFetch.n===n)return dlFetch.p;dlFetch.n=n;
  return dlFetch.p=api("/api/daily?n="+n).then(j=>{if(!Array.isArray(j.q)||j.q.length!==DAILY.N)throw Object.assign(new Error("server"),{code:"server"});DLQ[n]=j.q;return j.q}).finally(()=>{dlFetch.p=null})}
 // otázka pro režim Odhad: texty v jazyce hry (getter → přepnutí jazyka uprostřed hry)
-const dlQ=r=>({id:r.id,lvl:r.l,v:r.v,get q(){return L10N(r.q)||L10B(r.q)},get u(){return L10N(r.u)},get note(){return L10N(r.no)}});
+const dlQ=r=>({id:r.id,v:r.v,get q(){return L10N(r.q)||L10B(r.q)},get u(){return L10N(r.u)},get note(){return L10N(r.no)}});
 /* ---------- hra ---------- */
 function startDaily(){const n=dlToday();if(n<1)return;if(dlPlayed(n)){dlResult(false,n);return}const Q=DLQ[n];
  if(!Q){if(startDaily.busy)return;startDaily.busy=1;const v=view,b=$("dlgo");if(b)b.classList.add("busy");

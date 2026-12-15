@@ -285,8 +285,12 @@
     c.append(ol); return c;
   }
 
-  /* ---------- Denní ponor: hráči, průměrná a mediánová hloubka po dnech, úspěšnost dnešních otázek ---------- */
-  const LVL = { 1: "Lehká", 2: "Střední", 3: "Těžká" };
+  /* ---------- Denní ponor: hráči, průměrná a mediánová hloubka po dnech, úspěšnost a obtížnost otázek ---------- */
+  // obtížnost 0–100 (0 = trefí každý, 100 = nikdo): půl podíl odpovědí dál než ±25 %, půl medián odchylky (do 4×)
+  const H = (h) => (h == null || !isFinite(h) ? "–" : String(Math.round(h * 100)));
+  const QB = 300, dev = (m) => (m == null ? "–" : m > QB ? "bez odp." : NF1.format(Math.pow(10, m / 100)) + "×"); // medián odchylky (setiny řádu → násobek)
+  const SRC = { r: "ručně", m: "z dat", o: "odhad" };
+  const predTxt = (p) => (p ? H(p.h) + " " + SRC[p.s] + (p.s === "m" ? " (" + nf(p.n) + ")" : "") : "–");
   function dailySection(s) {
     const D = s.daily || { days: [], q: [] }, [sec, g] = section("", "Denní ponor", "05", el("span", "sm mut", D.today >= 1 ? "dnes hádanka #" + D.today + " · statistiky podle čísla hádanky" : "zatím nespuštěný"));
     const list = (D.days || []).slice(-14), t = el("div", "c8 rt");
@@ -306,12 +310,50 @@
       tab.append(tb); t.append(tab);
       t.append(el("p", "note", "Dnešní hádanka (světlejší řádek) ještě běží. Hloubka = součet bodů ze 6 otázek (nejvýš 6 000 m)."));
     }
-    const q = D.q || [], items = q.map((x, k) => ({ n: (k + 1) + ". " + x.q, tag: (LVL[x.lvl] || "") + " · správně " + nf(x.v) + (x.u ? " " + x.u : "") + " · do 2× " + pct(x.ok2) + (x.none ? " · bez odpovědi " + pct(x.none) : ""), v: nf(x.t || 0) + " odp. ", p: x.t ? x.ok25 : null }));
+    const q = D.q || [], items = q.map((x, k) => ({ n: (k + 1) + ". " + x.q, tag: "správně " + nf(x.v) + (x.u ? " " + x.u : "") + " · do 2× " + pct(x.ok2) + " · medián " + dev(x.med) + (x.none ? " · bez odpovědi " + pct(x.none) : "") + " · obtížnost " + (x.p ? H(x.p.h) : "–") + " → " + (x.t ? H(x.h) : "–"), v: nf(x.t || 0) + " odp. ", p: x.t ? x.ok25 : null }));
     const c = items.length ? rows("Dnešní otázky – do ±25 %", items) : el("div", "c4");
     if (!items.length) c.append(el("h3", "", "Dnešní otázky"), el("p", "sm mut", "Sada vznikne s prvním hráčem dne."));
-    else c.append(el("p", "note", "Pruh = podíl odpovědí nejvýš o 25 % vedle (Přesně / Skoro)."));
-    g.append(c, t);
+    else c.append(el("p", "note", "Pruh = podíl odpovědí nejvýš o 25 % vedle (Přesně / Skoro). Obtížnost = předpoklad při výběru → naměřeno dnes."));
+    g.append(c, t, calBlock(D));
     return sec;
+  }
+  // předpokládaná × naměřená obtížnost otázek posledních hádanek + shoda ruční obtížnosti s daty
+  function calBlock(D) {
+    const b = el("div", "full rt"), C = D.cal || {}, sets = (D.sets || []).filter((x) => x.q && x.q.length);
+    b.append(el("h3", "", "Obtížnost otázek: předpoklad × měření"));
+    b.append(el("p", "sm mut", "Obtížnost 0–100: 0 = trefí každý, 100 = nikdo (půl podíl odpovědí dál než ±25 %, půl medián odchylky). "
+      + "Hádanka se skládá ze dvou otázek pod " + H(C.th && C.th[0]) + ", dvou mezi a dvou od " + H(C.th && C.th[1]) + " výš, seřazených od nejnižší. "
+      + "Předpoklad = obtížnost v době výběru: z dat (aspoň " + nf(C.min || 30) + " odpovědí z Odhadu a Denního ponoru), jinak ručně; hádanky před kalibrací měly odhad podle oboru a hodnoty."));
+    const sm = C.n ? "Otázky banky s aspoň " + nf(C.min) + " odpověďmi: " + nf(C.n) + " · ruční obtížnost ve stejném pásmu jako naměřená: " + pct(C.agree) + " · průměrný rozdíl " + H(C.mae) + " bodů"
+      : "Zatím žádná otázka banky nemá " + nf(C.min || 30) + " odpovědí";
+    b.append(el("p", "sm", sm + " · odpovědí v kalibraci celkem " + nf(C.answers || 0) + " (" + nf(C.withData || 0) + " z " + nf(C.pool || 0) + " otázek; sloučení jednou denně)."));
+    if (sets.length) {
+      const tab = el("table", "rtab cal"), hd = el("tr");
+      for (const [h, cl] of [["Otázka", ""], ["Předpoklad", "n"], ["Naměřeno v hádance", "n"], ["Do ±25 %", "n"], ["Medián odchylky", "n"], ["Celkem z dat", "n"]]) hd.append(el("th", cl, h));
+      const th = el("thead"); th.append(hd); tab.append(th);
+      const tb = el("tbody");
+      for (const st of sets) {
+        const gr = el("tr", "grp"); gr.append(el("td", "", "Hádanka #" + st.n + (st.n === D.today ? " (dnes)" : ""))); tb.append(gr);
+        st.q.forEach((x, i) => {
+          const tr = el("tr"), far = x.p && x.t >= 10 && x.h != null && Math.abs(x.h - x.p.h) >= 0.2;
+          tr.append(el("td", "qt", (i + 1) + ". " + x.q), el("td", "n", predTxt(x.p)), el("td", "n" + (far ? " hot" : ""), x.t ? H(x.h) + " (" + nf(x.t) + ")" : "–"),
+            el("td", "n", x.t ? pct(x.ok25) : "–"), el("td", "n", x.t ? dev(x.med) : "–"), el("td", "n mut", x.all && x.all.n ? H(x.all.h) + " (" + nf(x.all.n) + ")" : "–"));
+          tb.append(tr);
+        });
+      }
+      tab.append(tb); b.append(tab);
+      b.append(el("p", "note", "Tučně = naměřená obtížnost se od předpokladu liší aspoň o 20 bodů (od 10 odpovědí). Číslo v závorce = počet odpovědí. „Celkem z dat“ = všechny odpovědi z Odhadu i Denního ponoru (uzavřené hádanky, sloučené jednou denně)."));
+    }
+    if (C.off && C.off.length) {
+      const tab = el("table", "rtab cal"), hd = el("tr");
+      for (const [h, cl] of [["Největší rozdíly ruční a naměřené obtížnosti", ""], ["Ručně", "n"], ["Naměřeno", "n"], ["Do ±25 %", "n"], ["Medián odchylky", "n"]]) hd.append(el("th", cl, h));
+      const th = el("thead"); th.append(hd); tab.append(th);
+      const tb = el("tbody");
+      for (const x of C.off) { const tr = el("tr"); tr.append(el("td", "qt", x.q), el("td", "n", H(x.p)), el("td", "n hot", H(x.h) + " (" + nf(x.n) + ")"), el("td", "n", pct(x.ok25)), el("td", "n", dev(x.med))); tb.append(tr); }
+      tab.append(tb); b.append(tab);
+      b.append(el("p", "note", "U těchto otázek už výběr používá naměřenou obtížnost; ruční tabulka (data/denni-obtiznost.js) se dá podle nich opravit."));
+    }
+    return b;
   }
 
   /* ---------- celý přehled ---------- */

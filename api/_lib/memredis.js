@@ -42,6 +42,10 @@ export function memRedis(clock = () => Date.now()) {
       const keys = [...kv.keys()].filter((k) => live(k)), i = +cur || 0, n = o.count || 10, part = keys.slice(i, i + n);
       return [i + n >= keys.length ? "0" : String(i + n), part.filter((k) => re.test(k))];
     },
+    // seznamy (odpovědi Odhadu pro kalibraci obtížnosti)
+    async rpush(k, ...els) { c("rpush"); let e = live(k); if (!e) { e = { v: [], x: 0 }; kv.set(k, e); } if (!Array.isArray(e.v)) throw new Error("WRONGTYPE"); for (const x of els.flat()) e.v.push(String(x)); return e.v.length; },
+    async lrange(k, a, b) { c("lrange"); const e = live(k); if (!e) return []; const n = e.v.length, s = a < 0 ? Math.max(0, n + a) : a, t = b < 0 ? n + b : Math.min(b, n - 1); return e.v.slice(s, t + 1); },
+    async ltrim(k, a, b) { c("ltrim"); const e = live(k); if (!e) return "OK"; const n = e.v.length, s = a < 0 ? Math.max(0, n + a) : a, t = b < 0 ? n + b : Math.min(b, n - 1); e.v = e.v.slice(s, t + 1); if (!e.v.length) kv.delete(k); return "OK"; },
     async hdel(k, ...fs) { c("hdel"); const e = hash(k); if (!e) return 0; let n = 0; for (const f of fs.flat()) if (e.v.delete(f)) n++; if (!e.v.size) kv.delete(k); return n; },
   };
 }

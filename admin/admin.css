@@ -111,6 +111,12 @@ h3{font-size:15px;font-weight:500;letter-spacing:-.01em;margin-bottom:14px}
 .rtab .n{text-align:right}
 .rtab th.b,.rtab td.b{width:32%;padding-right:0}
 .rtab td.b .tr{margin:0}
+.rtab.cal{margin-top:18px}
+.rtab td.qt{white-space:normal;min-width:16em;max-width:46ch}
+.rtab tr.grp td{padding-top:18px;color:var(--mut);font-size:13px}
+.rtab .hot{font-weight:700}
+.rt>.sm+.sm{margin-top:8px}
+.full.rt{overflow-x:auto}
 
 /* žebříčky */
 .lb{list-style:none;padding:0}

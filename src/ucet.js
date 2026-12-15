@@ -28,7 +28,10 @@ const accIn=()=>!!ACC.name;
    Při spuštění hry pošle náhodné anonymní ID zařízení (localStorage „krillion-anon“, nesouvisí s účtem), režim a jazyk.
    Odešle se až po startu animace, bez čekání na odpověď; jakákoli chyba se tiše ignoruje. */
 const ANON=(()=>{try{let v=localStorage.getItem("krillion-anon");if(!/^[A-Za-z0-9_-]{12,40}$/.test(v||"")){v=rid(20);localStorage.setItem("krillion-anon",v)}return v}catch(e){return rid(20)}})();
-function statGame(m){setTimeout(()=>{try{fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({i:ANON,m,l:LANG}),keepalive:true,credentials:"omit"}).catch(()=>{})}catch(e){}},1500)}
+const statPost=b=>{try{fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),keepalive:true,credentials:"omit"}).catch(()=>{})}catch(e){}};
+function statGame(m){setTimeout(()=>statPost({i:ANON,m,l:LANG}),1500)}
+// konec hry Odhadu: ID otázek a tipy (0 = bez odpovědi) → kalibrace obtížnosti Denního ponoru (anonymně, bez ID hráče)
+function statAnswers(res){const q=(res||[]).filter(x=>x&&x.q&&typeof x.q.id==="string").slice(0,12).map(x=>[x.q.id,x.g>0&&isFinite(x.g)&&x.g<1e18?x.g:0]);if(q.length)statPost({q})}
 let accOff=false; // poslední pokus o spojení se serverem selhal (offline)
 /* ---------- synchronizace ---------- */
 const accLocal=()=>SYNC.fromLocal(ms,ACC.dev,{lang:SET.lang,langT:ACC.langT,seen:SET.seen,dl:{h:DL.h,bs:DL.bs}}); // DL = Denní ponor (src/denni.js): historie → série
