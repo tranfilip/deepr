@@ -54,7 +54,11 @@ export default handler(async (req, res) => {
     const out = await r.pipe([["hmget", "dl:p:" + n, ...mine], ["hgetall", "dl:a:" + n], ...vsCmd]);
     const recs = (Array.isArray(out[0]) ? out[0] : mine.map((f) => (out[0] ? out[0][f] : null))).map(parse), rec = recs.find((p) => p && Number.isFinite(p.d));
     const agg = obj(out[1]);
-    if (!rec) return send(res, 200, { n, me: null, st: pub(DAILY.summary(agg, null)) });
+    if (!rec) { // výsledek na serveru pod tímto ID není (z účtu, z jiného zařízení): percentil z hloubky, kterou zná klient
+      const st = pub(DAILY.summary(agg, null)), d = Number(b.d);
+      if (Number.isInteger(d) && d >= 0 && d <= DAILY.N * 1000) { const p = DAILY.pctOf(agg, d); if (p !== null) st.pct = p; }
+      return send(res, 200, { n, me: null, st });
+    }
     const gr = DAILY.grade(valsOf(await daySet(r, n)), rec.g);
     const fr = await friends(r, n, friendIds(b.f, me ? obj(out[2]) : null, mine));
     return send(res, 200, { n, me: { d: rec.d, g: rec.g, s: gr.s, f: rec.f ? 1 : 0 }, st: pub(DAILY.summary(agg, { d: rec.d, b: gr.b })), fr });
