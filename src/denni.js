@@ -58,9 +58,9 @@ function dlSend(){const c=DL.cur;if(!c||!c.done||c.sent||dlSend.busy)return;dlSe
  api("/api/daily",{action:"done",n:c.n,g:c.g,gid:ACC.gid,f:dlFr()}).then(j=>{c.sent=1;dlGot(j)})
   .catch(e=>{if(e.code==="dl.n"){c.sent=1;dlSave()}dlFail(e)}).finally(()=>{dlSend.busy=0})}
 // souhrn se obnoví po návratu na výsledek (nejvýš 1× za 20 s) a na úvodu (nejvýš 1× za 3 min)
-function dlRefresh(n,maxAge){const r=DL.res;if(dlRefresh.busy||r&&r.n===n&&Date.now()-r.at<maxAge)return;const c=DL.cur;
+function dlRefresh(n,maxAge){const r=DL.res;if(dlRefresh.busy||r&&r.n===n&&Date.now()-r.at<maxAge&&!dlNoPct(r))return;const c=DL.cur;
  if(c&&c.n===n&&c.done&&!c.sent){dlSend();return}dlRefresh.busy=1;
- api("/api/daily",{action:"res",n,gid:ACC.gid,f:dlFr()}).then(j=>{if(!j.me&&c&&c.n===n&&c.done){c.sent=0;dlSave();dlSend();return}dlGot(j)}) // server o pokusu neví → poslat znovu
+ api("/api/daily",{action:"res",n,gid:ACC.gid,f:dlFr(),d:DL.h[n]}).then(j=>{if(!j.me&&c&&c.n===n&&c.done){c.sent=0;dlSave();dlSend();return}dlGot(j)}) // server o pokusu neví → poslat znovu
   .catch(dlFail).finally(()=>{dlRefresh.busy=0})}
 addEventListener("online",()=>{const c=DL.cur;if(c&&c.done&&!c.sent)dlSend()});
 /* ---------- odpočet do další hádanky (místní půlnoc) a přechod přes půlnoc ---------- */
@@ -72,11 +72,17 @@ setInterval(()=>{if(document.hidden)return;const n=dlToday();
  if(n!==dlDay){dlDay=n;if(!(run&&stage.classList.contains("play")))if(view===home||view&&view.dl){swap.now=true;try{view(true)}finally{swap.now=false}}return}
  const els=document.querySelectorAll("[data-cd]");if(!els.length)return;const t=dlLeft();for(const e of els)if(e.textContent!==t)e.textContent=t},1000);
 /* ---------- karta na úvodní obrazovce ---------- */
+// percentil chybí, i když je hloubka známá a hráčů dost (uložený výsledek z doby před percentilem, výsledek z účtu) → načíst znovu
+const dlNoPct=r=>!!r&&!!r.st&&r.st.n>=DAILY.MIN&&!Number.isFinite(r.st.pct)&&DL.h[r.n]!==undefined;
+// percentil hloubky ze souhrnu (záložně z histogramu po HW m, když server percentil neposlal)
+function dlPct(r){const st=r.st;if(Number.isFinite(st.pct))return st.pct;const d=r.me?r.me.d:DL.h[r.n];if(d===undefined||!Array.isArray(st.hist)||!st.n)return null;
+ const w=st.hw||DAILY.HW,b=Math.min(st.hist.length-1,Math.floor(d/w));let below=0;for(let i=0;i<b;i++)below+=+st.hist[i]||0;
+ below+=(+st.hist[b]||0)*Math.min(1,(d-b*w)/w);return Math.round(100*below/st.n)}
 // text srovnání: percentil (od 10 hráčů, „zatím“), jinak první hráč dne / čeká se na víc hráčů
 function dlPctText(r,short){if(!r||!r.st)return dlErrAt?tt(short?"dl.offS":"dl.off"):tt(short?"dl.loadS":"dl.loading");const st=r.st;
  if(st.n<DAILY.MIN)return r.me&&r.me.f?`<b class="dlfirst">${tt("dl.first")}</b>`:tt(short?"dl.waitS":"dl.wait");
- if(!r.me||!Number.isFinite(st.pct))return tt("dl.played",{n:st.n}); // výsledek není na serveru (např. jen v historii z jiného zařízení)
- return tt("dl.pct",{n:st.pct})+` <small>· ${tt("dl.sofar")}</small>`}
+ const p=dlPct(r);if(p===null)return tt("dl.played",{n:st.n}); // hloubku neznáme (nehrál jsem) → jen počet hráčů
+ return tt("dl.pct",{n:p})+` <small>· ${tt("dl.cnt",{n:st.n})}</small>`}
 const dlStreakHtml=k=>`<span class="dls${k?"":" off"}" title="${esc(tt("dl.streakT"))}">${FLAME}<b>${nf(k)}</b><small>${tt("dl.streak",{n:k})}</small></span>`;
 function dlCardHtml(){const n=dlToday();if(n<1)return"";const k=dlStreak(),S=dlStreakHtml(k),T=`<span class="dln">${tt("mode.dl")} <b>#${nf(n)}</b></span>`;
  if(!dlPlayed(n))return`<div class="dlc" id="dlc" role="group" aria-label="${esc(tt("mode.dl"))} #${n}"><div class="dlh"><span class="mi" aria-hidden="true">${ic("dl")}</span>${T}<span class="dlnew">${tt("dl.new")}</span></div>
@@ -99,7 +105,7 @@ function dlResult(after,n=dlToday()){
  if(after)ascendLater();else dlRefresh(n,20000);
  if(!DLQ[n]&&!(DL.cur&&DL.cur.n===n))dlFetch(n).then(()=>{if(view===v)dlRepaint()}).catch(()=>{})}
 function dlRender(n,re){const c=DL.cur&&DL.cur.n===n?DL.cur:null,r=DL.res&&DL.res.n===n?DL.res:null,rows=DLQ[n]||(c&&c.q)||null,me=r&&r.me;
- const g=me&&Array.isArray(me.g)?me.g:c?c.g:null,d=me?me.d:DL.h[n]!==undefined?DL.h[n]:0,st=r&&r.st,ok=!!st&&st.n>=DAILY.MIN&&!!me&&Number.isFinite(st.rank),today=n===dlToday();
+ const g=me&&Array.isArray(me.g)?me.g:c?c.g:null,d=me?me.d:DL.h[n]!==undefined?DL.h[n]:0,st=r&&r.st,ok=!!st&&st.n>=DAILY.MIN&&dlPct(r)!==null,today=n===dlToday();
  const k=dlStreak(),A=re===true?" re":"";if(re!==true)countBig(d);
  const qs=rows&&g?rows.map((x,i)=>{const q=dlQ(x),gi=+g[i]||0,s=DAILY.score(gi,q.v),T=ESTT[s.k],qc=ok&&st.qc?st.qc[i]:null;
   return`<div class="er" style="--i:${i}"><span class="eq">${i+1}. ${esc(q.q)}</span><b class="em" style="color:${T.c}">+${fmt(s.m)}</b><span class="ev">${tt("est.row",{g:gi>0?esc(fmtNum(gi)):"—",v:esc(withU(q.v,q.u))})}${qc!==null&&qc!==undefined?` · <span class="dlq">${tt("dl.closer",{n:qc})}</span>`:""}</span></div>`}).join(""):"";

@@ -105,8 +105,11 @@ const DAILY=(()=>{
    L.sort((x,y)=>x[0]-y[0]);let acc=0,med=QB+1;for(const[x,c]of L){acc+=c;if(acc>=t/2){med=x;break}}
    return{t,ok25:t?a/t:0,ok2:t?b/t:0,none:t?z/t:0,med:t?med:null,h:t?hOf(a/t,Math.min(med,QB)):null}});
   return o}
+ // percentil hloubky, která v souhrnu není (výsledek z účtu nebo z jiného zařízení): hlouběji než x % všech hráčů dne
+ function pctOf(agg,d){let n=0,below=0;for(const k in agg||{}){const c=+agg[k]||0;if(c<=0||k[0]!=="d")continue;const x=+k.slice(1);if(!isFinite(x))continue;n+=c;if(x<d)below+=c}
+  return n?Math.round(100*below/n):null}
  /* ---------- série dní ----------
     h = {číslo hádanky: hloubka}; série = počet dní v řadě končících dnes (nebo včera – dnešek ještě jde dohrát) */
  function streak(h,today){h=h||{};let n=0,d=h[today]!==undefined?today:today-1;while(h[d]!==undefined){n++;d--}return n}
- return{EPOCH,N,LV,MIN,HW,HB,QB,CB,CN,CAL_MIN,PRIOR,TH,numOf,numUTC,numOfDate,dateOf,nextMidnight,hid,idOf,levels,pool,dlLevel,cBin,calStat,hardness,hCls,pick,score,qBand,grade,summary,streak}})();
+ return{EPOCH,N,LV,MIN,HW,HB,QB,CB,CN,CAL_MIN,PRIOR,TH,numOf,numUTC,numOfDate,dateOf,nextMidnight,hid,idOf,levels,pool,dlLevel,cBin,calStat,hardness,hCls,pick,score,qBand,grade,summary,pctOf,streak}})();
 globalThis.DEEPR_DAILY=DAILY;
