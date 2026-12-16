@@ -81,8 +81,8 @@ function dlPct(r){const st=r.st;if(Number.isFinite(st.pct))return st.pct;const d
 // text srovnání: percentil (od 10 hráčů, „zatím“), jinak první hráč dne / čeká se na víc hráčů
 function dlPctText(r,short){if(!r||!r.st)return dlErrAt?tt(short?"dl.offS":"dl.off"):tt(short?"dl.loadS":"dl.loading");const st=r.st;
  if(st.n<DAILY.MIN)return r.me&&r.me.f?`<b class="dlfirst">${tt("dl.first")}</b>`:tt(short?"dl.waitS":"dl.wait");
- const p=dlPct(r);if(p===null)return tt("dl.played",{n:st.n}); // hloubku neznáme (nehrál jsem) → jen počet hráčů
- return tt("dl.pct",{n:p})+` <small>· ${tt("dl.cnt",{n:st.n})}</small>`}
+ const p=dlPct(r);if(p===null)return tt("dl.saved"); // percentil není k dispozici → neutrální text, nikdy počet hráčů
+ return tt("dl.pct",{n:p})}
 const dlStreakHtml=k=>`<span class="dls${k?"":" off"}" title="${esc(tt("dl.streakT"))}">${FLAME}<b>${nf(k)}</b><small>${tt("dl.streak",{n:k})}</small></span>`;
 function dlCardHtml(){const n=dlToday();if(n<1)return"";const k=dlStreak(),S=dlStreakHtml(k),T=`<span class="dln">${tt("mode.dl")} <b>#${nf(n)}</b></span>`;
  if(!dlPlayed(n))return`<div class="dlc" id="dlc" role="group" aria-label="${esc(tt("mode.dl"))} #${n}"><div class="dlh"><span class="mi" aria-hidden="true">${ic("dl")}</span>${T}<span class="dlnew">${tt("dl.new")}</span></div>
