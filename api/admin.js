@@ -4,7 +4,8 @@
 //   GET  /api/admin → statistiky (jen s platnou cookie)
 //   POST /api/admin {action:"logout"} → smaže cookie
 // Limity: 5 pokusů o heslo / 15 min z jedné IP a 30 / h celkem; statistiky max. 20× za minutu.
-// Spotřeba: jedno obnovení ≈ 95 příkazů ve dvou pipeline (30 HGETALL + 30 SCARD + PFCOUNT/SINTERCARD po dnech) + SCAN/MGET účtů (≈ 1 + účty/10).
+// Spotřeba: jedno obnovení ≈ 95 příkazů ve dvou pipeline (30 HGETALL + 30 SCARD + PFCOUNT/SINTERCARD po dnech, SUNIONSTORE+DEL
+// pro přesné 7/30 dní) + SCAN/MGET účtů (≈ 1 + účty/10).
 import { db, handler, send, fail, readJson, clientIp, limit, memLimit, cookies, sign, unsign, sha, safeEq, sleep, parseUser } from "./_lib/core.js";
 import { dayOf, lastDays } from "./_lib/stats.js";
 import { DAILY, adminDaily } from "./_lib/daily.js";
@@ -63,19 +64,31 @@ export async function stats(r, now = Date.now()) {
   const cmds = [];
   if (!s0) { const k0 = S.findIndex((v) => v > 0); if (k0 >= 0) { s0 = days[k0]; cmds.push(["hsetnx", "st:t", "s0", s0]); } }
   const full = days.map((d, k) => !!s0 && d > s0);
+  // hráči za 7 a 30 dní: přesně (SUNIONSTORE do dočasného klíče, vrací velikost; hned DEL), když jsou všechny dny okna úplné;
+  // jinak HLL (odchylka ~1 %, u malých počtů mohl vyjít 7denní počet menší než přesný dnešní)
+  const tmp = "st:tmp:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ex7 = full.slice(-7).every(Boolean), ex30 = full.every(Boolean);
+  if (ex7) cmds.push(["sunionstore", tmp + ":7", ...d7.map((d) => "st:s:" + d)], ["del", tmp + ":7"]);
+  if (ex30) cmds.push(["sunionstore", tmp + ":30", ...days.map((d) => "st:s:" + d)], ["del", tmp + ":30"]);
   // 2. krok: hráči dne = množina, je-li úplná; jinak HLL (statGame zapisuje do obou → HLL dne je nadmnožinou množiny,
   // sjednocení HLL a množiny = HLL, max() jen pojistka); návratnost jen z úplných množin (přesný průnik SINTERCARD)
   days.forEach((d, k) => { if (!full[k]) cmds.push(["pfcount", "st:u:" + d]); });
   for (let k = 0; k < 29; k++) if (full[k]) cmds.push(["sintercard", ["st:s:" + days[k], "st:s:" + days[k + 1]]]);
   const out2 = cmds.length ? await r.pipe(cmds) : [];
   let j2 = cmds.length && cmds[0][0] === "hsetnx" ? 1 : 0;
+  const x7 = ex7 ? num(out2[j2]) : null; if (ex7) j2 += 2;
+  const x30 = ex30 ? num(out2[j2]) : null; if (ex30) j2 += 2;
   const U = days.map((d, k) => (full[k] ? S[k] : Math.max(S[k], num(out2[j2++]))));
   const back = []; // null = data se teprve sbírají (den bez úplné množiny)
   for (let k = 0; k < 29; k++) back.push(full[k] ? Math.min(U[k], num(out2[j2++])) : null);
   const g = D.map((o) => num(o.g)), sum = (a) => a.reduce((x, y) => x + y, 0);
+  const P7 = x7 ?? Math.max(u7, U[29]), P30 = x30 ?? Math.max(u30, P7), PAll = Math.max(uAll, P30); // pojistka: celkem ≥ 30 dní ≥ 7 dní ≥ dnes
+  // první den okna se statistikami (statistiky běží od 10. 12. 2026 – dny před ním nejsou nuly, ale „bez dat“) a průměry
+  // jen přes ukončené dny (dnešek ještě běží)
+  const f0 = g.findIndex((v, k) => v > 0 || U[k] > 0), first = f0 >= 0 ? days[f0] : today, done = f0 >= 0 ? days.slice(f0, 29).map((d, k) => k + f0) : [];
+  const avgOf = (a) => (done.length ? sum(done.map((k) => a[k])) / done.length : null);
   const byMode = { hl: num(T["g:hl"]), est: num(T["g:est"]), dl: num(T["g:dl"]) }, byLang = { cs: num(T["l:cs"]), en: num(T["l:en"]), de: num(T["l:de"]) };
   const gAll = byMode.hl + byMode.est + byMode.dl, g30 = sum(g);
-  // návratnost: dny za posledních 30 bez dneška, jen dny s úplnou množinou
+  // návratnost: hráči dne d, kteří hráli i v den d+1; jen dvojice, kde oba dny už skončily (d ≤ předevčírem) a d má úplnou množinu
   let base = 0, bk = 0;
   for (let k = 0; k < 28; k++) { if (back[k] == null || !U[k]) continue; base += U[k]; bk += back[k]; }
   const rdays = [];
@@ -99,13 +112,14 @@ export async function stats(r, now = Date.now()) {
 
   return {
     at: now, today,
-    players: { today: U[29], d7: u7, d30: u30, total: uAll },
-    games: { today: g[29], d7: sum(g.slice(-7)), d30: g30, total: gAll },
+    first, // první den se statistikami v okně 30 dní (dřív se nesbíraly)
+    players: { today: U[29], d7: P7, d30: P30, total: PAll, exact7: ex7, exact30: ex30, avgDay: avgOf(U), avgDays: done.length },
+    games: { today: g[29], d7: sum(g.slice(-7)), d30: g30, total: gAll, avgDay: avgOf(g), avgDays: done.length },
     accounts: acc,
     challenges: { total: num(T.c), players: num(T.cp), d30: sum(D.map((o) => num(o.c))), players30: sum(D.map((o) => num(o.cp))) },
     days: days.map((d, k) => ({ d, g: g[k], u: U[k] })),
     byMode, byLang,
-    perPlayer: { total: uAll ? gAll / uAll : 0, d30: u30 ? g30 / u30 : 0 },
+    perPlayer: { total: PAll ? gAll / PAll : 0, d30: P30 ? g30 / P30 : 0 },
     retention: {
       rate: base ? bk / base : null, back: bk, base, approx: false, pending: !base, since: s0,
       // průběžně: včerejší hráči, kteří už dnes hráli (jen s úplnou množinou včerejška)

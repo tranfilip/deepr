@@ -25,10 +25,13 @@ const ACC=(()=>{const o={name:"",dev:"",gid:"",link:"",pushed:{hl:0,est:0},dirty
 const accSave=()=>{try{localStorage.setItem(AKEY,JSON.stringify(ACC))}catch(e){}};accSave();
 const accIn=()=>!!ACC.name;
 /* ---------- anonymní statistika (přehled pro správce) ----------
-   Při spuštění hry pošle náhodné anonymní ID zařízení (localStorage „krillion-anon“, nesouvisí s účtem), režim a jazyk.
+   Při spuštění hry pošle náhodné anonymní ID zařízení (localStorage „krillion-anon“), režim a jazyk.
    Odešle se až po startu animace, bez čekání na odpověď; jakákoli chyba se tiše ignoruje. */
 const ANON=(()=>{try{let v=localStorage.getItem("krillion-anon");if(!/^[A-Za-z0-9_-]{12,40}$/.test(v||"")){v=rid(20);localStorage.setItem("krillion-anon",v)}return v}catch(e){return rid(20)}})();
-const statPost=b=>{try{fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),keepalive:true,credentials:"omit"}).catch(()=>{})}catch(e){}};
+// Zařízení správce se nepočítá (localStorage „deepr-nostat“ = "1": nastaví ho první přihlášení do přehledu správce, jinde
+// adresa s ?stat=0; ?stat=1 = "0" = výslovně počítat). Cookie sezení jde s požadavkem: přihlášený hráč se na serveru počítá pod ID účtu (api/_lib/stats.js).
+const STAT_OFF=(()=>{try{const m=/[?&]stat=([01])\b/.exec(location.search);if(m)localStorage.setItem("deepr-nostat",m[1]==="0"?"1":"0");return localStorage.getItem("deepr-nostat")==="1"}catch(e){return false}})();
+const statPost=b=>{if(STAT_OFF)return;try{fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),keepalive:true,credentials:"same-origin"}).catch(()=>{})}catch(e){}};
 function statGame(m){setTimeout(()=>statPost({i:ANON,m,l:LANG}),1500)}
 // konec hry Odhadu: ID otázek a tipy (0 = bez odpovědi) → kalibrace obtížnosti Denního ponoru (anonymně, bez ID hráče)
 function statAnswers(res){const q=(res||[]).filter(x=>x&&x.q&&typeof x.q.id==="string").slice(0,12).map(x=>[x.q.id,x.g>0&&isFinite(x.g)&&x.g<1e18?x.g:0]);if(q.length)statPost({q})}

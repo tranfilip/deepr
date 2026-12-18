@@ -132,7 +132,6 @@ async function create(r, m, l, id, now, sid) {
     }
     await r.expireat(K(code), Math.ceil(meta.x / 1000) + 5); // klíč žije o chvilku déle než tokeny (žádný zápis do prošlé výzvy)
     await noteUser(r, id, code, meta.x);
-    await statChallenge(r, true, now); // nová výzva + zakladatel (i odveta)
     return { code, tok: tokFor(code, meta, id, now, 0, true), me: id.pid, st: state(code, { meta: JSON.stringify(meta), ["p:" + id.pid]: JSON.stringify(p), ...(sr ? { sr } : {}) }, now) };
   }
   fail(503, "busy");
@@ -163,7 +162,9 @@ export default handler(async (req, res) => {
     if (!MODES.includes(b.m) || !LANGS.includes(b.l)) fail(400, "mode");
     const id = await who(r, req, b);
     await limit(r, "rl:c:" + ip, 30, 3600); // 30 nových výzev za hodinu z jedné IP
-    return send(res, 200, await create(r, b.m, b.l, id, now));
+    const made = await create(r, b.m, b.l, id, now);
+    await statChallenge(r, true, now); // nová výzva + zakladatel
+    return send(res, 200, made);
   }
 
   if (a === "join") {
@@ -215,6 +216,7 @@ export default handler(async (req, res) => {
     await limit(r, "rl:c:" + ip, 30, 3600);
     const id = { pid: t.p, n: t.n, a: t.a }, made = await create(r, t.m, t.l, id, now, (parse(mj) || {}).sid || t.c);
     if (!(await r.hsetnx(k, "rm", made.code))) { await r.del(K(made.code)); return send(res, 200, { code: (await r.hmget(k, ["rm"]))[0] }); }
+    await statChallenge(r, true, now); // odveta + zakladatel; až po HSETNX: při souběhu dvou odvet se smazaná nepočítá (ostatní se počítají při join)
     // výsledek se mohl započítat mezi kopií skóre a zápisem rm → nové skóre ještě jednou
     const sid = made.st.sid, s2 = await r.get("s:" + sid);
     if (s2 && (!made.st.sr || (parse(s2) || {}).g !== made.st.sr.g)) { await r.hset(K(made.code), { sr: s2 }); const o = parse(s2); made.st.sr = { w: o.w, n: o.n, g: o.g, d: o.d }; }

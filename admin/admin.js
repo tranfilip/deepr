@@ -199,12 +199,15 @@
     function paint() {
       const days = s.days.slice(-Math.min(per, avail)), games = sum(days.map((d) => d.g)), peak = days.reduce((a, d) => (d.u > a.u ? d : a), days[0]);
       const uniq = per === 7 ? s.players.d7 : per === 30 ? s.players.d30 : null;
+      // průměr jen přes ukončené dny se statistikami: dnešek ještě běží a dny před spuštěním statistik nejsou nuly, ale bez dat
+      const done = days.filter((d) => d.d !== s.today && (!s.first || d.d >= s.first)), avg = done.length ? sum(done.map((d) => d.g)) / done.length : null;
       sm.replaceChildren();
-      for (const [v, t] of [[nf(games), "her za " + days.length + " dní"], [NF1.format(games / days.length), "her za den v průměru"], [uniq == null ? "–" : nf(uniq), "různých hráčů"], [nf(peak.u), "nejvíc hráčů za den" + (peak.u ? " (" + dShort(peak.d) + ")" : "")]]) {
+      for (const [v, t] of [[nf(games), "her za " + days.length + " dní"], [avg == null ? "–" : NF1.format(avg), "her za den v průměru (" + done.length + " ukončených dní)"], [uniq == null ? "–" : nf(uniq), "různých hráčů"], [nf(peak.u), "nejvíc hráčů za den" + (peak.u ? " (" + dShort(peak.d) + ")" : "")]]) {
         const d = el("div"); d.append(el("b", "", v), el("span", "sm mut", t)); sm.append(d);
       }
       for (const b of seg.children) b.setAttribute("aria-pressed", String(+b.dataset.p === per));
-      note.textContent = "Dnešní den je zatím neúplný (světlejší sloupec). Den = kalendářní den v čase Europe/Prague." + (avail < 90 ? " Delší období než " + avail + " dní API zatím neposílá." : "");
+      const pre = s.first && days[0].d < s.first ? " Statistiky se sbírají od " + dShort(s.first) + "; dny před tím jsou bez dat (ne nula)." : "";
+      note.textContent = "Dnešní den je zatím neúplný (světlejší sloupec). Den = kalendářní den v čase Europe/Prague." + pre + (avail < 90 ? " Delší období než " + avail + " dní API zatím neposílá." : "");
       drawChart(wrap, days, s.today);
     }
     for (const p of [7, 30, 90]) {
@@ -245,9 +248,10 @@
     const ret = [r.pending || r.back == null ? { n: "Návratnost další den", v: PEND } : { n: "Návratnost další den", v: ofN(r.back, r.base) + "hráčů ", p: r.rate }];
     if (td) ret.push(td.pending || td.back == null ? { n: "Včerejší hráči, kteří dnes hráli znovu", tag: "průběžně", v: PEND }
       : { n: "Včerejší hráči, kteří dnes hráli znovu", tag: "průběžně", v: ofN(td.back, td.base), p: td.rate });
+    // DAU/MAU: průměrný počet hráčů za ukončený den (od spuštění statistik) z hráčů za 30 dní; dnešek ještě běží, nepočítá se
     const bars = [
       { n: "Hráči 7 dní z 30denních", v: nf(P.d7) + " ", p: P.d30 ? P.d7 / P.d30 : null },
-      { n: "Hráči dnes z 30denních", v: nf(P.today) + " ", p: P.d30 ? P.today / P.d30 : null },
+      { n: "Průměrný den z 30denních hráčů", tag: "DAU/MAU", v: (P.avgDay == null ? "–" : NF1.format(P.avgDay)) + " ", p: P.d30 && P.avgDay != null ? P.avgDay / P.d30 : null },
     ].filter((x) => x.p != null).sort((a, b) => b.p - a.p);
     const nums = [
       { n: "Her na hráče · 30 dní", v: NF1.format(s.perPlayer.d30) },
@@ -256,7 +260,7 @@
     ];
     const c = rows("Zapojení", [...ret, ...bars, ...nums]);
     const since = r.since ? " Přesné počítání (denní množiny anonymních ID) běží od " + dShort(r.since) + "; ten den a dny před ním jsou neúplné a ukazují „" + PEND + "“." : "";
-    c.append(el("p", "note", "Návratnost = kolik hráčů dne hrálo i následující den, z kolika hráčů toho dne (dny za posledních 30 dní bez dneška). Průběžný řádek: včerejší hráči, kteří už dnes hráli; dnešek ještě neskončil, číslo během dne roste." + since));
+    c.append(el("p", "note", "Návratnost = kolik hráčů dne hrálo i následující den, z kolika hráčů toho dne; všichni hráči dne, nejen noví (dvojice dnů za posledních 30 dní, kde už skončil i následující den, tedy do předevčírka). Průběžný řádek: včerejší hráči, kteří už dnes hráli; dnešek ještě neskončil, číslo během dne roste. Hráč = zařízení, přihlášený hráč = účet (i na víc zařízeních); zařízení správce se nepočítá." + since));
     return c;
   }
   // návratnost po dnech: posledních 14 dokončených dní (den → další den)
@@ -356,8 +360,27 @@
     return b;
   }
 
+  /* ---------- vlastní zařízení mimo statistiky ----------
+     Přihlášení do přehledu nastaví v localStorage (stejná doména jako hra) „deepr-nostat“: hra pak z tohoto zařízení
+     nic neposílá do statistik a výsledky Denního ponoru se nepočítají do statistik dne. Jiné zařízení: hra s ?stat=0. */
+  const NOSTAT = "deepr-nostat";
+  // "1" = nepočítat, "0" = výslovně počítat (správce to tu vypnul nebo hra dostala ?stat=1); bez hodnoty = poprvé → nepočítat
+  const nsRaw = () => { try { return localStorage.getItem(NOSTAT); } catch (e) { return null; } };
+  const nsGet = () => nsRaw() === "1";
+  const nsSet = (on) => { try { localStorage.setItem(NOSTAT, on ? "1" : "0"); } catch (e) {} };
+  function noStat() {
+    const c = el("div", "c6"), p = el("p", "sm mut");
+    const paint = () => {
+      const on = nsGet();
+      p.replaceChildren((on ? "Hry z tohoto zařízení se do statistik nepočítají" : "Hry z tohoto zařízení se do statistik počítají") + " (jiné zařízení: hra s adresou ?stat=0, zpět ?stat=1). ",
+        lnk(on ? "Počítat i toto zařízení" : "Nepočítat toto zařízení", () => { nsSet(!on); paint(); }));
+    };
+    paint(); c.append(p); return c;
+  }
+
   /* ---------- celý přehled ---------- */
   function show(s) {
+    if (nsRaw() == null) nsSet(true); // první přihlášení na tomto zařízení: vlastní hry se nepočítají
     const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
     S = s; lastAt = Date.now();
     app.replaceChildren();
@@ -382,12 +405,12 @@
         : kpi({ lab: "Výzvy", bigLab: "30 dní", big: C.d30, rows: [["hráčů 30 dní", C.players30], ["celkem", C.total], ["hráčů celkem", C.players]], spark: null }),
     );
 
-    const [b3, g3] = section("", "Rozložení her", "03");
+    const [b3, g3] = section("", "Rozložení her", "03", el("span", "sm mut", "režimy a jazyky: všechny hry od spuštění statistik"));
     g3.append(share("Podle režimu", s.byMode, MODE), share("Podle jazyka", s.byLang, LANG), engagement(s), retTable(s));
     const [b4, g4] = section("", "Nejhlubší ponory", "04", el("span", "sm mut", "top 10 podle rekordu účtu"));
     g4.append(board("hl", s.best.hl), board("est", s.best.est));
     const [b5, g5] = section("");
-    g5.append(el("p", "sm mut c6", "Hráči a hry se počítají od nasazení statistik (anonymní ID zařízení, bez osobních údajů). Účty a rekordy zahrnují i starší data."));
+    g5.append(el("p", "sm mut c6", "Hráči a hry se počítají od nasazení statistik (anonymní ID zařízení, přihlášený hráč pod ID odvozeným z účtu; bez osobních údajů). Hra = spuštěná hra (i ve výzvě a Denní ponor). Hráči za 7 a 30 dní jsou přesní, jakmile mají všechny dny okna úplnou denní množinu, jinak odhad HyperLogLog (±1 %); hráči celkem jsou vždy odhad. Účty a rekordy zahrnují i starší data."), noStat());
     app.append(top, k1, chartSection(s), b3, b4, dailySection(s), b5);
     status();
     if (f) { const b = app.querySelector(`[data-f="${f}"]`); if (b) b.focus(); }

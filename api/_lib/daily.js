@@ -110,21 +110,23 @@ export function guesses(g) {
 
 /* ---------- výsledek hráče ---------- */
 // uložení: jeden pokus (HSETNX), pak jednou pipeline přičtení do statistik + jejich přečtení
-export async function submit(r, n, pid, g, now = Date.now(), extra = []) {
+// test = hra správce nebo z testovacího nasazení: výsledek se uloží (hráč ho uvidí, kamarádi taky), ale nezapočítá se
+// do statistik dne (dl:a – percentily ostatních hráčů, přehled správce, kalibrace obtížnosti); záznam má x: 1
+export async function submit(r, n, pid, g, now = Date.now(), extra = [], test = false) {
   const ids = await daySet(r, n), vals = valsOf(ids), gr = DAILY.grade(vals, g);
   let rec = { d: gr.d, g, t: now };
+  if (test) rec.x = 1;
   const isNew = await r.hsetnx("dl:p:" + n, pid, JSON.stringify(rec));
   let out;
-  if (isNew) {
+  if (isNew && !test) {
     out = await r.pipe([["hincrby", "dl:a:" + n, "d" + gr.d, 1], ...gr.b.map((b, i) => ["hincrby", "dl:a:" + n, "q" + i + "." + b, 1]), ["hgetall", "dl:a:" + n], ...extra]);
     out = out.slice(DAILY.N + 1);
   } else {
-    const [old] = await r.hmget("dl:p:" + n, [pid]);
-    rec = parse(old) || rec;
+    if (!isNew) { const [old] = await r.hmget("dl:p:" + n, [pid]); rec = parse(old) || rec; }
     out = await r.pipe([["hgetall", "dl:a:" + n], ...extra]);
   }
   const agg = obj(out[0]), mine = DAILY.grade(vals, rec.g), st = DAILY.summary(agg, { d: rec.d, b: mine.b });
-  if (isNew && st.n === 1) { rec.f = 1; await r.hset("dl:p:" + n, { [pid]: JSON.stringify(rec) }); } // první hráč dne
+  if (isNew && !rec.x && st.n === 1) { rec.f = 1; await r.hset("dl:p:" + n, { [pid]: JSON.stringify(rec) }); } // první hráč dne
   return { rec, s: mine.s, st, rest: out.slice(1), isNew };
 }
 // pro klienta bez přehledu úspěšnosti otázek (ten je jen pro správce)

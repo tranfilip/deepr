@@ -4,7 +4,18 @@
 //   st:t              = hash za celou dobu: g:hl, g:est, g:dl (hry podle režimu, dl = Denní ponor), l:cs/en/de (podle jazyka), c, cp
 //   st:u:<YYYY-MM-DD> = HyperLogLog anonymních ID hráčů za den, st:u = za celou dobu
 //   st:s:<YYYY-MM-DD> = množina anonymních ID hráčů za den (TTL 35 dní) – přesný počet hráčů dne a průnik dvou dnů (návratnost)
-// Hráč = náhodné ID z localStorage (žádné jméno, IP ani jiný osobní údaj). Jedna hra = 7 příkazů v jedné pipeline.
+// Hráč = náhodné ID zařízení z localStorage; přihlášený hráč = ID odvozené z účtu (playerKey), takže stejný člověk
+// na telefonu i počítači je jeden hráč. Žádné jméno, IP ani jiný osobní údaj. Jedna hra = 7 příkazů v jedné pipeline.
+// Testovací nasazení (Vercel Preview) do statistik nezapisují (statsOff) – mohou mít stejný Redis jako produkce.
+import { sha, secret, parseSession } from "./core.js";
+export const statsOff = () => !!process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
+// ID hráče pro statistiky: přihlášený (cookie sezení) → „a“ + hash jména účtu s tajemstvím serveru (z ID nejde zpětně
+// zjistit jméno, žádný příkaz Redisu navíc); jinak anonymní ID zařízení. Platnost sezení se neověřuje: podvržená cookie
+// dá jen další ID, stejně jako náhodné anonymní ID.
+export function playerKey(req, anon) {
+  const s = req && parseSession(req);
+  return s ? "a" + sha("st|" + secret() + "|" + s.key.toLowerCase()).slice(0, 20) : anon;
+}
 export const STAT_MODES = ["hl", "est", "dl"], STAT_LANGS = ["cs", "en", "de"];
 const DF = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit" });
 export const dayOf = (ms = Date.now()) => DF.format(new Date(ms)); // YYYY-MM-DD
@@ -22,6 +33,7 @@ export async function statGame(r, id, m, l, now = Date.now()) {
 }
 // výzva: nová (c) a/nebo zapojený hráč (cp); chyba statistiky nesmí shodit výzvu
 export async function statChallenge(r, created, now = Date.now()) {
+  if (statsOff()) return;
   try {
     const d = dayOf(now), cmds = [["hincrby", "st:d:" + d, "cp", 1], ["hincrby", "st:t", "cp", 1]];
     if (created) cmds.push(["hincrby", "st:d:" + d, "c", 1], ["hincrby", "st:t", "c", 1]);
