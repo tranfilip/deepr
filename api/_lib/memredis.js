@@ -35,6 +35,8 @@ export function memRedis(clock = () => Date.now()) {
     async pfcount(...ks) { c("pfcount"); const u = new Set(); for (const k of ks.flat()) { const e = live(k); if (e && e.v instanceof Set) for (const x of e.v) u.add(x); } return u.size; },
     // množiny (denní ID hráčů pro přesnou návratnost)
     async sadd(k, ...els) { c("sadd"); let e = live(k); if (!e) { e = { v: new Set(), x: 0 }; kv.set(k, e); } if (!(e.v instanceof Set)) throw new Error("WRONGTYPE"); const n = e.v.size; for (const x of els.flat()) e.v.add(String(x)); return e.v.size - n; },
+    async smembers(k) { c("smembers"); const e = live(k); return e && e.v instanceof Set ? [...e.v] : []; },
+    async sunionstore(dst, ...ks) { c("sunionstore"); const u = new Set(); for (const k of ks.flat()) { const e = live(k); if (e && e.v instanceof Set) for (const x of e.v) u.add(x); } if (u.size) kv.set(dst, { v: u, x: 0 }); else kv.delete(dst); return u.size; },
     async scard(k) { c("scard"); const e = live(k); return e && e.v instanceof Set ? e.v.size : 0; },
     async sintercard(ks) { c("sintercard"); const sets = ks.map((k) => { const e = live(k); return e && e.v instanceof Set ? e.v : new Set(); }); let n = 0; for (const x of sets[0]) if (sets.every((t) => t.has(x))) n++; return n; },
     async scan(cur, o = {}) {

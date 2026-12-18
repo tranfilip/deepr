@@ -55,7 +55,7 @@ const dlFr=()=>Object.keys(DL.fr);
 function dlGot(j){if(!j||!Number.isInteger(j.n))return;DL.res=Object.assign({at:Date.now()},j);dlErrAt=0;if(j.me&&Number.isFinite(j.me.d))DL.h[j.n]=j.me.d;dlSave();dlRepaint()}
 function dlFail(e){dlErrAt=Date.now();dlRepaint();return e}
 function dlSend(){const c=DL.cur;if(!c||!c.done||c.sent||dlSend.busy)return;dlSend.busy=1;
- api("/api/daily",{action:"done",n:c.n,g:c.g,gid:ACC.gid,f:dlFr()}).then(j=>{c.sent=1;dlGot(j)})
+ api("/api/daily",Object.assign({action:"done",n:c.n,g:c.g,gid:ACC.gid,f:dlFr()},STAT_OFF?{t:1}:{})).then(j=>{c.sent=1;dlGot(j)})
   .catch(e=>{if(e.code==="dl.n"){c.sent=1;dlSave()}dlFail(e)}).finally(()=>{dlSend.busy=0})}
 // souhrn se obnoví po návratu na výsledek (nejvýš 1× za 20 s) a na úvodu (nejvýš 1× za 3 min)
 function dlRefresh(n,maxAge){const r=DL.res;if(dlRefresh.busy||r&&r.n===n&&Date.now()-r.at<maxAge&&!dlNoPct(r))return;const c=DL.cur;

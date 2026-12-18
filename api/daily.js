@@ -2,10 +2,12 @@
 //   GET  /api/daily?n=12                       → sada otázek hádanky #12 (cache na CDN, sada se nemění)
 //   POST /api/daily {action:"done", n, g, gid?, f?} → uloží výsledek (jen první pokus) a vrátí souhrn dne
 //   POST /api/daily {action:"res", n, gid?, f?}     → souhrn dne a můj výsledek (po návratu na výsledek, na úvodu)
+// t = 1: hra správce (zařízení vyřazené ze statistik) – výsledek se uloží, ale nepočítá se do statistik dne.
 // g = 6 odhadů (0 = bez odpovědi), gid = tajné ID zařízení hosta (jako ve výzvách), f = ID soupeřů z výzev v tomto zařízení.
 // Přihlášený hráč hraje pod účtem (u:<jméno>) a jeho kamarádi jsou navíc soupeři z bilance vs:<jméno> (api/challenge.js).
 // Hloubku počítá server z hodnot v datech. Spotřeba: výsledek hosta ≈ 10 příkazů, přihlášeného ≈ 12; obnovení souhrnu 2 / 4.
 import { db, handler, send, fail, readJson, query, memLimit, clientIp, currentUser } from "./_lib/core.js";
+import { statsOff } from "./_lib/stats.js";
 import { DAILY, daySet, rowsOf, valsOf, guesses, submit, pub, nOk, gidOk, guestPid, pidOk } from "./_lib/daily.js";
 
 const parse = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
@@ -45,7 +47,7 @@ export default handler(async (req, res) => {
 
   if (b.action === "done") {
     const g = guesses(b.g); if (!g) fail(400, "dl.g");
-    const x = await submit(r, n, pid, g, now, vsCmd);
+    const x = await submit(r, n, pid, g, now, vsCmd, b.t === 1 || statsOff());
     const fr = await friends(r, n, friendIds(b.f, me ? obj(x.rest[0]) : null, mine));
     return send(res, 200, { n, me: { d: x.rec.d, g: x.rec.g, s: x.s, f: x.rec.f ? 1 : 0, new: x.isNew ? 1 : 0 }, st: pub(x.st), fr });
   }
