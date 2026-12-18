@@ -76,7 +76,8 @@ for (const l of ["cs", "en", "de"]) {
   const lsA = fakeLS(), lsB = fakeLS(), msA = M.loadModes(lsA), msB = M.loadModes(lsB);
   for (let g = 0; g < 4; g++) { playHL(msA, null, 20); msA.hl.runs++; msA.hl.scores.push(1000 + g); msA.hl.st = (msA.hl.st || []).concat(1000 + g); }
   for (let g = 0; g < 2; g++) { playHL(msB, null, 15); msB.hl.runs++; msB.hl.scores.push(500 + g); msB.hl.st = (msB.hl.st || []).concat(2000 + g); }
-  playEst(msA, null); msA.est.runs++; playEst(msB, null); playEst(msB, null); msB.est.runs += 2;
+  // otázky odhadu odehrané na obou zařízeních (nezávislá zařízení si můžou náhodou vylosovat stejnou otázku)
+  const estIds = new Set([...playEst(msA, null), ...playEst(msB, null), ...playEst(msB, null)]); msA.est.runs++; msB.est.runs += 2;
   msA.hl.best = 4200; msB.hl.best = 1300; msB.est.best = 6100;
   // zařízení A se přihlásí jako první (účet je prázdný), pak B (jeho historie navazuje za historii účtu)
   let server = S.merge({}, S.fromLocal(msA, "devAAAAAAAA", { lang: "cs", langT: 5 }));
@@ -93,7 +94,7 @@ for (const l of ["cs", "en", "de"]) {
   }
   const idsA = Object.keys(M.loadModes(lsA).hl.il), all = new Set([...Object.keys(msA.hl.il)]);
   check(idsA.every((k) => all.has(k)) && Object.keys(msB.hl.il).every((k) => all.has(k)) && Object.keys(msA.hl.il).length === Object.keys(msB.hl.il).length, "historie otázek = sjednocení na obou zařízeních");
-  check(Object.keys(msA.est.ql).length === 30, "historie odhadu ze tří her (30 otázek)");
+  for (const ms of [msA, msB]) { const ql = Object.keys(ms.est.ql); check(ql.length === estIds.size && ql.every((k) => estIds.has(k)), `historie odhadu ze tří her = sjednocení odehraných otázek (${ql.length} z ${estIds.size})`); }
   // po sloučení se otázky dál nestřídají naslepo: nová hra na B nevybere pár, který padl na A
   const usedA = new Set(Object.keys(msA.hl.pl)), newB = []; const run = hlRun(null);
   for (let i = 0; i < 20; i++) { run.n++; const p = M.pickPair(msB, run, rnd); newB.push([p.a.id, p.b.id].sort().join(".")); }
